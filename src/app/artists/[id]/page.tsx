@@ -8,7 +8,12 @@ import ArtworkCard from "@/components/art/ArtworkCard";
 import type { ArtistSummary } from "@/components/home/Sections";
 import Pagination from "@/components/Pagination";
 import ReviewCard, { Stars } from "@/components/reviews/ReviewCard";
+import FollowButton from "@/components/community/FollowButton";
+import ProfilePosts from "@/components/community/ProfilePosts";
+import ReportDialog from "@/components/community/ReportDialog";
 import { apiFetch } from "@/lib/api";
+import type { PublicProfile } from "@/lib/community";
+import { serverFetch } from "@/lib/server-api";
 import type { Review } from "@/lib/order";
 import type { Listing, Page } from "@/lib/listing";
 import { cn, initials } from "@/lib/utils";
@@ -25,6 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 const TABS = [
   { key: "works", label: "Works" },
+  { key: "studio", label: "Studio" },
   { key: "sold", label: "Collected" },
   { key: "reviews", label: "Reviews" },
 ] as const;
@@ -37,10 +43,11 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
   const artist = await getArtist(id);
   if (!artist) notFound();
 
-  const active = tab === "sold" ? "sold" : tab === "reviews" ? "reviews" : "works";
+  const active = tab === "sold" ? "sold" : tab === "reviews" ? "reviews" : tab === "studio" ? "studio" : "works";
+  const profile = await serverFetch<PublicProfile>(`/users/${artist._id}/public`).catch(() => null);
   const starFilter = Number(stars) >= 1 && Number(stars) <= 5 ? Number(stars) : null;
   const [works, reviews] = await Promise.all([
-    active === "reviews"
+    active === "reviews" || active === "studio"
       ? null
       : apiFetch<Page<Listing>>(`/listings?seller=${artist._id}&limit=12&page=${Number(page) || 1}${active === "sold" ? "&status=sold" : ""}`).catch(() => null),
     apiFetch<ReviewPage>(`/reviews/artist/${artist._id}?limit=10&page=${active === "reviews" ? Number(page) || 1 : 1}${starFilter ? `&rating=${starFilter}` : ""}`).catch(() => null),
@@ -85,6 +92,10 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
               <dd className="font-display text-3xl">{artist.soldCount}</dd>
             </div>
             <div>
+              <dt className="text-sm text-muted-foreground">Followers</dt>
+              <dd className="font-display text-3xl">{profile?.followerCount ?? 0}</dd>
+            </div>
+            <div>
               <dt className="text-sm text-muted-foreground">Rating</dt>
               <dd className="font-display text-3xl">{artist.rating ? `${artist.rating.toFixed(1)} ★` : "New"}</dd>
             </div>
@@ -93,6 +104,10 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
         <div className="self-end lg:pb-2">
           <h2 className="eyebrow font-sans text-xs font-semibold text-muted-foreground">About the studio</h2>
           <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">{artist.bio ?? artist.businessDescription ?? "This studio has not written about itself yet."}</p>
+          <div className="mt-5 flex flex-wrap items-center gap-4">
+            <FollowButton userId={artist._id} following={profile?.following ?? false} />
+            <ReportDialog targetType="user" targetId={artist._id} ownerId={artist._id} label="Report studio" />
+          </div>
           {artist.portfolioUrl && (
             <a href={artist.portfolioUrl} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm font-semibold text-primary underline-offset-4 hover:underline">
               Portfolio
@@ -112,12 +127,17 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
               active === item.key ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
-            {item.label} ({item.key === "works" ? artist.availableCount : item.key === "sold" ? artist.soldCount : (reviews?.summary.count ?? 0)})
+            {item.label}
+            {item.key === "studio" ? "" : ` (${item.key === "works" ? artist.availableCount : item.key === "sold" ? artist.soldCount : (reviews?.summary.count ?? 0)})`}
           </Link>
         ))}
       </nav>
 
-      {active === "reviews" ? (
+      {active === "studio" ? (
+        <section className="py-12">
+          <ProfilePosts authorId={artist._id} emptyText={`${name} has not shared any studio posts yet.`} />
+        </section>
+      ) : active === "reviews" ? (
         <section id="reviews" className="grid gap-10 py-12 lg:grid-cols-[280px_1fr]">
           <div className="flex flex-col gap-4">
             <p className="font-display text-6xl leading-none">{reviews?.summary.average ? reviews.summary.average.toFixed(1) : "New"}</p>
