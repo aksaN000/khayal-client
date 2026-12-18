@@ -174,16 +174,31 @@ export default function ListingForm({ categories, listing, defaultLocation }: { 
         <div className="flex flex-col gap-2">
           <TextField control={form.control} name="description" label="About this work" multiline placeholder="What inspired it, how you made it, anything a collector should know." />
           <DraftWithRubai
-            imageUrl={images[0]?.url ?? null}
-            title={title}
-            medium={medium}
-            onDraft={({ description, altText }) => {
-              const before = { description: form.getValues("description"), images: form.getValues("images") };
+            images={images.map((image) => ({ url: image.url, thumb: image.thumb }))}
+            getFacts={() => {
+              const values = form.getValues();
+              const category = values.categoryId === NEW_CATEGORY ? values.newCategory : categories.find((item) => item._id === values.categoryId)?.name;
+              return {
+                title: values.title?.trim() || undefined,
+                kind: values.kind,
+                editionSize: values.kind === "print" ? values.editionSize : null,
+                medium: values.medium?.trim() || undefined,
+                widthCm: values.widthCm || null,
+                heightCm: values.heightCm || null,
+                year: values.year || null,
+                framed: values.framed,
+                category: category?.trim() || undefined,
+              };
+            }}
+            onDraft={({ description, altText, title: suggested }) => {
+              const before = { description: form.getValues("description"), images: form.getValues("images"), title: form.getValues("title") };
               form.setValue("description", description, { shouldDirty: true, shouldValidate: true });
               form.setValue("images", images.map((image, i) => (i === 0 ? { ...image, alt: altText } : image)), { shouldDirty: true });
+              if (suggested && !before.title?.trim()) form.setValue("title", suggested, { shouldDirty: true, shouldValidate: true });
               return () => {
                 form.setValue("description", before.description, { shouldDirty: true, shouldValidate: true });
                 form.setValue("images", before.images, { shouldDirty: true });
+                form.setValue("title", before.title, { shouldDirty: true });
               };
             }}
           />
