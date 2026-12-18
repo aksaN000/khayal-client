@@ -106,7 +106,7 @@ export const NAV: Record<Role, { title: string; groups: NavGroup[] }> = {
         items: [
           { href: "/dashboard/admin/reviews", label: "Reviews", icon: Star, description: "Hide abusive or fake reviews." },
           { href: "/dashboard/admin/reports", label: "Reports", icon: Flag, description: "Content people reported for a closer look." },
-          { href: "/dashboard/admin/messages", label: "Messages", icon: Inbox, description: "Notes sent through the contact page." },
+          { href: "/dashboard/admin/messages", label: "Contact notes", icon: Inbox, description: "Notes sent through the contact page." },
         ],
       },
     ],

@@ -74,7 +74,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
               { count: attention.lateShipments, title: "Orders not shipped after 3 days", text: "Remind the studio, or cancel and refund after 5 days.", href: "/dashboard/admin/orders", tone: "urgent" },
               { count: attention.openProblems, title: "Problems to decide", text: "Buyers reported damage or a mismatch. Read both sides and decide on a refund.", href: "/dashboard/admin/orders?status=problem", tone: "urgent" },
               { count: attention.openReports, title: "Open reports", text: "Content people flagged for a closer look.", href: "/dashboard/admin/reports", tone: "urgent" },
-              { count: attention.newMessages, title: "Unread messages", text: "Questions sent through the contact page.", href: "/dashboard/admin/messages" },
+              { count: attention.newMessages, title: "Unread contact notes", text: "Questions sent through the contact page.", href: "/dashboard/admin/messages" },
             ]}
           />
           <ActivityFeed events={data.activity} />
