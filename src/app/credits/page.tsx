@@ -2,6 +2,7 @@ import { ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api";
+import { SAMPLE_PHOTOS } from "@/lib/sample-photos";
 
 export const metadata: Metadata = { title: "Image credits", description: "Every sample image on Khayal is a public-domain museum work. Here is where each one comes from." };
 
@@ -50,6 +51,36 @@ export default async function CreditsPage() {
                   </a>
                 </td>
                 <td className="py-3 text-muted-foreground">{credit.original.license}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2 className="mt-20 text-4xl">Photos in sample posts</h2>
+      <p className="mt-3 max-w-3xl text-[17px] leading-relaxed text-muted-foreground">
+        The sample artists and studios share photos of tools, studios, classes and places. These are free-to-use photos (CC0 or public domain) by the photographers below,
+        not the sample accounts&rsquo; own work.
+      </p>
+      <div className="mt-8 overflow-x-auto">
+        <table className="w-full min-w-[720px] text-left text-[15px]">
+          <thead className="border-b text-sm text-muted-foreground">
+            <tr>
+              <th className="py-3 pr-4 font-medium">Photo</th>
+              <th className="py-3 pr-4 font-medium">By</th>
+              <th className="py-3 font-medium">Licence</th>
+            </tr>
+          </thead>
+          <tbody>
+            {SAMPLE_PHOTOS.map((photo) => (
+              <tr key={photo.slug} className="border-b align-top">
+                <td className="py-3 pr-4">
+                  <a href={photo.source} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:underline">
+                    {photo.title} <ExternalLink className="size-3.5 text-muted-foreground" aria-hidden />
+                  </a>
+                </td>
+                <td className="py-3 pr-4 text-muted-foreground">{photo.creator}</td>
+                <td className="py-3 text-muted-foreground">{photo.license}</td>
               </tr>
             ))}
           </tbody>
