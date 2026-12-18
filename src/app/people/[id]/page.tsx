@@ -1,4 +1,4 @@
-import { ArrowRight, BadgeCheck, Brush, MapPin, Store } from "lucide-react";
+import { ArrowRight, BadgeCheck, Brush, MapPin, PenLine, Store } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -6,6 +6,8 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import ArtworkCard from "@/components/art/ArtworkCard";
 import FollowButton from "@/components/community/FollowButton";
+import BlockButton from "@/components/community/BlockButton";
+import FollowLists from "@/components/community/FollowLists";
 import ProfilePosts from "@/components/community/ProfilePosts";
 import ReportDialog from "@/components/community/ReportDialog";
 import { ApiError, apiFetch } from "@/lib/api";
@@ -34,11 +36,43 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
   const profile = await getProfile(id);
   if (!profile) notFound();
   const joined = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" }).format(new Date(profile.createdAt));
-  const followers = `${profile.followerCount} follower${profile.followerCount === 1 ? "" : "s"} · following ${profile.followingCount}`;
+  const lists = (
+    <FollowLists
+      userId={profile._id}
+      name={profile.name}
+      followers={profile.followerCount}
+      following={profile.followingCount}
+      followersPublic={profile.followersPublic}
+      followingPublic={profile.followingPublic}
+      isYou={profile.isYou}
+    />
+  );
+  const hiddenNote = profile.isYou && profile.hidden && (
+    <p className="flex items-center gap-2 rounded-xl bg-soft px-4 py-3 text-sm">
+      Your profile is hidden. Only you can see this page.
+      <Link href={profile.hasShop ? "/dashboard/seller/settings" : "/dashboard/user/settings"} className="font-semibold text-primary hover:underline">
+        Privacy settings
+      </Link>
+    </p>
+  );
+  const editHref = profile.hasShop ? "/dashboard/seller/profile" : "/dashboard/user/profile";
+  const actions = profile.isYou ? (
+    <div className="flex flex-wrap items-center gap-3">
+      <Link href={editHref} className="flex h-11 items-center gap-2 rounded-full border bg-card px-5 font-medium hover:bg-soft">
+        <PenLine className="size-4" aria-hidden /> Edit profile
+      </Link>
+      {profile.hasShop && (
+        <Link href="/dashboard/seller/studio" className="flex h-11 items-center gap-2 rounded-full border bg-card px-5 font-medium hover:bg-soft">
+          <Store className="size-4" aria-hidden /> Edit studio
+        </Link>
+      )}
+    </div>
+  ) : null;
 
   if (!profile.makesArt) {
     return (
       <div className="mx-auto flex max-w-[1000px] flex-col gap-10 px-5 pb-24 pt-12 sm:px-8">
+        {hiddenNote}
         <header className="flex flex-wrap items-center gap-6">
           <Avatar name={profile.name} image={profile.image} size={96} />
           <div className="min-w-0 flex-1">
@@ -46,16 +80,30 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
             <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted-foreground">
               <span>Explorer since {joined}</span>
               {profile.city && <City city={profile.city} />}
-              <span>{followers}</span>
             </p>
+            <div className="mt-2">{lists}</div>
             {profile.bio && <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted-foreground">{profile.bio}</p>}
           </div>
-          <div className="flex items-center gap-4">
-            <FollowButton userId={profile._id} following={profile.following} />
-            <ReportDialog targetType="user" targetId={profile._id} ownerId={profile._id} />
-          </div>
+          {actions ?? (
+            <div className="flex items-center gap-4">
+              {!profile.blockedByYou && <FollowButton userId={profile._id} following={profile.following} />}
+              <ReportDialog targetType="user" targetId={profile._id} ownerId={profile._id} />
+              <BlockButton userId={profile._id} name={profile.name} blocked={Boolean(profile.blockedByYou)} />
+            </div>
+          )}
         </header>
-        <p className="border-t pt-8 text-muted-foreground">{profile.name} explores, appreciates and collects art on Khayal.</p>
+        <div className="flex flex-col gap-3 border-t pt-8 text-muted-foreground">
+          <p>{profile.isYou ? "You explore, appreciate and collect art on Khayal." : `${profile.name} explores, appreciates and collects art on Khayal.`}</p>
+          {profile.isYou && (
+            <p className="text-sm">
+              Do you make art?{" "}
+              <Link href="/dashboard/user/profile" className="font-semibold text-primary hover:underline">
+                Switch on &ldquo;I make art&rdquo;
+              </Link>{" "}
+              to share your work here.
+            </p>
+          )}
+        </div>
       </div>
     );
   }
@@ -69,6 +117,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
 
   return (
     <div className="mx-auto max-w-[1240px] px-5 pb-16 sm:px-8">
+      {hiddenNote && <div className="mt-6">{hiddenNote}</div>}
       {profile.coverImage ? (
         <section className="relative mt-8 h-44 overflow-hidden bg-mat sm:h-60">
           <Image src={profile.coverImage} alt="" fill priority sizes="100vw" className="object-cover opacity-85 saturate-75" />
@@ -104,21 +153,22 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
               <span>On Khayal since {joined}</span>
             </p>
           </div>
-          <p className="text-sm text-muted-foreground">{followers}</p>
+          {lists}
         </div>
-        <div className="flex flex-col gap-5 self-end lg:pb-2">
+        <div className="flex flex-col gap-5 self-end lg:mt-20 lg:pb-2">
           <div>
             <h2 className="eyebrow font-sans text-xs font-semibold text-muted-foreground">About the artist</h2>
-            <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">{profile.bio ?? `${profile.name} has not written about their work yet.`}</p>
+            <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">{profile.bio ?? (profile.isYou ? "Add a few lines about your work in Edit profile." : `${profile.name} has not written about their work yet.`)}</p>
           </div>
           <div className="flex flex-wrap items-center gap-4">
-            <FollowButton userId={profile._id} following={profile.following} />
+            {actions ?? (!profile.blockedByYou && <FollowButton userId={profile._id} following={profile.following} />)}
             {profile.portfolioUrl && (
               <a href={profile.portfolioUrl} target="_blank" rel="noreferrer" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
                 Portfolio
               </a>
             )}
-            <ReportDialog targetType="user" targetId={profile._id} ownerId={profile._id} />
+            {!profile.isYou && <ReportDialog targetType="user" targetId={profile._id} ownerId={profile._id} />}
+            {!profile.isYou && <BlockButton userId={profile._id} name={profile.name} blocked={Boolean(profile.blockedByYou)} />}
           </div>
           {profile.hasShop && profile.businessName && (
             <Link href={`/artists/${profile._id}`} className="group flex items-center gap-4 border bg-card p-4 transition-colors hover:border-primary/50">

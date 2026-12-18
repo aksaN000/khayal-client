@@ -91,7 +91,31 @@ export type PublicProfile = {
   followingCount: number;
   createdAt: string;
   following: boolean;
+  followersPublic: boolean;
+  followingPublic: boolean;
+  isYou: boolean;
+  hidden?: boolean;
+  blockedByYou?: boolean;
 };
+
+export type PersonCard = {
+  _id: string;
+  name: string;
+  image: string | null;
+  city: string | null;
+  bio: string | null;
+  businessName: string | null;
+  isArtist: boolean;
+  makesArt: boolean;
+  hasShop: boolean;
+  followerCount: number;
+  works: number;
+  following: boolean;
+  isYou: boolean;
+};
+
+export const personLabel = (person: { name: string; isArtist: boolean; makesArt: boolean; hasShop: boolean; businessName: string | null }) =>
+  person.hasShop && person.businessName ? (person.businessName === person.name ? "Studio" : `Runs ${person.businessName}`) : person.isArtist ? "Verified artist" : person.makesArt ? "Artist" : "Explorer";
 
 export const REPORT_REASONS = [
   { value: "spam", label: "Spam or advertising" },

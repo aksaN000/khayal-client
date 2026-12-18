@@ -1,4 +1,4 @@
-import { BadgeCheck, MapPin } from "lucide-react";
+import { BadgeCheck, MapPin, PenLine } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -9,6 +9,8 @@ import type { ArtistSummary } from "@/components/home/Sections";
 import Pagination from "@/components/Pagination";
 import ReviewCard, { Stars } from "@/components/reviews/ReviewCard";
 import FollowButton from "@/components/community/FollowButton";
+import BlockButton from "@/components/community/BlockButton";
+import FollowLists from "@/components/community/FollowLists";
 import ProfilePosts from "@/components/community/ProfilePosts";
 import ReportDialog from "@/components/community/ReportDialog";
 import { apiFetch } from "@/lib/api";
@@ -87,31 +89,48 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
               )}
             </p>
           </div>
-          <dl className="flex gap-10">
+          <div className="flex flex-wrap gap-x-10 gap-y-4">
             <div>
-              <dt className="text-sm text-muted-foreground">Works</dt>
-              <dd className="font-display text-3xl">{artist.availableCount}</dd>
+              <span className="block text-sm text-muted-foreground">Works</span>
+              <span className="block font-display text-3xl">{artist.availableCount}</span>
             </div>
             <div>
-              <dt className="text-sm text-muted-foreground">Collected</dt>
-              <dd className="font-display text-3xl">{artist.soldCount}</dd>
+              <span className="block text-sm text-muted-foreground">Collected</span>
+              <span className="block font-display text-3xl">{artist.soldCount}</span>
             </div>
+            {profile && (
+              <FollowLists
+                userId={profile._id}
+                name={name}
+                followers={profile.followerCount}
+                following={profile.followingCount}
+                followersPublic={profile.followersPublic}
+                followingPublic={profile.followingPublic}
+                isYou={profile.isYou}
+                variant="stats"
+              />
+            )}
             <div>
-              <dt className="text-sm text-muted-foreground">Followers</dt>
-              <dd className="font-display text-3xl">{profile?.followerCount ?? 0}</dd>
+              <span className="block text-sm text-muted-foreground">Rating</span>
+              <span className="block font-display text-3xl">{artist.rating ? `${artist.rating.toFixed(1)} ★` : "New"}</span>
             </div>
-            <div>
-              <dt className="text-sm text-muted-foreground">Rating</dt>
-              <dd className="font-display text-3xl">{artist.rating ? `${artist.rating.toFixed(1)} ★` : "New"}</dd>
-            </div>
-          </dl>
+          </div>
         </div>
         <div className="self-end lg:pb-2">
           <h2 className="eyebrow font-sans text-xs font-semibold text-muted-foreground">About the studio</h2>
           <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">{artist.businessDescription ?? artist.bio ?? "This studio has not written about itself yet."}</p>
           <div className="mt-5 flex flex-wrap items-center gap-4">
-            <FollowButton userId={artist._id} following={profile?.following ?? false} />
-            <ReportDialog targetType="user" targetId={artist._id} ownerId={artist._id} label="Report studio" />
+            {profile?.isYou ? (
+              <Link href="/dashboard/seller/studio" className="flex h-11 items-center gap-2 rounded-full border bg-card px-5 font-medium hover:bg-soft">
+                <PenLine className="size-4" aria-hidden /> Edit studio
+              </Link>
+            ) : (
+              <>
+                <FollowButton userId={artist._id} following={profile?.following ?? false} />
+                <ReportDialog targetType="user" targetId={artist._id} ownerId={artist._id} label="Report studio" />
+                <BlockButton userId={artist._id} name={name} blocked={Boolean(profile?.blockedByYou)} />
+              </>
+            )}
           </div>
           {artist.portfolioUrl && (
             <a href={artist.portfolioUrl} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm font-semibold text-primary underline-offset-4 hover:underline">
