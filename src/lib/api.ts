@@ -9,10 +9,13 @@ export class ApiError extends Error {
   }
 }
 
+const PUBLIC_REVALIDATE_SECONDS = 60;
+
 export async function apiFetch<T>(path: string, init: RequestInit & { token?: string | null } = {}): Promise<T> {
   const { token, headers, ...rest } = init;
+  const publicRead = !token && (rest.method ?? "GET").toUpperCase() === "GET" && typeof window === "undefined";
   const res = await fetch(`${API_URL}${path}`, {
-    cache: "no-store",
+    ...(publicRead ? { next: { revalidate: PUBLIC_REVALIDATE_SECONDS } } : { cache: "no-store" as const }),
     ...rest,
     headers: {
       "Content-Type": "application/json",
