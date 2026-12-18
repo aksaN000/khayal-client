@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const PILLARS = [
-  { title: "Show", text: "Every artist gets a studio page: their story, their studio posts and their shared work, on offer or not." },
+  { title: "Show", text: "Every artist gets a studio page: their story, their studio posts and their shared work, available or not." },
   { title: "Connect", text: "Follow artists, appreciate and comment on their work, and message them directly." },
   { title: "Collect", text: "Verified studios offer originals and fine-art prints with safe local payment, tracked delivery and honest condition labels." },
   { title: "Exhibit", text: "Timed online shows for Pohela Boishakh, Ekushey and more, opened together at one hour." },

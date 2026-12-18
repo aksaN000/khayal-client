@@ -83,7 +83,7 @@ export default async function ShopSections({
       <section className="py-12">
         {!works || works.items.length === 0 ? (
           <p className="bg-mat p-10 text-center text-muted-foreground">
-            {active === "sold" ? `No edition from ${who} has been fully collected yet.` : `${who} has no works on offer right now.`}
+            {active === "sold" ? `No edition from ${who} has been fully collected yet.` : `${who} has no works available right now.`}
           </p>
         ) : (
           <div className="flex flex-col gap-12">

@@ -169,7 +169,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
           {shop && (
             <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
               <span>
-                <b className="text-foreground">{shop.availableCount}</b> works on offer
+                <b className="text-foreground">{shop.availableCount}</b> works available
               </span>
               <span>
                 <b className="text-foreground">{shop.collectedCount ?? shop.soldCount}</b> prints collected
@@ -198,7 +198,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
               <Store className="size-5 shrink-0 text-primary" aria-hidden />
               <span className="min-w-0 flex-1 text-sm text-muted-foreground">
                 <span className="block font-semibold text-foreground">Runs {profile.businessName}</span>
-                Works on offer, collected works and reviews live on the studio page.
+                Available works, sold out editions and reviews live on the studio page.
               </span>
               <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
             </Link>
@@ -225,7 +225,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
         ) : ownShop ? (
           <ShopSections sellerId={profile._id} basePath={`/people/${profile._id}`} active={active as "works" | "sold" | "reviews"} page={Number(page) || 1} stars={stars} who={profile.name} />
         ) : !works || works.items.length === 0 ? (
-          <p className="bg-mat p-10 text-center text-muted-foreground">No works on offer right now.</p>
+          <p className="bg-mat p-10 text-center text-muted-foreground">No works available right now.</p>
         ) : (
           <div className="flex flex-col gap-10">
             <p className="-mt-4 text-sm text-muted-foreground">Offered by {profile.businessName}. Each listing says who made the original.</p>

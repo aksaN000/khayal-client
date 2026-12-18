@@ -164,7 +164,7 @@ function Card({ person, studio }: { person: PersonCard; studio: boolean }) {
         <FollowerCount userId={person._id} count={person.followerCount} />
         {person.hasShop && (
           <Link href={`/artists/${person._id}`} className="flex items-center gap-1 hover:text-foreground">
-            <Store className="size-3.5" aria-hidden /> {person.works} works on offer
+            <Store className="size-3.5" aria-hidden /> {person.works} works available
           </Link>
         )}
       </p>
