@@ -136,7 +136,7 @@ export default function PostCard({ post: initial, onDeleted, onPinned, expanded 
             {post.editedAt ? " · edited" : ""}
           </Link>
         </div>
-        {post.pinned && (
+        {post.pinned && onPinned && (
           <span className="flex items-center gap-1 rounded-full bg-soft px-2.5 py-1 text-xs">
             <Pin className="size-3" aria-hidden /> Pinned
           </span>
