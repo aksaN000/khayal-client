@@ -16,12 +16,14 @@ export default function ReportDialog({
   targetId,
   label = "Report",
   className,
+  labelClassName,
   ownerId,
 }: {
   targetType: "post" | "comment" | "user" | "listing";
   targetId: string;
   label?: string;
   className?: string;
+  labelClassName?: string;
   ownerId?: string;
 }) {
   const { requireLogin, userId } = useLoginGate();
@@ -51,7 +53,7 @@ export default function ReportDialog({
   return (
     <>
       <button type="button" onClick={() => requireLogin() && setOpen(true)} className={cn("flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground", className)}>
-        <Flag className="size-4" aria-hidden /> {label}
+        <Flag className="size-4" aria-hidden /> <span className={labelClassName}>{label}</span>
       </button>
       <Dialog open={open} onOpenChange={(next) => !busy && setOpen(next)}>
         <DialogContent>

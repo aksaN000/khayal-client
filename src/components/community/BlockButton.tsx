@@ -15,9 +15,10 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { sendJson } from "@/lib/use-api";
+import { cn } from "@/lib/utils";
 import { useLoginGate } from "./useLoginGate";
 
-export default function BlockButton({ userId, name, blocked }: { userId: string; name: string; blocked: boolean }) {
+export default function BlockButton({ userId, name, blocked, onChange, labelClassName, className }: { userId: string; name: string; blocked: boolean; onChange?: (blocked: boolean) => void; labelClassName?: string; className?: string }) {
   const router = useRouter();
   const { session, userId: me } = useLoginGate();
   const [open, setOpen] = useState(false);
@@ -27,6 +28,7 @@ export default function BlockButton({ userId, name, blocked }: { userId: string;
     try {
       await sendJson(`/users/${userId}/block`, blocked ? "DELETE" : "POST");
       toast.success(blocked ? `${name} is unblocked` : `${name} is blocked`);
+      onChange?.(!blocked);
       router.refresh();
     } catch (error) {
       toast.error((error as Error).message);
@@ -38,16 +40,16 @@ export default function BlockButton({ userId, name, blocked }: { userId: string;
       <button
         type="button"
         onClick={() => (blocked ? run() : setOpen(true))}
-        className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        className={cn("flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground", className)}
       >
-        <ShieldBan className="size-4" aria-hidden /> {blocked ? "Unblock" : "Block"}
+        <ShieldBan className="size-4" aria-hidden /> <span className={labelClassName}>{blocked ? "Unblock" : "Block"}</span>
       </button>
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Block {name}?</AlertDialogTitle>
             <AlertDialogDescription>
-              They will not be able to see your profile or posts, follow you or comment on your posts, and you will stop seeing theirs. Any follows between you are removed. They are not told,
+              They will not be able to see your profile or posts, follow you, message you or comment on your posts, and you will stop seeing theirs. Any follows between you are removed. They are not told,
               and you can unblock them any time in Settings.
             </AlertDialogDescription>
           </AlertDialogHeader>

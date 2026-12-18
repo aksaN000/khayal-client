@@ -8,8 +8,8 @@ export type MessagePerson = Omit<PersonCard, "isYou">;
 export type MessageWork = { _id: string; title: string; image: string };
 export type Message = { _id: string; seq: number; mine: boolean; text: string; work: MessageWork | null; createdAt: string };
 export type Conversation = { _id: string; person: MessagePerson; lastMessage: { text: string; mine: boolean; at: string } | null; unread: number };
-export type Thread = { _id: string; person: MessagePerson; canReply: boolean; reason: string | null; theirReadSeq: number; hasMore: boolean; messages: Message[] };
-export type Opening = { person: MessagePerson; conversationId: string | null; canMessage: boolean; reason: string | null; work: MessageWork | null };
+export type Thread = { _id: string; person: MessagePerson; canReply: boolean; reason: string | null; blockedByYou: boolean; theirReadSeq: number; hasMore: boolean; messages: Message[] };
+export type Opening = { person: MessagePerson; conversationId: string | null; canMessage: boolean; reason: string | null; blockedByYou: boolean; work: MessageWork | null };
 
 export const POLL_THREAD_MS = 4000;
 export const POLL_INBOX_MS = 15000;

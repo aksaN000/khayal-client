@@ -6,7 +6,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import BlockButton from "@/components/community/BlockButton";
 import { Face } from "@/components/community/PostCard";
+import ReportDialog from "@/components/community/ReportDialog";
 import { personLabel } from "@/lib/community";
 import {
   dayLabel,
@@ -35,7 +37,7 @@ const mergeBySeq = (current: Message[], incoming: Message[]) => {
   return [...bySeq.values()].sort((a, b) => a.seq - b.seq);
 };
 
-export function ThreadHeader({ person }: { person: MessagePerson }) {
+export function ThreadHeader({ person, blocked, onBlockChange }: { person: MessagePerson; blocked: boolean; onBlockChange: (blocked: boolean) => void }) {
   return (
     <div className="flex items-center gap-3 border-b px-3 py-3 sm:px-5">
       <Link href="/messages" className="flex size-9 items-center justify-center rounded-full hover:bg-soft md:hidden" aria-label="All conversations">
@@ -51,6 +53,10 @@ export function ThreadHeader({ person }: { person: MessagePerson }) {
           <span className="block truncate text-xs text-muted-foreground">{[personLabel(person), person.city].filter(Boolean).join(" · ")}</span>
         </span>
       </Link>
+      <div className="ml-auto flex shrink-0 items-center gap-5 sm:gap-4">
+        <ReportDialog targetType="user" targetId={person._id} ownerId={person._id} labelClassName="sr-only sm:not-sr-only" className="-m-2 p-2 sm:m-0 sm:p-0" />
+        <BlockButton userId={person._id} name={person.name} blocked={blocked} onChange={onBlockChange} labelClassName="sr-only sm:not-sr-only" className="-m-2 p-2 sm:m-0 sm:p-0" />
+      </div>
     </div>
   );
 }
@@ -173,7 +179,11 @@ export default function ThreadView({ conversationId, workId, onActivity }: { con
 
   return (
     <>
-      <ThreadHeader person={thread.person} />
+      <ThreadHeader
+        person={thread.person}
+        blocked={thread.blockedByYou}
+        onBlockChange={() => authedFetch<Thread>(`/messages/${conversationId}`).then((data) => absorb(data, true)).catch(() => null)}
+      />
       <div
         ref={scroller}
         onScroll={(event) => {
@@ -277,7 +287,11 @@ export function NewThread({ personId, workId, onActivity }: { personId: string; 
   const first = opening.person.name.split(" ")[0];
   return (
     <>
-      <ThreadHeader person={opening.person} />
+      <ThreadHeader
+        person={opening.person}
+        blocked={opening.blockedByYou}
+        onBlockChange={(blocked) => setOpening({ ...opening, blockedByYou: blocked, canMessage: !blocked && opening.canMessage, reason: blocked ? "You cannot message this person" : opening.reason })}
+      />
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 py-4 sm:px-6">
         {sending ? (
           <div className="mt-auto">
