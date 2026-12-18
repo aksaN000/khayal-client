@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "demo-users": "node --env-file=.env.local --import tsx scripts/create-demo-users.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.22",
