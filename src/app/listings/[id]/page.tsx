@@ -1,0 +1,240 @@
+import { ExternalLink, PackageCheck, ShieldCheck, Truck } from "lucide-react";
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { cache } from "react";
+import ArtworkCard from "@/components/art/ArtworkCard";
+import ArtworkViewer from "@/components/art/ArtworkViewer";
+import SaveButton from "@/components/art/SaveButton";
+import { ApiError, apiFetch } from "@/lib/api";
+import { artistOf, CONDITION_LABEL, type Listing, type Page, sizeLabel, taka } from "@/lib/listing";
+import { getServerSession, serverFetch } from "@/lib/server-api";
+import { initials } from "@/lib/utils";
+
+const PLATFORM_FEE = 0.12;
+
+const getListing = cache(async (id: string) => {
+  try {
+    return await serverFetch<Listing>(`/listings/${id}`);
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 404 || error.status === 400)) return null;
+    throw error;
+  }
+});
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const listing = await getListing((await params).id);
+  if (!listing) return { title: "Work not found" };
+  return {
+    title: `${listing.title} by ${artistOf(listing)}`,
+    description: listing.description.slice(0, 160),
+    openGraph: { images: listing.images[0] ? [{ url: listing.images[0].url }] : [] },
+  };
+}
+
+function Detail({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="flex justify-between gap-6 border-b py-3 text-[15px]">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="text-right">{value}</dd>
+    </div>
+  );
+}
+
+export default async function ListingPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const [listing, session] = await Promise.all([getListing(id), getServerSession().catch(() => null)]);
+  if (!listing) notFound();
+
+  const [fromStudio, alike] = await Promise.all([
+    apiFetch<Page<Listing>>(`/listings?seller=${listing.sellerId}&exclude=${listing._id}&limit=4`).catch(() => null),
+    apiFetch<Page<Listing>>(`/listings?category=${listing.category.slug}&exclude=${listing._id}&limit=4&sort=popular`).catch(() => null),
+  ]);
+
+  const studioIds = new Set(fromStudio?.items.map((item) => item._id));
+  const alikeItems = (alike?.items ?? []).filter((item) => !studioIds.has(item._id)).slice(0, 4);
+  const capital = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+  const isOwner = session?.user.id === listing.sellerId;
+  const sold = listing.status === "sold";
+  const live = listing.status === "approved";
+  const studio = listing.seller.businessName ?? listing.seller.name;
+  const original = listing.original;
+  const sqInch = (listing.widthCm * listing.heightCm) / 6.4516;
+
+  return (
+    <div className="mx-auto max-w-[1240px] px-5 pb-10 sm:px-8">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap gap-2 pb-8 pt-10 text-sm text-muted-foreground">
+        <Link href="/listings" className="hover:text-foreground">
+          The collection
+        </Link>
+        <span aria-hidden>·</span>
+        <Link href={`/listings?category=${listing.category.slug}`} className="hover:text-foreground">
+          {listing.category.name}
+        </Link>
+        <span aria-hidden>·</span>
+        <span className="text-foreground">{listing.title}</span>
+      </nav>
+
+      {!live && !sold && (
+        <div className="mb-8 border border-dashed p-5 text-sm">
+          {listing.status === "pending" && "This work is waiting for review. Only you and our team can see it."}
+          {listing.status === "rejected" && `This work was not approved: ${listing.rejectionReason ?? "no reason given"}.`}
+        </div>
+      )}
+
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
+        <div className="lg:sticky lg:top-8 lg:self-start">
+          <ArtworkViewer images={listing.images} title={listing.title} />
+        </div>
+
+        <div className="flex flex-col gap-7">
+          <Link href={`/artists/${listing.sellerId}`} className="flex items-center gap-3">
+            <span className="relative flex size-12 items-center justify-center overflow-hidden rounded-full bg-soft font-semibold">
+              {listing.seller.image ? <Image src={listing.seller.image} alt="" fill sizes="48px" className="object-cover" /> : initials(studio)}
+            </span>
+            <span className="flex flex-col">
+              <span className="font-semibold">{studio}</span>
+              <span className="text-sm text-muted-foreground">Verified studio · {listing.seller.city ?? listing.location}</span>
+            </span>
+          </Link>
+
+          <div>
+            <h1 className="text-5xl italic leading-[1.05] sm:text-6xl">{listing.title}</h1>
+            <p className="mt-4 text-muted-foreground">
+              {original ? `After ${original.artist}, ${original.date}` : `${listing.year ?? ""} ${listing.medium}`} · {sizeLabel(listing)} ·{" "}
+              {listing.framed ? "framed, ready to hang" : "unframed"}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <span className={sold ? "text-4xl text-muted-foreground line-through" : "text-4xl"}>{taka(listing.price)}</span>
+            {!sold && (
+              <span className="text-sm text-muted-foreground">
+                {studio} receives {taka(listing.price * (1 - PLATFORM_FEE))} after the {PLATFORM_FEE * 100}% Khayal fee
+              </span>
+            )}
+          </div>
+
+          <p className="flex items-center gap-2.5 text-[15px]">
+            <span className={sold ? "size-2.5 rounded-full bg-sold" : "size-2.5 rounded-full bg-success"} aria-hidden />
+            {sold
+              ? "Sold. This work has found its home."
+              : listing.kind === "print"
+                ? `Fine-art print ${listing.edition ?? ""} · ${CONDITION_LABEL[listing.condition]} · ready to ship`
+                : `One original · ${CONDITION_LABEL[listing.condition]} · ready to ship`}
+          </p>
+
+          <div className="flex flex-wrap gap-3">
+            {isOwner ? (
+              <Link
+                href={`/dashboard/seller/listings/${listing._id}/edit`}
+                className="flex h-12 flex-1 items-center justify-center rounded-full bg-primary px-8 font-semibold text-primary-foreground sm:flex-none"
+              >
+                Edit this work
+              </Link>
+            ) : live ? (
+              <Link
+                href={`/checkout/${listing._id}`}
+                className="flex h-12 flex-1 items-center justify-center rounded-full bg-primary px-8 font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:flex-none"
+              >
+                Collect this work
+              </Link>
+            ) : null}
+            {!isOwner && (live || sold) && <SaveButton listingId={listing._id} />}
+          </div>
+
+          <dl>
+            <Detail label="Medium" value={listing.medium} />
+            <Detail label="Size" value={sizeLabel(listing)} />
+            <Detail label="Framing" value={listing.framed ? "Framed with mat and glazing" : "Unframed"} />
+            {listing.edition && <Detail label="Edition" value={`${listing.edition} (one print in this listing)`} />}
+            <Detail label="Condition" value={CONDITION_LABEL[listing.condition]} />
+            <Detail label="Ships from" value={listing.location} />
+            <Detail label="Price per square inch" value={taka(listing.price / sqInch)} />
+          </dl>
+
+          {original && (
+            <div className="bg-mat p-6">
+              <p className="eyebrow text-xs font-semibold text-muted-foreground">The original</p>
+              <p className="mt-3 font-display text-2xl italic leading-snug">{original.title}</p>
+              <p className="mt-1 text-[15px] text-muted-foreground">
+                {original.artist}, {original.date}
+                <br />
+                {capital(original.medium)}
+              </p>
+              <p className="mt-3 text-sm text-muted-foreground">
+                Held by the {original.holder}, which released this image into the public domain ({original.license}).
+              </p>
+              {original.sourceUrl && (
+                <a
+                  href={original.sourceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  See it at the museum <ExternalLink className="size-3.5" aria-hidden />
+                </a>
+              )}
+            </div>
+          )}
+
+          <ul className="flex flex-col gap-3 text-sm text-muted-foreground">
+            <li className="flex gap-3">
+              <Truck className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden />
+              Delivery {taka(listing.deliveryFee)} anywhere in Bangladesh, packed flat or framed with corner guards.
+            </li>
+            <li className="flex gap-3">
+              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden />
+              Cancel any time before it ships for a full refund, and report a problem within 48 hours of delivery.
+            </li>
+            <li className="flex gap-3">
+              <PackageCheck className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden />
+              Payment is held safely and confirmed with the payment gateway before the studio ships.
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <section className="grid gap-10 border-t py-16 lg:grid-cols-[1fr_1.4fr]">
+        <h2 className="text-4xl">About this work</h2>
+        <p className="max-w-2xl text-[17px] leading-relaxed text-muted-foreground">{listing.description}</p>
+      </section>
+
+      {fromStudio && fromStudio.items.length > 0 && (
+        <section className="border-t py-16">
+          <div className="mb-10 flex flex-wrap items-baseline justify-between gap-4">
+            <h2 className="text-4xl">More from {studio}</h2>
+            <Link href={`/artists/${listing.sellerId}`} className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
+              Visit the studio
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+            {fromStudio.items.map((item) => (
+              <ArtworkCard key={item._id} listing={item} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {alikeItems.length > 0 && (
+        <section className="border-t py-16">
+          <div className="mb-10 flex flex-wrap items-baseline justify-between gap-4">
+            <h2 className="text-4xl">More like this</h2>
+            <Link
+              href={`/listings?category=${listing.category.slug}`}
+              className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              All of {listing.category.name}
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+            {alikeItems.map((item) => (
+              <ArtworkCard key={item._id} listing={item} />
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
