@@ -48,7 +48,7 @@ export default function ArtworkViewer({ images, title }: { images: ListingImage[
               className={cn("relative size-20 bg-mat p-2", i === index ? "ring-2 ring-foreground" : "opacity-70 hover:opacity-100")}
             >
               <span className="relative block size-full">
-                <Image src={image.url} alt="" fill sizes="80px" className="object-contain" />
+                <Image src={image.thumb ?? image.url} alt="" fill sizes="80px" className="object-contain" />
               </span>
             </button>
           ))}

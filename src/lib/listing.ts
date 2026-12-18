@@ -1,7 +1,11 @@
 export type Condition = "new" | "like-new" | "used" | "refurbished";
 export type ListingStatus = "pending" | "approved" | "rejected" | "sold" | "active";
 
-export type ListingImage = { url: string; width?: number; height?: number; alt?: string };
+export type ListingImage = { url: string; thumb?: string; width?: number; height?: number; alt?: string };
+
+export function thumbOf(image: ListingImage | undefined) {
+  return image?.thumb ?? image?.url ?? "";
+}
 
 export type Listing = {
   _id: string;

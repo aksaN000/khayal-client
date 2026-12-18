@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { artistOf, CONDITION_LABEL, type Listing, taka } from "@/lib/listing";
+import { artistOf, CONDITION_LABEL, type Listing, taka, thumbOf } from "@/lib/listing";
 import { cn } from "@/lib/utils";
 
 export default function ArtworkCard({ listing, priority = false }: { listing: Listing; priority?: boolean }) {
@@ -13,7 +13,7 @@ export default function ArtworkCard({ listing, priority = false }: { listing: Li
           {image && (
             <span className="relative block size-full">
               <Image
-                src={image.url}
+                src={thumbOf(image)}
                 alt={image.alt ?? listing.title}
                 fill
                 priority={priority}
