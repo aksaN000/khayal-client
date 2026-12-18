@@ -38,6 +38,7 @@ export const auth = betterAuth({
       accountType: { type: "string", required: false, input: true },
       businessName: { type: "string", required: false, input: false },
       makesArt: { type: "boolean", required: false, input: false },
+      artistVerified: { type: "boolean", required: false, input: false },
     },
   },
   hooks: {

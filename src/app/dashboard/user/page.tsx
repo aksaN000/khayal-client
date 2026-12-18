@@ -1,4 +1,4 @@
-import { Brush, Circle, CircleCheck, Compass, Heart, ReceiptText, Star, Wallet } from "lucide-react";
+import { BadgeCheck, Brush, Circle, CircleCheck, Compass, Heart, ReceiptText, Star, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -19,21 +19,22 @@ type Overview = {
   saved: { count: number; value: number; available: number; gone: number; studios: number };
   taste: { name: string; n: number }[];
   recentOrders: { _id: string; listing?: { title: string }; amount: number; status: string; createdAt: string }[];
-  application: { businessName: string; status: "pending" | "approved" | "rejected"; rejectionReason: string | null; createdAt: string } | null;
+  application: { type?: "verify" | "shop"; businessName: string | null; status: "pending" | "approved" | "rejected"; rejectionReason: string | null; createdAt: string } | null;
   journey: { key: string; label: string; done: boolean; href: string }[];
 };
 
 const day = (value: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
 
-function ArtistCard({ application }: { application: Overview["application"] }) {
+function ArtistCard({ application, verified, userId }: { application: Overview["application"]; verified: boolean; userId: string }) {
+  const what = application?.type === "verify" ? "verification request" : "shop application";
   if (application?.status === "pending") {
     return (
       <section className="border bg-card p-5">
         <h2 className="flex items-center justify-between font-sans text-base font-semibold">
-          Your artist application <StatusBadge tone="warning">Under review</StatusBadge>
+          Your {what} <StatusBadge tone="warning">Under review</StatusBadge>
         </h2>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          We received <span className="text-foreground">{application.businessName}</span> on {day(application.createdAt)}. Our team checks every studio by hand, usually within two days.
+          We received it on {day(application.createdAt)}. Our team checks every request by hand, usually within two days.
         </p>
       </section>
     );
@@ -42,7 +43,7 @@ function ArtistCard({ application }: { application: Overview["application"] }) {
     return (
       <section className="border bg-card p-5">
         <h2 className="flex items-center justify-between font-sans text-base font-semibold">
-          Your artist application <StatusBadge tone="danger">Needs changes</StatusBadge>
+          Your {what} <StatusBadge tone="danger">Needs changes</StatusBadge>
         </h2>
         {application.rejectionReason && <p className="mt-3 border border-destructive/30 bg-destructive/5 p-3 text-sm">{application.rejectionReason}</p>}
         <Link href="/dashboard/user/become-seller" className="mt-3 inline-block text-sm font-semibold text-primary hover:underline">
@@ -51,14 +52,34 @@ function ArtistCard({ application }: { application: Overview["application"] }) {
       </section>
     );
   }
+  if (verified) {
+    return (
+      <section className="border bg-card p-5">
+        <h2 className="flex items-center gap-2 font-sans text-base font-semibold">
+          <BadgeCheck className="size-4 text-primary" aria-hidden /> You are a verified artist
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">The tick shows on your profile and posts. Open a shop any time if you want to offer work.</p>
+        <div className="mt-3 flex gap-4 text-sm font-semibold">
+          <Link href={`/people/${userId}`} className="text-primary hover:underline">
+            My profile
+          </Link>
+          <Link href="/dashboard/user/become-seller" className="text-primary hover:underline">
+            Open a shop
+          </Link>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="border bg-card p-5">
       <h2 className="flex items-center gap-2 font-sans text-base font-semibold">
         <Brush className="size-4 text-primary" aria-hidden /> Do you make art?
       </h2>
-      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Open a studio on Khayal to share your work, gather followers and offer pieces to collectors.</p>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+        Switch on &ldquo;I make art&rdquo; in your profile to share your work. Get verified for a tick that shows it is your own, and open a shop only if you want to sell.
+      </p>
       <Link href="/dashboard/user/become-seller" className="mt-3 inline-block text-sm font-semibold text-primary hover:underline">
-        Apply as an artist
+        Get verified
       </Link>
     </section>
   );
@@ -190,7 +211,7 @@ export default async function UserOverview() {
             ]}
           />
 
-          <ArtistCard application={data.application} />
+          <ArtistCard application={data.application} verified={user.artistVerified} userId={user.id} />
 
           <section className="border bg-card p-5">
             <div className="flex items-center justify-between gap-3">

@@ -38,7 +38,7 @@ export const NAV: Record<Role, { title: string; groups: NavGroup[] }> = {
       {
         label: "You",
         items: [
-          { href: "/dashboard/user/become-seller", label: "Become an artist", icon: Brush, description: "Apply to open your own studio on Khayal." },
+          { href: "/dashboard/user/become-seller", label: "Get verified", icon: Brush, description: "Get the verified artist tick, and open a shop if you want to sell." },
           { href: "/dashboard/user/profile", label: "Profile", icon: UserRound, description: "Your details for delivery and your public profile." },
         ],
       },
