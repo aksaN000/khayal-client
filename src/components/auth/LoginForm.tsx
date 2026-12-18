@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Brush, Heart } from "lucide-react";
+import { Compass, Palette } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -76,10 +76,10 @@ export default function LoginForm() {
         <p className="mt-1 text-xs text-muted-foreground">Sample data is refreshed every night, so feel free to explore.</p>
         <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
           <Button variant="secondary" className="rounded-full" disabled={demoLoading !== null} onClick={() => loginAsDemo("user")}>
-            <Heart /> {demoLoading === "user" ? "Opening..." : DEMO_ACCOUNTS.user.label}
+            <Compass /> {demoLoading === "user" ? "Opening..." : DEMO_ACCOUNTS.user.label}
           </Button>
           <Button variant="secondary" className="rounded-full" disabled={demoLoading !== null} onClick={() => loginAsDemo("seller")}>
-            <Brush /> {demoLoading === "seller" ? "Opening..." : DEMO_ACCOUNTS.seller.label}
+            <Palette /> {demoLoading === "seller" ? "Opening..." : DEMO_ACCOUNTS.seller.label}
           </Button>
         </div>
       </div>

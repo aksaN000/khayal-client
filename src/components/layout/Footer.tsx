@@ -39,7 +39,7 @@ export default function Footer() {
         <div className="col-span-2 flex max-w-sm flex-col gap-3 lg:col-span-1">
           <Logo />
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Where imagination finds a home. A quiet place where Bangladeshi artists show, meet and sell their work.
+            Where imagination finds a home. A quiet place where Bangladeshi artists and the people who love their work meet, share and connect.
           </p>
           <ul className="mt-1 space-y-1.5 text-sm text-muted-foreground">
             <li className="flex items-center gap-2">

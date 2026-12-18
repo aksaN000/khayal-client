@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Create an account" };
 
 export default function RegisterPage() {
   return (
-    <AuthShell title="Join Khayal" subtitle="Collect art you love, or show and sell your own.">
+    <AuthShell title="Join Khayal" subtitle="A home for Bangladeshi artists and the people who love their work.">
       <Suspense>
         <RegisterForm />
       </Suspense>

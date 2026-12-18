@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Brush, Heart } from "lucide-react";
+import { Compass, Palette } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
@@ -23,8 +23,18 @@ import { safeRedirect } from "./LoginForm";
 type Values = z.infer<typeof registerSchema>;
 
 const TYPES = [
-  { value: "user", title: "I want to buy art", text: "Discover artists, follow their studios and collect work you love", icon: Heart },
-  { value: "seller", title: "I want to sell my art", text: "Show and sell your work once our team has checked your studio", icon: Brush },
+  {
+    value: "user",
+    title: "I am here to explore art",
+    text: "Follow artists, share work you love, join the conversation, and collect a piece when one speaks to you.",
+    icon: Compass,
+  },
+  {
+    value: "seller",
+    title: "I am an artist",
+    text: "Everything an explorer can do, plus a studio page to show your work and, once verified, offer it to collectors.",
+    icon: Palette,
+  },
 ] as const;
 
 export default function RegisterForm() {
@@ -79,10 +89,15 @@ export default function RegisterForm() {
               </Field>
             )}
           />
+          {accountType === "user" && (
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Are you an artist too? You can turn this into an artist account later from your dashboard.
+            </p>
+          )}
           {accountType === "seller" && (
             <p className="bg-soft p-4 text-sm leading-relaxed text-muted-foreground">
-              Artists start with a pending account. After signing up you can send your studio name, an ID and photos of your work in progress.
-              Our team checks them, usually within two days, and then you can list your work.
+              Your studio page is ready as soon as you join, so you can start sharing your work. To offer pieces to collectors, send us your studio name,
+              an ID and a few photos of work in progress from your dashboard. Our team checks them, usually within two days.
             </p>
           )}
           <TextField control={form.control} name="name" label="Full name" placeholder="e.g. Nusrat Jahan" autoComplete="name" />
@@ -107,7 +122,7 @@ export default function RegisterForm() {
         <div className="flex flex-col gap-4">
           <FieldSeparator className="my-0">or</FieldSeparator>
           <GoogleButton callbackURL={redirect ?? "/"} />
-          <p className="text-center text-xs text-muted-foreground">Google sign ups start as art lover accounts. You can apply to sell later.</p>
+          <p className="text-center text-xs text-muted-foreground">Google sign ups start as explorer accounts. You can become an artist any time from your dashboard.</p>
         </div>
       )}
 
