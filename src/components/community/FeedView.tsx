@@ -1,11 +1,12 @@
 "use client";
 
-import { Sparkles, UserRound } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ChevronDown, SlidersHorizontal, Sparkles, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
-import type { FeedItem, Post } from "@/lib/community";
+import { type FeedItem, POST_KIND_LABEL, type Post, type PostKind } from "@/lib/community";
 import { askRubai } from "@/lib/rubai";
 import { authedFetch } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
@@ -19,9 +20,14 @@ type FeedPage = { items: FeedItem[]; nextBefore?: string | null; nextPage?: numb
 
 export default function FeedView() {
   const router = useRouter();
+  const [kind, setKind] = useState<PostKind | null>(null);
+  const [from, setFrom] = useState<"artist" | "studio" | null>(null);
+  const [panel, setPanel] = useState<"people" | "filters" | null>(null);
+  const reduce = useReducedMotion();
   const { session, requireLogin } = useLoginGate();
-  const user = session?.user as { id: string; name: string; image?: string | null; role?: string; sellerStatus?: string } | undefined;
+  const user = session?.user as { id: string; name: string; image?: string | null; role?: string; sellerStatus?: string | null; businessName?: string | null; makesArt?: boolean | null } | undefined;
   const isArtist = user?.role === "seller" && user.sellerStatus === "approved";
+  const canPost = Boolean(user && (user.role === "seller" || user.sellerStatus || user.makesArt));
   const [tab, setTab] = useState<"following" | "discover" | null>(null);
   const [items, setItems] = useState<FeedItem[] | null>(null);
   const [cursor, setCursor] = useState<{ before?: string | null; page?: number | null }>({});
@@ -36,12 +42,14 @@ export default function FeedView() {
   const fetchPage = useCallback(
     async (which: "following" | "discover", next?: { before?: string | null; page?: number | null }) => {
       const params = new URLSearchParams({ tab: which, limit: "8" });
+      if (kind) params.set("kind", kind);
+      if (from) params.set("from", from);
       if (next?.before) params.set("before", next.before);
       if (next?.page) params.set("page", String(next.page));
       const path = `/posts/feed?${params}`;
       return user ? authedFetch<FeedPage>(path) : apiFetch<FeedPage>(path);
     },
-    [user],
+    [user, kind, from],
   );
 
   useEffect(() => {
@@ -49,7 +57,7 @@ export default function FeedView() {
     fetchPage(activeTab)
       .then((page) => {
         if (!active) return;
-        if (activeTab === "following" && page.followingCount === 0 && page.items.length === 0 && tab === null) {
+        if (activeTab === "following" && page.followingCount === 0 && page.items.length === 0 && tab === null && !kind && !from) {
           setTab("discover");
           return;
         }
@@ -60,7 +68,7 @@ export default function FeedView() {
     return () => {
       active = false;
     };
-  }, [activeTab, fetchPage, tab]);
+  }, [activeTab, fetchPage, tab, kind, from]);
 
   useEffect(() => {
     let active = true;
@@ -88,6 +96,7 @@ export default function FeedView() {
     setTab(next);
   };
 
+  const activeCount = [from, kind].filter(Boolean).length;
   const hasMore = activeTab === "following" ? Boolean(cursor.before) : Boolean(cursor.page);
 
   return (
@@ -105,47 +114,132 @@ export default function FeedView() {
             <button
               type="button"
               onClick={() => requireLogin() && setComposer(true)}
-              className="h-12 flex-1 rounded-full border bg-card px-5 text-left text-[15px] text-muted-foreground transition-colors hover:border-foreground/30"
+              className="h-12 min-w-0 flex-1 truncate rounded-full border bg-card px-5 text-left text-[15px] text-muted-foreground transition-colors hover:border-foreground/30"
             >
-              Share your work, a sketch, or what moved you today
+              <span className="sm:hidden">Share something</span>
+              <span className="hidden sm:inline">Share your work, a sketch, or what moved you today</span>
             </button>
             <button type="button" onClick={() => requireLogin() && setComposer(true)} className="h-12 rounded-full bg-primary px-6 font-semibold text-primary-foreground">
               Share
             </button>
           </div>
-          <p className="text-[13px] text-muted-foreground">
-            Anyone can share. Verified artists can also{" "}
-            <Link href={isArtist ? "/dashboard/seller/listings/create" : "/dashboard/user/become-seller"} className="text-foreground underline underline-offset-4">
-              {isArtist ? "list a work for sale" : "apply to offer their work"}
-            </Link>
-            .
-          </p>
         </section>
 
-        {following.length > 0 && (
-          <section aria-label="People you follow" className="-mx-1 flex gap-5 overflow-x-auto px-1 pb-1">
-            {following.map((person) => (
-              <Link key={person._id} href={person.businessName ? `/artists/${person._id}` : `/people/${person._id}`} className="flex w-[72px] shrink-0 flex-col items-center gap-2 text-center text-xs text-muted-foreground hover:text-foreground">
-                <Face name={person.businessName ?? person.name} image={person.image} size={64} />
-                <span className="line-clamp-2">{person.businessName ?? person.name}</span>
-              </Link>
-            ))}
-          </section>
-        )}
+        <div className="flex flex-col gap-3">
+          <div className="flex items-end justify-between gap-3 border-b">
+            <div className="flex gap-7 text-[15px]" role="tablist" aria-label="Feed">
+              {(["following", "discover"] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === value}
+                  onClick={() => switchTab(value)}
+                  className={cn("-mb-px border-b-2 py-2.5 capitalize", activeTab === value ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
+                >
+                  {value}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-2 pb-2">
+              {following.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setPanel(panel === "people" ? null : "people")}
+                  aria-expanded={panel === "people"}
+                  aria-label={`People you follow (${following.length})`}
+                  title="People you follow"
+                  className={cn("flex h-9 items-center gap-1.5 rounded-full border pl-1.5 pr-2.5", panel === "people" ? "border-foreground/40 bg-soft" : "hover:border-foreground/30")}
+                >
+                  <span className="flex">
+                    {following.slice(0, 3).map((person, i) => (
+                      <span key={person._id} className={cn("rounded-full ring-2 ring-background", i > 0 && "-ml-2")}>
+                        <Face name={person.businessName ?? person.name} image={person.image} size={26} />
+                      </span>
+                    ))}
+                  </span>
+                  <span className="text-xs font-semibold tabular-nums">{following.length}</span>
+                  <ChevronDown className={cn("size-3.5 text-muted-foreground transition-transform", panel === "people" && "rotate-180")} aria-hidden />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setPanel(panel === "filters" ? null : "filters")}
+                aria-expanded={panel === "filters"}
+                className={cn("flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm", panel === "filters" ? "border-foreground/40 bg-soft" : "hover:border-foreground/30")}
+              >
+                <SlidersHorizontal className="size-4" aria-hidden />
+                <span className="hidden sm:inline">Filters</span>
+                {activeCount > 0 && <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">{activeCount}</span>}
+              </button>
+            </div>
+          </div>
 
-        <div className="flex gap-7 border-b text-[15px]" role="tablist" aria-label="Feed">
-          {(["following", "discover"] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === value}
-              onClick={() => switchTab(value)}
-              className={cn("-mb-px border-b-2 py-2.5 capitalize", activeTab === value ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
-            >
-              {value}
-            </button>
-          ))}
+          <AnimatePresence initial={false}>
+            {panel && (
+              <motion.div
+                key={panel}
+                initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                animate={reduce ? { opacity: 1 } : { height: "auto", opacity: 1 }}
+                exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                transition={{ duration: 0.22, ease: "easeOut" }}
+                className="overflow-hidden"
+              >
+                {panel === "people" ? (
+                  <section aria-label="People you follow" className="-mx-1 flex gap-5 overflow-x-auto px-1 py-2">
+                    {following.map((person) => (
+                      <Link key={person._id} href={person.businessName ? `/artists/${person._id}` : `/people/${person._id}`} className="flex w-[68px] shrink-0 flex-col items-center gap-2 text-center text-xs text-muted-foreground hover:text-foreground">
+                        <Face name={person.businessName ?? person.name} image={person.image} size={56} />
+                        <span className="line-clamp-2">{person.businessName ?? person.name}</span>
+                      </Link>
+                    ))}
+                  </section>
+                ) : (
+                  <section aria-label="Filters" className="flex flex-col gap-4 rounded-2xl border bg-card p-4">
+                    <ChipGroup
+                      label="From"
+                      value={from}
+                      options={[[null, "Everyone"], ["artist", "Artists"], ["studio", "Studios"]]}
+                      onChange={(value) => {
+                        setItems(null);
+                        setFrom(value);
+                      }}
+                    />
+                    <ChipGroup
+                      label="Kind"
+                      value={kind}
+                      options={[[null, "Everything"], ...(Object.keys(POST_KIND_LABEL) as PostKind[]).map((value) => [value, POST_KIND_LABEL[value]] as const)]}
+                      onChange={(value) => {
+                        setItems(null);
+                        setKind(value);
+                      }}
+                    />
+                  </section>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {activeCount > 0 && (
+            <div className="flex flex-wrap items-center gap-2 text-[13px]">
+              <span className="text-muted-foreground">Showing</span>
+              {from && <Pill label={from === "studio" ? "Studios" : "Artists"} onClear={() => { setItems(null); setFrom(null); }} />}
+              {kind && <Pill label={POST_KIND_LABEL[kind]} onClear={() => { setItems(null); setKind(null); }} />}
+              {activeCount > 1 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setItems(null);
+                    setFrom(null);
+                    setKind(null);
+                  }}
+                  className="font-semibold text-primary hover:underline"
+                >
+                  Clear all
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         {items === null ? (
@@ -211,6 +305,7 @@ export default function FeedView() {
           </Link>
         </section>
 
+
         {suggested.length > 0 && (
           <section className="flex flex-col gap-4 border bg-card p-6">
             <h2 className="font-sans text-[15px] font-semibold">Artists you may like</h2>
@@ -235,7 +330,40 @@ export default function FeedView() {
         </blockquote>
       </aside>
 
-      <ShareComposer open={composer} onOpenChange={setComposer} isArtist={isArtist} onPosted={(post: Post) => setItems((current) => [{ type: "post", at: post.createdAt, post }, ...(current ?? [])])} />
+      <ShareComposer open={composer} onOpenChange={setComposer} isArtist={isArtist} canPost={canPost} studioName={isArtist ? (user?.businessName ?? null) : null} onPosted={(post: Post) => setItems((current) => [{ type: "post", at: post.createdAt, post }, ...(current ?? [])])} />
+    </div>
+  );
+}
+
+function Pill({ label, onClear }: { label: string; onClear: () => void }) {
+  return (
+    <span className="flex items-center gap-1 rounded-full bg-soft py-1 pl-3 pr-1.5">
+      {label}
+      <button type="button" onClick={onClear} aria-label={`Remove ${label}`} className="flex size-5 items-center justify-center rounded-full hover:bg-background">
+        <X className="size-3" aria-hidden />
+      </button>
+    </span>
+  );
+}
+
+function ChipGroup<T extends string>({ label, value, options, onChange }: { label: string; value: T | null; options: readonly (readonly [T | null, string])[]; onChange: (value: T | null) => void }) {
+  return (
+    <div className="flex flex-col gap-2" role="radiogroup" aria-label={label}>
+      <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</span>
+      <div className="flex flex-wrap gap-1.5">
+        {options.map(([option, text]) => (
+          <button
+            key={text}
+            type="button"
+            role="radio"
+            aria-checked={value === option}
+            onClick={() => onChange(option)}
+            className={cn("rounded-full border px-3 py-1 text-[13px]", value === option ? "border-foreground bg-foreground text-background" : "text-muted-foreground hover:border-foreground/40 hover:text-foreground")}
+          >
+            {text}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
