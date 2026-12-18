@@ -14,6 +14,20 @@ import { type Category, CONDITION_LABEL, type Condition, type Listing } from "@/
 import { sendJson } from "@/lib/use-api";
 
 const year = new Date().getFullYear();
+const NEW_CATEGORY = "__new__";
+const CATEGORY_NAME = /^[\p{L}\p{N}][\p{L}\p{N} &,'-]*$/u;
+
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+const sameCategory = (a: string, b: string) => a === b || a.replace(/s$/, "") === b.replace(/s$/, "");
 const num = (message: string) => z.number({ error: message });
 
 const schema = z
@@ -24,6 +38,7 @@ const schema = z
       .array(z.object({ url: z.string(), thumb: z.string().optional(), width: z.number().optional(), height: z.number().optional() }))
       .min(1, "Add at least one photo of the work"),
     categoryId: z.string().min(1, "Choose a category"),
+    newCategory: z.string().trim(),
     condition: z.enum(["new", "like-new", "used", "refurbished"]),
     kind: z.enum(["original", "print"]),
     medium: z.string().trim().min(2, "Enter the medium, for example acrylic on canvas").max(80),
@@ -40,6 +55,11 @@ const schema = z
   .refine((value) => value.kind === "original" || /^\d+\s*\/\s*\d+$/.test(value.edition), {
     message: "Write the edition like 7/25",
     path: ["edition"],
+  })
+  .superRefine((value, ctx) => {
+    if (value.categoryId !== NEW_CATEGORY) return;
+    if (value.newCategory.length < 3 || value.newCategory.length > 40) ctx.addIssue({ code: "custom", message: "The category name must be 3 to 40 characters", path: ["newCategory"] });
+    else if (!CATEGORY_NAME.test(value.newCategory)) ctx.addIssue({ code: "custom", message: "Use letters, numbers, spaces and & , ' - only", path: ["newCategory"] });
   });
 
 type Values = z.infer<typeof schema>;
@@ -68,6 +88,7 @@ export default function ListingForm({ categories, listing, defaultLocation }: { 
       description: listing?.description ?? "",
       images: listing?.images ?? [],
       categoryId: listing?.categoryId ?? "",
+      newCategory: "",
       condition: listing?.condition ?? "new",
       kind: listing?.kind ?? "original",
       medium: listing?.medium ?? "",
@@ -84,16 +105,45 @@ export default function ListingForm({ categories, listing, defaultLocation }: { 
   });
   const kind = form.watch("kind");
   const price = form.watch("price");
+  const categoryId = form.watch("categoryId");
+  const newCategory = form.watch("newCategory");
+  const typedSlug = slugify(newCategory ?? "");
+  const match = categoryId === NEW_CATEGORY && typedSlug.length >= 3 ? categories.find((category) => sameCategory(category.slug, typedSlug)) : undefined;
+  const options = [...categories.map((category) => ({ value: category._id, label: category.name }))];
+  if (listing && !categories.some((category) => category._id === listing.categoryId)) {
+    options.push({ value: listing.categoryId, label: `${listing.category.name} (suggested, waiting for review)` });
+  }
 
   const onSubmit = async (values: Values) => {
-    const body = { ...values, edition: values.kind === "print" ? values.edition.replace(/\s/g, "") : null };
+    const { newCategory: suggested, categoryId: chosen, ...rest } = values;
+    const all: Record<string, unknown> = {
+      ...rest,
+      edition: values.kind === "print" ? values.edition.replace(/\s/g, "") : null,
+      ...(chosen === NEW_CATEGORY ? { newCategory: suggested } : { categoryId: chosen }),
+    };
     try {
       if (listing) {
-        await sendJson(`/listings/${listing._id}`, "PATCH", body);
-        toast.success(listing.status === "approved" ? "Saved. If you changed the work itself, it goes back for a quick review." : "Your changes were saved");
+        const dirty = form.formState.dirtyFields as Record<string, unknown>;
+        const changed = Object.fromEntries(
+          Object.entries(all).filter(([key]) => dirty[key] || (key === "edition" && dirty.kind) || (key === "newCategory" && dirty.categoryId) || (key === "categoryId" && dirty.categoryId)),
+        );
+        if (Object.keys(changed).length === 0) {
+          toast.info("Nothing was changed");
+          return;
+        }
+        const result = await sendJson<Listing>(`/listings/${listing._id}`, "PATCH", changed);
+        toast.success(
+          result.status === "pending" && listing.status === "approved"
+            ? "Saved. You changed the work itself, so it goes back for a quick review."
+            : "Your changes were saved",
+        );
       } else {
-        await sendJson("/listings", "POST", body);
-        toast.success("Your work was sent for review. We usually check new works within two days.");
+        await sendJson("/listings", "POST", all);
+        toast.success(
+          chosen === NEW_CATEGORY && !match
+            ? `Your work was sent for review. "${suggested}" becomes a public category once it is approved.`
+            : "Your work was sent for review. We usually check new works within two days.",
+        );
       }
       router.push("/dashboard/seller/listings");
       router.refresh();
@@ -127,11 +177,12 @@ export default function ListingForm({ categories, listing, defaultLocation }: { 
               <SelectField id="categoryId" label="Category" error={fieldState.error}>
                 <select id="categoryId" {...field} className={selectClass}>
                   <option value="">Choose a category</option>
-                  {categories.map((category) => (
-                    <option key={category._id} value={category._id}>
-                      {category.name}
+                  {options.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
                     </option>
                   ))}
+                  <option value={NEW_CATEGORY}>+ Suggest a new category</option>
                 </select>
               </SelectField>
             )}
@@ -149,6 +200,23 @@ export default function ListingForm({ categories, listing, defaultLocation }: { 
             )}
           />
         </div>
+
+        {categoryId === NEW_CATEGORY && (
+          <div className="flex flex-col gap-2 border-l-2 border-primary/40 pl-4">
+            <TextField
+              control={form.control}
+              name="newCategory"
+              label="New category name"
+              placeholder="Shola pith craft"
+              description="No category fits? Name a new one. Our team reviews it together with your work, and it becomes public once the work is approved."
+            />
+            {match && (
+              <p className="text-sm text-muted-foreground">
+                That matches <span className="font-semibold text-foreground">{match.name}</span>, so your work will go there.
+              </p>
+            )}
+          </div>
+        )}
 
         <div className="grid gap-5 sm:grid-cols-2">
           <TextField control={form.control} name="medium" label="Medium" placeholder="Acrylic on canvas" />

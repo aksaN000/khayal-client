@@ -15,6 +15,7 @@ export type Listing = {
   price: number;
   categoryId: string;
   category: { name: string; slug: string };
+  categoryPending?: boolean;
   condition: Condition;
   location: string;
   sellerId: string;
@@ -46,6 +47,7 @@ export type Category = {
   isActive: boolean;
   availableCount: number;
   listingCount: number;
+  suggested?: boolean;
 };
 
 export type Page<T> = { items: T[]; meta: { page: number; limit: number; total: number; totalPages: number } };
