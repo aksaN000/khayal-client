@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutDashboard, LogOut, Menu, Package, Palette, Search, Settings, Sparkles, Store, UserRound } from "lucide-react";
+import { LayoutDashboard, LogOut, Menu, MessageCircle, Package, Palette, Search, Settings, Sparkles, Store, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -24,6 +24,8 @@ import { dashboardPath, type SessionUser } from "@/lib/types";
 import { cn, initials } from "@/lib/utils";
 import { clearClientSession } from "@/lib/client-session";
 import Logo from "./Logo";
+import MessagesLink from "./MessagesLink";
+import { useUnreadMessages } from "@/lib/messages";
 import ThemePicker from "./ThemePicker";
 
 const LINKS = [
@@ -97,6 +99,7 @@ export default function Navbar() {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const user = session?.user as SessionUser | undefined;
+  const unreadMessages = useUnreadMessages();
 
   const logout = async () => {
     await signOut();
@@ -129,13 +132,15 @@ export default function Navbar() {
             <Skeleton className="size-10 rounded-full" />
           ) : user ? (
             <>
+            {user.role !== "admin" && <MessagesLink className="hidden sm:flex" />}
             <NotificationBell />
             <DropdownMenu>
-              <DropdownMenuTrigger className="rounded-full focus-visible:ring-2 focus-visible:ring-ring" aria-label="Account menu">
+              <DropdownMenuTrigger className="relative rounded-full focus-visible:ring-2 focus-visible:ring-ring" aria-label={unreadMessages ? `Account menu, ${unreadMessages} unread messages` : "Account menu"}>
                 <Avatar className="size-10 border">
                   {user.image && <AvatarImage src={user.image} alt="" />}
                   <AvatarFallback className="bg-soft text-sm font-semibold">{initials(user.name)}</AvatarFallback>
                 </Avatar>
+                {unreadMessages > 0 && <span className="absolute right-0 top-0 size-3 rounded-full border-2 border-background bg-primary sm:hidden" aria-hidden />}
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-60">
                 <DropdownMenuLabel className="font-normal">
@@ -154,6 +159,14 @@ export default function Navbar() {
                   <DropdownMenuItem asChild>
                     <Link href={`/artists/${user.id}`}>
                       <Store /> My studio page
+                    </Link>
+                  </DropdownMenuItem>
+                )}
+                {user.role !== "admin" && (
+                  <DropdownMenuItem asChild>
+                    <Link href="/messages">
+                      <MessageCircle /> Messages
+                      {unreadMessages > 0 && <span className="ml-auto rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-5 text-primary-foreground">{unreadMessages}</span>}
                     </Link>
                   </DropdownMenuItem>
                 )}

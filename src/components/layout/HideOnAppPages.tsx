@@ -2,8 +2,10 @@
 
 import { usePathname } from "next/navigation";
 
-export default function HideOnDashboard({ children }: { children: React.ReactNode }) {
+const APP_PAGES = ["/dashboard", "/messages"];
+
+export default function HideOnAppPages({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  if (pathname.startsWith("/dashboard")) return null;
+  if (APP_PAGES.some((path) => pathname.startsWith(path))) return null;
   return children;
 }
