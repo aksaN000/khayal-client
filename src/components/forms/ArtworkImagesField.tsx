@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight, ImagePlus, Link2, Loader2, X } from "lucide-react";
 import Image from "next/image";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import type { ListingImage } from "@/lib/listing";
 import { uploadImageFull } from "@/lib/upload";
@@ -12,7 +12,9 @@ export default function ArtworkImagesField({ value, onChange, max = 8 }: { value
   const [uploading, setUploading] = useState(0);
   const [link, setLink] = useState("");
   const latest = useRef(value);
-  latest.current = value;
+  useEffect(() => {
+    latest.current = value;
+  }, [value]);
 
   const addFiles = async (files: FileList | null) => {
     if (!files?.length) return;

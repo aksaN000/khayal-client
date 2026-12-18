@@ -2,7 +2,7 @@
 
 import { Check, ChevronDown } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { THEMES, type ThemeInfo } from "@/lib/themes";
 import { cn } from "@/lib/utils";
@@ -44,10 +44,13 @@ function ThemeCard({ theme, active, onPick }: { theme: ThemeInfo; active: boolea
 
 export default function ThemePicker() {
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   const [open, setOpen] = useState(false);
 
-  useEffect(() => setMounted(true), []);
 
   const current = THEMES.find((item) => item.key === theme) ?? THEMES[0];
   const groups = [
