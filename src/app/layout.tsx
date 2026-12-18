@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Cormorant_Garamond, Courier_Prime, Manrope, Noto_Serif_Bengali, Old_Standard_TT } from "next/font/google";
+import WelcomeToast from "@/components/auth/WelcomeToast";
 import Footer from "@/components/layout/Footer";
 import HideOnDashboard from "@/components/layout/HideOnDashboard";
 import Navbar from "@/components/layout/Navbar";
@@ -34,6 +36,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <HideOnDashboard>
             <Footer />
           </HideOnDashboard>
+          <Suspense fallback={null}>
+            <WelcomeToast />
+          </Suspense>
         </Providers>
       </body>
     </html>
