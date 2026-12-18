@@ -15,22 +15,31 @@ export const STARTERS = [
   "How do delivery and refunds work?",
 ];
 
-const SITE_PATH = /(\/(?:shows|artists|people|listings|feed|categories|credits|contact|about|rubai|dashboard)(?:\/[\w-]+)*)/g;
+const SITE_PATH = "\\/(?:shows|artists|people|listings|feed|categories|credits|contact|about|rubai|messages|dashboard)(?:\\/[\\w-]+)*(?:#[\\w-]+)?";
+const TOKEN = new RegExp(`\\[([^\\]]+)\\]\\((${SITE_PATH})\\)|(${SITE_PATH})`, "g");
+
+function pathLabel(path: string) {
+  const [, section, id] = path.split("/");
+  if (!id || !/^[a-f\d]{24}$/i.test(id)) return path;
+  return section === "listings" ? "view the work" : "profile";
+}
 
 function Linked({ text }: { text: string }) {
-  return (
-    <>
-      {text.split(SITE_PATH).map((part, i) =>
-        i % 2 === 1 ? (
-          <Link key={i} href={part} className="font-medium text-primary underline underline-offset-4">
-            {part}
-          </Link>
-        ) : (
-          <span key={i}>{part}</span>
-        ),
-      )}
-    </>
-  );
+  const parts: React.ReactNode[] = [];
+  let last = 0;
+  for (const match of text.matchAll(TOKEN)) {
+    const index = match.index ?? 0;
+    if (index > last) parts.push(<span key={`t${last}`}>{text.slice(last, index)}</span>);
+    const href = match[2] ?? match[3];
+    parts.push(
+      <Link key={`l${index}`} href={href} className="font-medium text-primary underline underline-offset-4">
+        {match[1] ?? pathLabel(href)}
+      </Link>,
+    );
+    last = index + match[0].length;
+  }
+  if (last < text.length) parts.push(<span key={`t${last}`}>{text.slice(last)}</span>);
+  return <>{parts}</>;
 }
 
 function Rich({ text }: { text: string }) {
