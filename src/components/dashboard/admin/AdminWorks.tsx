@@ -168,6 +168,7 @@ export default function AdminWorks() {
                           {work.category.name}
                           {work.isFeatured ? " · featured" : ""}
                         </span>
+                        {work.categoryPending && <span className="mt-1 inline-block rounded-full bg-primary/12 px-2 py-0.5 text-[11px] font-medium text-primary">New category suggested</span>}
                       </span>
                     </div>
                   </td>
@@ -252,6 +253,15 @@ export default function AdminWorks() {
               <span className="text-sm text-muted-foreground">{open.images.length} photo{open.images.length === 1 ? "" : "s"}</span>
             </div>
             {open.rejectionReason && <p className="border border-destructive/40 bg-destructive/5 p-3 text-sm">Rejected: {open.rejectionReason}</p>}
+            {open.categoryPending && (
+              <p className="border border-primary/40 bg-primary/5 p-3 text-sm">
+                The artist suggested a new category, <span className="font-semibold">{open.category.name}</span>. Approving this work also makes the category public. To rename it or move the work first, use{" "}
+                <Link href="/dashboard/admin/categories?show=suggested" className="font-semibold text-primary hover:underline">
+                  Categories
+                </Link>
+                .
+              </p>
+            )}
             <DetailList
               rows={[
                 ["Price", taka(open.price)],
