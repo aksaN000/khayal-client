@@ -1,0 +1,306 @@
+"use client";
+
+import { Check, Clock, ExternalLink, MapPin, Package, ReceiptText, Truck } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+import { StatusBadge } from "@/components/dashboard/ui";
+import { taka } from "@/lib/listing";
+import {
+  CONFIRM_WITHIN_DAYS,
+  deadline,
+  METHOD_LABEL,
+  ORDER_STATUS,
+  type Order,
+  orderCode,
+  type OrderSide,
+  PAYMENT_STATUS,
+  problemWindowOpen,
+  SHIP_WITHIN_DAYS,
+  when,
+} from "@/lib/order";
+import { cn } from "@/lib/utils";
+import OrderActionDialog, { type ActionKind } from "./OrderActions";
+
+const STEPS = [
+  { key: "paid", label: "Paid", icon: ReceiptText },
+  { key: "shipped", label: "Shipped", icon: Truck },
+  { key: "delivered", label: "Delivered", icon: Package },
+  { key: "reviewed", label: "Reviewed", icon: Check },
+] as const;
+
+export function OrderTracker({ order }: { order: Order }) {
+  if (order.status === "pending") return null;
+  const reached = [Boolean(order.paidAt), Boolean(order.shippedAt), Boolean(order.deliveredAt), order.reviewed];
+  const stopped = order.status === "cancelled" || order.status === "refunded";
+  const current = reached.lastIndexOf(true);
+  return (
+    <ol className="grid grid-cols-4 gap-2" aria-label="Order progress">
+      {STEPS.map((step, index) => {
+        const done = reached[index];
+        return (
+          <li key={step.key} className="flex flex-col items-center gap-2 text-center">
+            <div className="flex w-full items-center">
+              <span className={cn("h-0.5 flex-1", index === 0 ? "invisible" : done ? "bg-success" : "bg-border")} />
+              <span
+                className={cn(
+                  "flex size-10 shrink-0 items-center justify-center rounded-full border-2",
+                  done ? "border-success bg-success text-white" : index === current + 1 && !stopped ? "border-primary text-primary" : "border-border text-muted-foreground",
+                )}
+                aria-current={index === current ? "step" : undefined}
+              >
+                <step.icon className="size-4.5" aria-hidden />
+              </span>
+              <span className={cn("h-0.5 flex-1", index === STEPS.length - 1 ? "invisible" : reached[index + 1] ? "bg-success" : "bg-border")} />
+            </div>
+            <span className={cn("text-xs sm:text-sm", done ? "font-semibold" : "text-muted-foreground")}>{step.label}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function nextStep(order: Order, side: OrderSide) {
+  const shipBy = deadline(order.paidAt, SHIP_WITHIN_DAYS);
+  const autoDeliver = deadline(order.shippedAt, CONFIRM_WITHIN_DAYS);
+  if (order.status === "pending") return side === "buyer" ? "Payment is not finished yet. The work stays held for you until the timer ends." : "Waiting for the buyer to pay.";
+  if (order.status === "confirmed") {
+    if (side === "seller") return `Pack and ship by ${when(shipBy!)}. If it is not marked shipped by then, the order is cancelled and the buyer refunded automatically.`;
+    if (side === "buyer") return `The studio ships by ${when(shipBy!)}. Until it ships you can cancel for a full refund.`;
+    return `The studio must ship by ${when(shipBy!)}.`;
+  }
+  if (order.status === "shipped") {
+    if (side === "buyer") return `Confirm when it arrives. If you do nothing, it is marked delivered on ${when(autoDeliver!)}.`;
+    return `Waiting for the buyer to confirm. It is marked delivered automatically on ${when(autoDeliver!)}.`;
+  }
+  if (order.status === "delivered") {
+    if (order.problem && !order.problem.decision) return side === "admin" ? "A problem is open. Read both sides and decide." : "A problem is open. Our team will decide within 2 days.";
+    if (side === "buyer") return order.reviewed ? "All done. Thank you for collecting from a Khayal studio." : "All done. A short review helps the studio and other collectors.";
+    return "Complete.";
+  }
+  if (order.status === "cancelled") return "This order was cancelled.";
+  return `${taka(order.refundedAmount)} was refunded to the original payment method.`;
+}
+
+function Section({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="font-sans text-sm font-semibold uppercase tracking-wide text-muted-foreground">{title}</h3>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Row({ label, value, strong }: { label: string; value: React.ReactNode; strong?: boolean }) {
+  return (
+    <div className={cn("flex justify-between gap-4 py-1.5 text-[15px]", strong && "border-t pt-3 font-semibold")}>
+      <dt className={strong ? "" : "text-muted-foreground"}>{label}</dt>
+      <dd className="text-right">{value}</dd>
+    </div>
+  );
+}
+
+const BY: Record<Order["timeline"][number]["by"], string> = { buyer: "Buyer", artist: "Studio", admin: "Khayal", system: "Automatic" };
+
+export default function OrderView({ order, side, onChange, compact }: { order: Order; side: OrderSide; onChange: () => void; compact?: boolean }) {
+  const [action, setAction] = useState<ActionKind | null>(null);
+  const studio = order.seller.businessName ?? order.seller.name;
+  const paid = Boolean(order.paidAt);
+
+  const actions: { kind: ActionKind | "pay"; label: string; primary?: boolean; danger?: boolean }[] = [];
+  if (side === "buyer") {
+    if (order.status === "pending" && order.checkoutUrl) actions.push({ kind: "pay", label: "Finish payment", primary: true });
+    if (order.status === "shipped") actions.push({ kind: "deliver", label: "It arrived", primary: true });
+    if (order.status === "delivered" && !order.reviewed) actions.push({ kind: "review", label: "Review the studio", primary: true });
+    if (order.status === "confirmed") actions.push({ kind: "cancel", label: "Cancel and refund", danger: true });
+    if (problemWindowOpen(order)) actions.push({ kind: "problem", label: "Report a problem", danger: true });
+  }
+  if (side === "seller") {
+    if (order.status === "confirmed") actions.push({ kind: "ship", label: "Mark as shipped", primary: true });
+    if (order.problem && !order.problem.artistReply && !order.problem.decision) actions.push({ kind: "reply", label: "Reply to the problem", primary: true });
+  }
+  if (side === "admin") {
+    if (order.problem && !order.problem.decision) actions.push({ kind: "decide", label: "Decide on the problem", primary: true });
+    if (order.paymentStatus === "paid" && order.refundedAmount < order.amount) actions.push({ kind: "refund", label: "Refund", danger: true });
+  }
+
+  return (
+    <div className="flex flex-col gap-7">
+      <div className="flex flex-wrap items-center gap-2">
+        <StatusBadge tone={ORDER_STATUS[order.status].tone}>{ORDER_STATUS[order.status].label}</StatusBadge>
+        <StatusBadge tone={PAYMENT_STATUS[order.paymentStatus].tone}>{PAYMENT_STATUS[order.paymentStatus].label}</StatusBadge>
+        {order.problem && !order.problem.decision && <StatusBadge tone="danger">Problem reported</StatusBadge>}
+        <span className="text-sm text-muted-foreground">
+          {orderCode(order._id)} · placed {when(order.createdAt)}
+        </span>
+      </div>
+
+      <OrderTracker order={order} />
+
+      <div className="flex gap-3 rounded-xl bg-soft p-4 text-[15px]">
+        <Clock className="mt-0.5 size-4.5 shrink-0 text-primary" aria-hidden />
+        <p>{nextStep(order, side)}</p>
+      </div>
+
+      {(actions.length > 0 || paid) && (
+        <div className="flex flex-wrap gap-2">
+          {actions.map((item) =>
+            item.kind === "pay" ? (
+              <a key="pay" href={order.checkoutUrl!} className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">
+                {item.label}
+              </a>
+            ) : (
+              <button
+                key={item.kind}
+                type="button"
+                onClick={() => setAction(item.kind as ActionKind)}
+                className={cn(
+                  "rounded-full px-5 py-2.5 text-sm font-semibold",
+                  item.primary ? "bg-primary text-primary-foreground" : item.danger ? "border border-destructive/40 text-destructive hover:bg-destructive/5" : "border hover:bg-soft",
+                )}
+              >
+                {item.label}
+              </button>
+            ),
+          )}
+          {paid && (
+            <Link href={`/receipt/${order._id}`} target="_blank" className="flex items-center gap-1.5 rounded-full border px-5 py-2.5 text-sm font-semibold hover:bg-soft">
+              <ReceiptText className="size-4" aria-hidden /> Receipt
+            </Link>
+          )}
+        </div>
+      )}
+
+      <div className={cn("grid gap-7", !compact && "lg:grid-cols-2")}>
+        <Section title="The work">
+          <Link href={`/listings/${order.listingId}`} className="group flex items-center gap-4">
+            <span className="relative size-20 shrink-0 bg-mat">
+              {order.listing.image && <Image src={order.listing.image} alt="" fill sizes="80px" className="object-contain p-1.5" />}
+            </span>
+            <span className="min-w-0">
+              <span className="block font-display text-xl italic leading-snug group-hover:text-primary">{order.listing.title}</span>
+              <span className="block text-sm text-muted-foreground">
+                {order.listing.artist ? `After ${order.listing.artist} · ` : ""}
+                {studio}
+              </span>
+              <span className="block text-sm text-muted-foreground">{order.listing.kind === "print" ? `Fine-art print ${order.listing.edition ?? ""}` : "One original"}</span>
+            </span>
+          </Link>
+        </Section>
+
+        <Section title="Payment">
+          <dl>
+            <Row label="The work" value={taka(order.price)} />
+            <Row label="Delivery" value={taka(order.deliveryFee)} />
+            <Row label="Total" value={taka(order.amount)} strong />
+            {side !== "buyer" && (
+              <>
+                <Row label="Khayal fee (12% of the work)" value={`− ${taka(order.fee)}`} />
+                <Row label="Studio receives" value={taka(order.sellerEarning)} />
+              </>
+            )}
+            {order.refundedAmount > 0 && <Row label="Refunded" value={`− ${taka(order.refundedAmount)}`} />}
+            <Row label="Method" value={METHOD_LABEL[order.method]} />
+            {order.paidAt && <Row label="Paid on" value={when(order.paidAt)} />}
+          </dl>
+        </Section>
+
+        <Section title="Delivery">
+          <div className="flex gap-3 text-[15px]">
+            <MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+            {side === "seller" && !paid ? (
+              <p className="text-muted-foreground">Shown after payment.</p>
+            ) : (
+              <p>
+                {order.shippingAddress.name}, {order.shippingAddress.phone}
+                <br />
+                {order.shippingAddress.address}, {order.shippingAddress.city}
+              </p>
+            )}
+          </div>
+          {order.courier && (
+            <p className="flex gap-3 text-[15px]">
+              <Truck className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+              <span>
+                {order.courier}
+                {order.trackingNote ? ` · ${order.trackingNote}` : ""}
+                {order.shippedAt ? <span className="block text-sm text-muted-foreground">Shipped {when(order.shippedAt)}</span> : null}
+              </span>
+            </p>
+          )}
+        </Section>
+
+        {side !== "buyer" && (
+          <Section title="People">
+            <dl>
+              <Row label="Buyer" value={side === "admin" ? `${order.buyer.name} · ${order.buyer.email}` : order.buyer.name} />
+              <Row
+                label="Studio"
+                value={
+                  <Link href={`/artists/${order.sellerId}`} className="inline-flex items-center gap-1 hover:underline">
+                    {studio} <ExternalLink className="size-3" aria-hidden />
+                  </Link>
+                }
+              />
+            </dl>
+          </Section>
+        )}
+      </div>
+
+      {order.problem && (
+        <Section title="Problem report">
+          <div className="flex flex-col gap-3 border border-destructive/30 p-4">
+            <p className="text-sm text-muted-foreground">Buyer, {when(order.problem.reportedAt)}</p>
+            <p className="whitespace-pre-line text-[15px]">{order.problem.reason}</p>
+            <div className="flex flex-wrap gap-2">
+              {order.problem.photos.map((photo, index) => (
+                <a key={photo} href={photo} target="_blank" rel="noreferrer" className="relative size-20 bg-mat" aria-label={`Open photo ${index + 1}`}>
+                  <Image src={photo} alt="" fill sizes="80px" className="object-cover" unoptimized />
+                </a>
+              ))}
+            </div>
+            {order.problem.artistReply && (
+              <div className="border-l-2 pl-3">
+                <p className="text-sm text-muted-foreground">Studio, {when(order.problem.repliedAt!)}</p>
+                <p className="whitespace-pre-line text-[15px]">{order.problem.artistReply}</p>
+              </div>
+            )}
+            {order.problem.decision && (
+              <div className="rounded-lg bg-soft p-3">
+                <p className="text-sm font-semibold">
+                  Khayal decided: {order.problem.decision.outcome === "none" ? "no refund" : `${taka(order.problem.decision.amount)} refunded`}
+                </p>
+                <p className="text-[15px]">{order.problem.decision.note}</p>
+              </div>
+            )}
+          </div>
+        </Section>
+      )}
+
+      <Section title="Timeline">
+        <ol className="flex flex-col">
+          {[...order.timeline].reverse().map((item, index) => (
+            <li key={`${item.at}-${index}`} className="relative flex gap-4 pb-5 last:pb-0">
+              <span className="relative flex flex-col items-center">
+                <span className={cn("mt-1.5 size-2.5 rounded-full", index === 0 ? "bg-primary" : "bg-border")} />
+                <span className="w-px flex-1 bg-border" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[15px]">{item.note}</span>
+                <span className="block text-xs text-muted-foreground">
+                  {when(item.at)} · {BY[item.by]}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      <OrderActionDialog order={order} kind={action} onClose={() => setAction(null)} onDone={onChange} />
+    </div>
+  );
+}
