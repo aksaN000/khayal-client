@@ -1,0 +1,197 @@
+"use client";
+
+import { Eye, ImagePlus, Palette, Pencil, Trash2 } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
+import { EmptyState, StatusBadge, type Tone } from "@/components/dashboard/ui";
+import Pagination from "@/components/Pagination";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { type Listing, type ListingStatus, type Page, taka, thumbOf } from "@/lib/listing";
+import { useApiData } from "@/lib/use-api-data";
+import { sendJson } from "@/lib/use-api";
+import { cn } from "@/lib/utils";
+
+const STATUS: Record<ListingStatus, { label: string; tone: Tone }> = {
+  pending: { label: "Waiting for review", tone: "warning" },
+  approved: { label: "Live", tone: "success" },
+  active: { label: "Live", tone: "success" },
+  rejected: { label: "Needs changes", tone: "danger" },
+  sold: { label: "Sold", tone: "muted" },
+};
+
+const TABS = [
+  { value: "", label: "All" },
+  { value: "approved", label: "Live" },
+  { value: "pending", label: "Waiting" },
+  { value: "rejected", label: "Needs changes" },
+  { value: "sold", label: "Sold" },
+];
+
+const day = (value: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
+
+export default function MyWorks() {
+  const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const status = params.get("status") ?? "";
+  const page = Number(params.get("page") ?? "1") || 1;
+  const query = new URLSearchParams({ limit: "10", page: String(page), ...(status ? { status } : {}) });
+  const { data, error, reload } = useApiData<Page<Listing>>(`/listings/mine?${query}`);
+  const [deleting, setDeleting] = useState<Listing | null>(null);
+
+  const go = (next: Record<string, string>) => {
+    const search = new URLSearchParams({ ...(status ? { status } : {}), ...next });
+    for (const [key, value] of [...search.entries()]) if (!value) search.delete(key);
+    router.push(`${pathname}?${search}`, { scroll: false });
+  };
+
+  const remove = async () => {
+    if (!deleting) return;
+    try {
+      await sendJson(`/listings/${deleting._id}`, "DELETE");
+      toast.success("The work was deleted");
+      reload();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setDeleting(null);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter works">
+        {TABS.map((tab) => (
+          <button
+            key={tab.value}
+            type="button"
+            role="tab"
+            aria-selected={status === tab.value}
+            onClick={() => go({ status: tab.value, page: "" })}
+            className={cn(
+              "rounded-full border px-4 py-1.5 text-sm transition-colors",
+              status === tab.value ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40",
+            )}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {error ? (
+        <p className="border border-destructive/40 p-6 text-destructive">{error}</p>
+      ) : !data ? (
+        <div className="flex flex-col gap-3" aria-busy>
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className="h-20 animate-pulse bg-soft" />
+          ))}
+        </div>
+      ) : data.items.length === 0 ? (
+        <EmptyState icon={Palette} title={status ? "Nothing here" : "No works yet"} text={status ? "No works with this status." : "Add your first work. Our team reviews it, usually within two days."}>
+          <Link href="/dashboard/seller/listings/create" className="flex h-11 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground">
+            <ImagePlus className="size-4" aria-hidden /> Add a work
+          </Link>
+        </EmptyState>
+      ) : (
+        <div className="overflow-x-auto border bg-card">
+          <table className="w-full min-w-[760px] text-left text-[15px]">
+            <thead className="border-b text-sm text-muted-foreground">
+              <tr>
+                <th className="px-4 py-3 font-medium">Work</th>
+                <th className="px-4 py-3 font-medium">Status</th>
+                <th className="px-4 py-3 font-medium">Price</th>
+                <th className="px-4 py-3 font-medium">Views</th>
+                <th className="px-4 py-3 font-medium">Added</th>
+                <th className="px-4 py-3 text-right font-medium">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {data.items.map((work) => (
+                <tr key={work._id} className="align-middle">
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <span className="relative size-14 shrink-0 bg-mat">
+                        <Image src={thumbOf(work.images[0])} alt="" fill sizes="56px" className="object-contain p-1" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block max-w-[18rem] truncate font-display text-lg italic xl:max-w-[26rem]" title={work.title}>{work.title}</span>
+                        <span className="block truncate text-xs text-muted-foreground">
+                          {work.category.name}
+                          {work.edition ? ` · print ${work.edition}` : ""}
+                        </span>
+                        {work.status === "rejected" && work.rejectionReason && (
+                          <span className="mt-1 block max-w-sm text-xs text-destructive">Reason: {work.rejectionReason}</span>
+                        )}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3">
+                    <StatusBadge tone={STATUS[work.status].tone}>{STATUS[work.status].label}</StatusBadge>
+                  </td>
+                  <td className="px-4 py-3">{taka(work.price)}</td>
+                  <td className="px-4 py-3">{work.views}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{day(work.createdAt)}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex justify-end gap-1">
+                      <Link href={`/listings/${work._id}`} aria-label={`View ${work.title}`} className="flex size-9 items-center justify-center rounded-full hover:bg-soft">
+                        <Eye className="size-4" />
+                      </Link>
+                      {work.status !== "sold" && (
+                        <Link
+                          href={`/dashboard/seller/listings/${work._id}/edit`}
+                          aria-label={`Edit ${work.title}`}
+                          className="flex size-9 items-center justify-center rounded-full hover:bg-soft"
+                        >
+                          <Pencil className="size-4" />
+                        </Link>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setDeleting(work)}
+                        aria-label={`Delete ${work.title}`}
+                        className="flex size-9 items-center justify-center rounded-full text-destructive hover:bg-destructive/10"
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {data && <Pagination page={data.meta.page} pages={data.meta.totalPages} onChange={(p) => go({ page: String(p) })} />}
+
+      <AlertDialog open={Boolean(deleting)} onOpenChange={(open) => !open && setDeleting(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete &ldquo;{deleting?.title}&rdquo;?</AlertDialogTitle>
+            <AlertDialogDescription>
+              The work disappears from Khayal. Any order history for it is kept. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogAction onClick={remove} className="bg-destructive text-white hover:bg-destructive/90">
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
