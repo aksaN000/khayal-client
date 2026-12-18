@@ -24,6 +24,7 @@ import { dashboardPath, type SessionUser } from "@/lib/types";
 import { clearApiToken } from "@/lib/use-api";
 import { cn, initials } from "@/lib/utils";
 import { resetSaved } from "@/lib/wishlist";
+import { resetLiveState } from "@/lib/live-state";
 import Logo from "./Logo";
 import ThemePicker from "./ThemePicker";
 
@@ -103,6 +104,7 @@ export default function Navbar() {
     await signOut();
     clearApiToken();
     resetSaved();
+    resetLiveState();
     toast.success("You have logged out. Come back soon.");
     router.push("/");
     router.refresh();

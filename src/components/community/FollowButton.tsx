@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { recordFollow, useFollowing } from "@/lib/live-state";
 import { sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 import { useLoginGate } from "./useLoginGate";
 
 export default function FollowButton({ userId, following, size = "md", variant = "pill", onChange }: { userId: string; following: boolean; size?: "sm" | "md"; variant?: "pill" | "text"; onChange?: (following: boolean) => void }) {
   const { requireLogin, userId: me } = useLoginGate();
-  const [on, setOn] = useState(following);
+  const on = useFollowing(userId, following);
   const [busy, setBusy] = useState(false);
   if (me === userId) return null;
 
@@ -17,7 +18,7 @@ export default function FollowButton({ userId, following, size = "md", variant =
     setBusy(true);
     try {
       await sendJson(`/follows/${userId}`, on ? "DELETE" : "POST");
-      setOn(!on);
+      recordFollow(userId, !on);
       onChange?.(!on);
     } catch (error) {
       toast.error((error as Error).message);

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ApiError, apiFetch } from "@/lib/api";
 import { type PersonCard, personLabel } from "@/lib/community";
+import { useFollowerCount, useMyFollowingCount } from "@/lib/live-state";
 import { authedFetch } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 import FollowButton from "./FollowButton";
@@ -27,11 +28,13 @@ type Props = {
 
 export default function FollowLists({ userId, name, followers, following, followersPublic, followingPublic, isYou, variant = "text" }: Props) {
   const [open, setOpen] = useState<Kind | null>(null);
-  const counts = { followers, following };
+  const liveFollowers = useFollowerCount(userId, followers);
+  const myFollowing = useMyFollowingCount(following);
+  const counts = { followers: liveFollowers, following: isYou ? myFollowing : following };
   const hidden = (kind: Kind) => !isYou && (kind === "followers" ? !followersPublic : !followingPublic);
 
   const trigger = (kind: Kind) => {
-    const label = kind === "followers" ? (followers === 1 ? "follower" : "followers") : "following";
+    const label = kind === "followers" ? (counts.followers === 1 ? "follower" : "followers") : "following";
     return variant === "stats" ? (
       <button key={kind} type="button" onClick={() => setOpen(kind)} className="text-left hover:opacity-80">
         <span className="block text-sm capitalize text-muted-foreground">{label}</span>

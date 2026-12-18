@@ -3,25 +3,27 @@
 import { Sparkle } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { recordAppreciation, useAppreciation } from "@/lib/live-state";
 import { sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 import { useLoginGate } from "./useLoginGate";
 
 export default function AppreciateButton({ targetType, targetId, count, appreciated, className }: { targetType: "post" | "listing"; targetId: string; count: number; appreciated: boolean; className?: string }) {
   const { requireLogin } = useLoginGate();
-  const [state, setState] = useState({ on: appreciated, count });
+  const key = `${targetType}:${targetId}`;
+  const state = useAppreciation(key, { on: appreciated, count });
   const [busy, setBusy] = useState(false);
 
   const toggle = async () => {
     if (!requireLogin() || busy) return;
     const before = state;
-    setState({ on: !state.on, count: Math.max(0, state.count + (state.on ? -1 : 1)) });
+    recordAppreciation(key, !state.on, Math.max(0, state.count + (state.on ? -1 : 1)));
     setBusy(true);
     try {
       const result = await sendJson<{ appreciated: boolean; count: number }>("/appreciations/toggle", "POST", { targetType, targetId });
-      setState({ on: result.appreciated, count: result.count });
+      recordAppreciation(key, result.appreciated, result.count);
     } catch (error) {
-      setState(before);
+      recordAppreciation(key, before.on, before.count);
       toast.error((error as Error).message);
     } finally {
       setBusy(false);

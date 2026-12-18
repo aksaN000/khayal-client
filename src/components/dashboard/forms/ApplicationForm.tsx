@@ -10,6 +10,7 @@ import PhotoListField from "@/components/forms/PhotoListField";
 import TextField from "@/components/forms/TextField";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { useSession } from "@/lib/auth-client";
 import { sendJson } from "@/lib/use-api";
 
 const schema = z.object({
@@ -24,6 +25,7 @@ type Values = z.infer<typeof schema>;
 
 export default function ApplicationForm({ type, verified, defaultName }: { type: "verify" | "shop"; verified: boolean; defaultName: string }) {
   const router = useRouter();
+  const { refetch } = useSession();
   const needsProof = !verified;
   const form = useForm<Values>({
     resolver: zodResolver(
@@ -46,6 +48,7 @@ export default function ApplicationForm({ type, verified, defaultName }: { type:
         portfolioUrl: values.portfolioUrl,
       });
       toast.success(type === "verify" ? "Your verification request was sent. We usually reply within two days." : "Your shop application was sent. We usually reply within two days.");
+      await refetch();
       router.refresh();
     } catch (error) {
       toast.error((error as Error).message);

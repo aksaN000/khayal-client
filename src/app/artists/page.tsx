@@ -2,6 +2,7 @@ import { BadgeCheck, Search, Store } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import FollowButton from "@/components/community/FollowButton";
+import FollowerCount from "@/components/community/FollowerCount";
 import { Face } from "@/components/community/PostCard";
 import Pagination from "@/components/Pagination";
 import { type PersonCard, personLabel } from "@/lib/community";
@@ -155,9 +156,7 @@ function Card({ person, studio }: { person: PersonCard; studio: boolean }) {
       </div>
       {person.bio && <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{person.bio}</p>}
       <p className="mt-auto flex items-center gap-4 text-xs text-muted-foreground">
-        <span>
-          <b className="text-foreground">{person.followerCount}</b> follower{person.followerCount === 1 ? "" : "s"}
-        </span>
+        <FollowerCount userId={person._id} count={person.followerCount} />
         {person.hasShop && (
           <Link href={`/artists/${person._id}`} className="flex items-center gap-1 hover:text-foreground">
             <Store className="size-3.5" aria-hidden /> {person.works} works on offer

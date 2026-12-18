@@ -10,6 +10,7 @@ import TextField from "@/components/forms/TextField";
 import { Button } from "@/components/ui/button";
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
+import { useSession } from "@/lib/auth-client";
 import { sendJson } from "@/lib/use-api";
 
 const text = (max: number, message?: string) => z.string().trim().max(max, message);
@@ -40,6 +41,7 @@ export type Profile = Partial<Record<Exclude<keyof Values, "makesArt">, string |
 
 export default function ProfileForm({ profile }: { profile: Profile }) {
   const router = useRouter();
+  const { refetch } = useSession();
   const alreadyArtist = profile.role === "seller" || Boolean(profile.sellerStatus) || Boolean(profile.artistVerified);
   const form = useForm<Values>({
     resolver: zodResolver(schema),
@@ -73,6 +75,7 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
     try {
       await sendJson("/users/me", "PATCH", body);
       toast.success("Your profile was saved");
+      await refetch();
       router.refresh();
     } catch (error) {
       toast.error((error as Error).message);

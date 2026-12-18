@@ -6,13 +6,16 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
+import { recordSaved, useSavedOverride } from "@/lib/live-state";
 import { savedIds, toggleSaved } from "@/lib/wishlist";
 
 export default function SaveButton({ listingId, className }: { listingId: string; className?: string }) {
   const { data: session } = useSession();
   const router = useRouter();
   const pathname = usePathname();
-  const [saved, setSaved] = useState(false);
+  const [loaded, setSaved] = useState(false);
+  const override = useSavedOverride(listingId);
+  const saved = override ?? loaded;
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -32,7 +35,7 @@ export default function SaveButton({ listingId, className }: { listingId: string
     setBusy(true);
     try {
       const next = await toggleSaved(listingId, saved);
-      setSaved(next);
+      recordSaved(listingId, next);
       toast.success(next ? "Saved to your wishlist" : "Removed from your wishlist");
     } catch (error) {
       toast.error((error as Error).message);

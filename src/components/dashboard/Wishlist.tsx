@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { EmptyState, StatusBadge } from "@/components/dashboard/ui";
 import { artistOf, type Listing, taka, thumbOf } from "@/lib/listing";
 import { useApiData } from "@/lib/use-api-data";
+import { recordSaved } from "@/lib/live-state";
 import { toggleSaved } from "@/lib/wishlist";
 
 export default function Wishlist() {
@@ -18,6 +19,7 @@ export default function Wishlist() {
     setRemoving(work._id);
     try {
       await toggleSaved(work._id, true);
+      recordSaved(work._id, false);
       toast.success(`Removed "${work.title}" from your wishlist`);
       reload();
     } catch (e) {

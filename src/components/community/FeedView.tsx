@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { type FeedItem, POST_KIND_LABEL, type Post, type PostKind } from "@/lib/community";
+import { useLiveVersion } from "@/lib/live-state";
 import { askRubai } from "@/lib/rubai";
 import { authedFetch } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
@@ -25,6 +26,7 @@ export default function FeedView() {
   const [panel, setPanel] = useState<"people" | "filters" | null>(null);
   const reduce = useReducedMotion();
   const { session, requireLogin } = useLoginGate();
+  const followVersion = useLiveVersion();
   const user = session?.user as { id: string; name: string; image?: string | null; role?: string; sellerStatus?: string | null; businessName?: string | null; makesArt?: boolean | null; artistVerified?: boolean | null } | undefined;
   const isArtist = user?.role === "seller" && user.sellerStatus === "approved";
   const canPost = Boolean(user && (user.role === "seller" || user.sellerStatus || user.makesArt));
@@ -73,11 +75,21 @@ export default function FeedView() {
   useEffect(() => {
     let active = true;
     (user ? authedFetch<Person[]>("/follows/suggestions") : apiFetch<Person[]>("/follows/suggestions")).then((rows) => active && setSuggested(rows)).catch(() => null);
-    if (user) authedFetch<{ people: Person[] }>("/follows/mine").then((data) => active && setFollowing(data.people)).catch(() => null);
     return () => {
       active = false;
     };
   }, [user]);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    authedFetch<{ people: Person[] }>("/follows/mine")
+      .then((data) => active && setFollowing(data.people))
+      .catch(() => null);
+    return () => {
+      active = false;
+    };
+  }, [user, followVersion]);
 
   const more = async () => {
     setLoadingMore(true);

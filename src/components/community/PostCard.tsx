@@ -78,7 +78,7 @@ function Images({ post, onOpen }: { post: Post; onOpen: (index: number) => void 
   );
 }
 
-export default function PostCard({ post: initial, onDeleted, expanded = false }: { post: Post; onDeleted?: () => void; expanded?: boolean }) {
+export default function PostCard({ post: initial, onDeleted, onPinned, expanded = false }: { post: Post; onDeleted?: () => void; onPinned?: () => void; expanded?: boolean }) {
   const { userId } = useLoginGate();
   const [post, setPost] = useState(initial);
   const [viewer, setViewer] = useState<number | null>(null);
@@ -92,6 +92,7 @@ export default function PostCard({ post: initial, onDeleted, expanded = false }:
     try {
       await sendJson(`/posts/${post._id}/pin`, "PATCH", { pinned: !post.pinned });
       setPost({ ...post, pinned: !post.pinned });
+      onPinned?.();
       toast.success(post.pinned ? "Unpinned" : "Pinned to the top of your profile");
     } catch (error) {
       toast.error((error as Error).message);
