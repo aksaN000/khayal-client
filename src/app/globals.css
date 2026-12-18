@@ -27,11 +27,11 @@
   --color-soft: var(--soft);
   --color-success: var(--success);
   --color-sold: #c0392b;
-  --color-chart-1: var(--primary);
-  --color-chart-2: var(--success);
-  --color-chart-3: var(--muted-foreground);
-  --color-chart-4: var(--border);
-  --color-chart-5: var(--foreground);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
   --color-sidebar: var(--card);
   --color-sidebar-foreground: var(--foreground);
   --color-sidebar-primary: var(--primary);
@@ -53,6 +53,11 @@
 :root {
   --radius: 0.75rem;
   --destructive: #b3261e;
+  --chart-1: var(--primary);
+  --chart-2: var(--success);
+  --chart-3: color-mix(in oklab, var(--primary) 45%, var(--background));
+  --chart-4: var(--muted-foreground);
+  --chart-5: color-mix(in oklab, var(--success) 45%, var(--background));
 }
 
 :root, [data-theme="paper"] {
