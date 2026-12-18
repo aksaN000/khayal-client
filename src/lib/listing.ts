@@ -1,0 +1,73 @@
+export type Condition = "new" | "like-new" | "used" | "refurbished";
+export type ListingStatus = "pending" | "approved" | "rejected" | "sold" | "active";
+
+export type ListingImage = { url: string; width?: number; height?: number; alt?: string };
+
+export type Listing = {
+  _id: string;
+  title: string;
+  description: string;
+  images: ListingImage[];
+  price: number;
+  categoryId: string;
+  category: { name: string; slug: string };
+  condition: Condition;
+  location: string;
+  sellerId: string;
+  seller: { id: string; name: string; image: string | null; businessName: string | null; city: string | null };
+  status: ListingStatus;
+  isFeatured: boolean;
+  views: number;
+  kind: "original" | "print";
+  medium: string;
+  widthCm: number;
+  heightCm: number;
+  depthCm: number | null;
+  year: number | null;
+  framed: boolean;
+  edition: string | null;
+  original: { artist: string; title: string; date: string; medium: string; holder: string; sourceUrl: string; license: string } | null;
+  deliveryFee: number;
+  rejectionReason: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type Category = {
+  _id: string;
+  name: string;
+  slug: string;
+  description: string;
+  image: string;
+  isActive: boolean;
+  availableCount: number;
+  listingCount: number;
+};
+
+export type Page<T> = { items: T[]; meta: { page: number; limit: number; total: number; totalPages: number } };
+
+export const CONDITION_LABEL: Record<Condition, string> = {
+  new: "Fresh from the studio",
+  "like-new": "Pre-owned, as new",
+  used: "Pre-owned, shows age",
+  refurbished: "Restored",
+};
+
+export const SORT_OPTIONS = [
+  { value: "newest", label: "Newest" },
+  { value: "price-asc", label: "Price, low to high" },
+  { value: "price-desc", label: "Price, high to low" },
+  { value: "popular", label: "Most viewed" },
+] as const;
+
+export function taka(amount: number) {
+  return `৳${Math.round(amount).toLocaleString("en-IN")}`;
+}
+
+export function artistOf(listing: Listing) {
+  return listing.original?.artist ?? listing.seller.name;
+}
+
+export function sizeLabel(listing: Pick<Listing, "widthCm" | "heightCm" | "depthCm">) {
+  return `${listing.widthCm} × ${listing.heightCm}${listing.depthCm ? ` × ${listing.depthCm}` : ""} cm`;
+}
