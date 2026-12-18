@@ -1,0 +1,182 @@
+"use client";
+
+import { ArrowUp, RotateCcw, Sparkles } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { taka } from "@/lib/listing";
+import { askRubai, clearRubai, type RubaiCard, retryRubai, useRubai } from "@/lib/rubai";
+import { cn } from "@/lib/utils";
+
+export const STARTERS = [
+  "Something calm and blue for a bedroom wall, about 4 feet wide, under ৳20,000.",
+  "A warm, bright work to hang above a sofa in Dhanmondi.",
+  "What is the difference between a woodblock print and an etching?",
+  "How do delivery and refunds work?",
+];
+
+function Rich({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/\n{2,}/).map((paragraph, p) => (
+        <p key={p} className="whitespace-pre-line">
+          {paragraph.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+            part.startsWith("**") && part.endsWith("**") ? <strong key={i}>{part.slice(2, -2)}</strong> : <span key={i}>{part.replace(/^\s*[*-]\s+/gm, "• ")}</span>,
+          )}
+        </p>
+      ))}
+    </>
+  );
+}
+
+function Card({ card, compact }: { card: RubaiCard; compact: boolean }) {
+  return (
+    <Link href={`/listings/${card.id}`} className="group flex flex-col gap-2.5">
+      <span className="relative block aspect-square bg-mat">
+        {card.image && <Image src={card.image} alt={card.title} fill sizes={compact ? "160px" : "240px"} className="object-contain p-3 transition-transform duration-300 group-hover:scale-[1.03]" />}
+        {!card.available && <span className="absolute left-2 top-2 rounded-full bg-background/90 px-2 py-0.5 text-[11px]">Sold</span>}
+      </span>
+      <span className="text-[13px] leading-snug text-muted-foreground">
+        <span className="block font-display text-[17px] italic text-foreground group-hover:text-primary">{card.title}</span>
+        {card.artist} · {card.type}, {card.size}
+        <br />
+        <b className="text-foreground">{taka(card.price)}</b>
+        {card.why ? ` · ${card.why}` : ""}
+      </span>
+    </Link>
+  );
+}
+
+export default function RubaiChat({ contextId, variant = "page" }: { contextId?: string | null; variant?: "page" | "panel" }) {
+  const { messages, pending } = useRubai();
+  const [draft, setDraft] = useState("");
+  const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const compact = variant === "panel";
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages.length, pending]);
+
+  const send = (text: string) => {
+    if (!text.trim() || pending) return;
+    setDraft("");
+    askRubai(text, contextId);
+  };
+
+  const last = messages.at(-1);
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-5">
+      <div className={cn("flex flex-col gap-5", compact && "min-h-0 flex-1 overflow-y-auto pr-1")} aria-live="polite">
+        {messages.length === 0 && (
+          <div className="flex flex-col gap-3">
+            <p className="text-sm text-muted-foreground">Try one of these, or write your own:</p>
+            <div className="flex flex-col gap-2">
+              {STARTERS.map((starter) => (
+                <button key={starter} type="button" onClick={() => send(starter)} className="rounded-2xl border bg-card px-4 py-3 text-left text-[15px] transition-colors hover:border-primary/50">
+                  {starter}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {messages.map((message, index) =>
+          message.role === "user" ? (
+            <p key={index} className="max-w-[85%] self-end whitespace-pre-line rounded-[20px] bg-primary px-5 py-3.5 text-[15px] leading-relaxed text-primary-foreground">
+              {message.text}
+            </p>
+          ) : (
+            <div key={index} className={cn("flex flex-col gap-4 border bg-card", compact ? "p-4" : "p-6", message.error && "border-destructive/40")}>
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <Sparkles className="size-3.5 text-primary" aria-hidden /> Rubai
+              </div>
+              <div className={cn("flex flex-col gap-3 text-[15px] leading-relaxed", message.error && "text-destructive")}>
+                <Rich text={message.text} />
+              </div>
+              {message.error && index === messages.length - 1 && (
+                <button type="button" onClick={() => retryRubai(contextId)} className="flex w-fit items-center gap-1.5 rounded-full border px-4 py-2 text-sm hover:bg-soft">
+                  <RotateCcw className="size-3.5" aria-hidden /> Try again
+                </button>
+              )}
+              {message.cards && message.cards.length > 0 && (
+                <div className={cn("grid gap-4", compact ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3")}>
+                  {message.cards.map((card) => (
+                    <Card key={card.id} card={card} compact={compact} />
+                  ))}
+                </div>
+              )}
+              {message.cards && message.cards.length > 0 && <p className="text-xs text-muted-foreground">Prices and availability come straight from Khayal and were checked just now.</p>}
+              {message === last && message.next && message.next.length > 0 && !pending && (
+                <div className="flex flex-wrap gap-2">
+                  {message.next.map((chip) => (
+                    <button key={chip} type="button" onClick={() => send(chip)} className="rounded-full border bg-background px-4 py-2 text-left text-sm hover:border-primary/50">
+                      {chip}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          ),
+        )}
+
+        {pending && (
+          <div className="flex items-center gap-3 border bg-card p-5 text-sm text-muted-foreground">
+            <span className="flex gap-1" aria-hidden>
+              {[0, 1, 2].map((dot) => (
+                <span key={dot} className="size-2 animate-bounce rounded-full bg-primary" style={{ animationDelay: `${dot * 0.15}s` }} />
+              ))}
+            </span>
+            Rubai is looking through the collection...
+          </div>
+        )}
+        <div ref={endRef} />
+      </div>
+
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          send(draft);
+        }}
+        className="flex flex-col gap-2"
+      >
+        <div className="flex items-end gap-2">
+          <label className="flex-1">
+            <span className="sr-only">Ask Rubai</span>
+            <textarea
+              ref={inputRef}
+              value={draft}
+              onChange={(event) => setDraft(event.target.value.slice(0, 600))}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.shiftKey) {
+                  event.preventDefault();
+                  send(draft);
+                }
+              }}
+              rows={1}
+              placeholder={messages.length ? "Ask a follow-up, or describe another room" : "The room, the light, the feeling and the budget"}
+              className={cn("block max-h-40 w-full resize-none rounded-[28px] border bg-card px-5 py-4 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring", compact ? "min-h-12" : "min-h-14")}
+            />
+          </label>
+          <button
+            type="submit"
+            disabled={!draft.trim() || pending}
+            aria-label="Ask Rubai"
+            className={cn("flex shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-40", compact ? "size-12" : "size-14")}
+          >
+            <ArrowUp className="size-5" />
+          </button>
+        </div>
+        <div className="flex items-center justify-between gap-3 px-2 text-xs text-muted-foreground">
+          <span>Rubai only suggests real works on Khayal, at their real prices. It can be wrong about other things.</span>
+          {messages.length > 0 && (
+            <button type="button" onClick={clearRubai} className="shrink-0 hover:text-foreground">
+              New conversation
+            </button>
+          )}
+        </div>
+      </form>
+    </div>
+  );
+}
