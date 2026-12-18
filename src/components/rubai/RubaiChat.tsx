@@ -10,18 +10,42 @@ import { cn } from "@/lib/utils";
 
 export const STARTERS = [
   "Something calm and blue for a bedroom wall, about 4 feet wide, under ৳20,000.",
-  "A warm, bright work to hang above a sofa in Dhanmondi.",
-  "What is the difference between a woodblock print and an etching?",
+  "Which shows are on view right now?",
+  "I paint for fun. Can I get the verified tick without selling?",
   "How do delivery and refunds work?",
 ];
+
+const SITE_PATH = /(\/(?:shows|artists|people|listings|feed|categories|credits|contact|about|rubai|dashboard)(?:\/[\w-]+)*)/g;
+
+function Linked({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(SITE_PATH).map((part, i) =>
+        i % 2 === 1 ? (
+          <Link key={i} href={part} className="font-medium text-primary underline underline-offset-4">
+            {part}
+          </Link>
+        ) : (
+          <span key={i}>{part}</span>
+        ),
+      )}
+    </>
+  );
+}
 
 function Rich({ text }: { text: string }) {
   return (
     <>
       {text.split(/\n{2,}/).map((paragraph, p) => (
         <p key={p} className="whitespace-pre-line">
-          {paragraph.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-            part.startsWith("**") && part.endsWith("**") ? <strong key={i}>{part.slice(2, -2)}</strong> : <span key={i}>{part.replace(/^\s*[*-]\s+/gm, "• ")}</span>,
+          {paragraph.split(/(\*\*[^*]+\*\*|\*[^*\n]+\*)/g).map((part, i) =>
+            part.startsWith("**") && part.endsWith("**") ? (
+              <strong key={i}>{part.slice(2, -2)}</strong>
+            ) : part.length > 2 && part.startsWith("*") && part.endsWith("*") ? (
+              <em key={i}>{part.slice(1, -1)}</em>
+            ) : (
+              <Linked key={i} text={part.replace(/^\s*[*-]\s+/gm, "• ")} />
+            ),
           )}
         </p>
       ))}
