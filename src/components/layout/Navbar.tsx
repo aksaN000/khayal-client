@@ -1,0 +1,234 @@
+"use client";
+
+import { LayoutDashboard, LogOut, Menu, Package, Palette, Search, Settings, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
+import { signOut, useSession } from "@/lib/auth-client";
+import { dashboardPath, type SessionUser } from "@/lib/types";
+import { clearApiToken } from "@/lib/use-api";
+import { cn, initials } from "@/lib/utils";
+import Logo from "./Logo";
+import ThemePicker from "./ThemePicker";
+
+const LINKS = [
+  { href: "/", label: "Home" },
+  { href: "/listings", label: "Browse Art" },
+  { href: "/categories", label: "Categories" },
+  { href: "/feed", label: "Feed" },
+  { href: "/shows", label: "Shows" },
+  { href: "/about", label: "About Us" },
+  { href: "/contact", label: "Contact" },
+];
+
+function isActive(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function NavLinks({ vertical = false, onNavigate }: { vertical?: boolean; onNavigate?: () => void }) {
+  const pathname = usePathname();
+  return LINKS.map(({ href, label }) => {
+    const active = isActive(pathname, href);
+    return (
+      <Link
+        key={href}
+        href={href}
+        onClick={onNavigate}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "whitespace-nowrap transition-colors",
+          vertical ? "rounded-lg px-3 py-2.5 text-base" : "border-b pb-0.5 text-[15px]",
+          active
+            ? cn("text-foreground", vertical ? "bg-soft" : "border-foreground")
+            : cn("text-muted-foreground hover:text-foreground", !vertical && "border-transparent"),
+        )}
+      >
+        {label}
+      </Link>
+    );
+  });
+}
+
+function SearchBox({ className, onSearch }: { className?: string; onSearch?: () => void }) {
+  const router = useRouter();
+  const [query, setQuery] = useState("");
+  return (
+    <form
+      role="search"
+      className={cn("relative", className)}
+      onSubmit={(event) => {
+        event.preventDefault();
+        const q = query.trim();
+        router.push(q ? `/listings?search=${encodeURIComponent(q)}` : "/listings");
+        onSearch?.();
+      }}
+    >
+      <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+      <input
+        type="search"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder="Search art"
+        aria-label="Search art"
+        className="h-10 w-full rounded-full border bg-card pl-10 pr-4 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+      />
+    </form>
+  );
+}
+
+export default function Navbar() {
+  const { data: session, isPending } = useSession();
+  const router = useRouter();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const user = session?.user as SessionUser | undefined;
+
+  const logout = async () => {
+    await signOut();
+    clearApiToken();
+    toast.success("You have logged out. Come back soon.");
+    router.push("/");
+    router.refresh();
+  };
+
+  return (
+    <header className="border-b bg-background/90 backdrop-blur print:hidden">
+      <div className="mx-auto flex h-20 max-w-[1400px] items-center justify-between gap-6 px-5 sm:px-8">
+        <Logo />
+
+        <nav aria-label="Main" className="hidden items-center gap-5 xl:flex 2xl:gap-6">
+          <NavLinks />
+        </nav>
+
+        <div className="flex items-center gap-2.5">
+          <SearchBox className="hidden w-44 2xl:block" />
+          <Button asChild variant="ghost" size="icon" className="rounded-full 2xl:hidden" aria-label="Search art">
+            <Link href="/listings">
+              <Search className="size-5" />
+            </Link>
+          </Button>
+          <ThemePicker />
+          <Link
+            href="/rubai"
+            aria-label="Ask Rubai"
+            className="hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-soft px-3 text-sm transition-colors hover:bg-border md:flex 2xl:px-3.5"
+          >
+            <Sparkles className="size-4" aria-hidden />
+            <span className="xl:hidden 2xl:inline">Ask Rubai</span>
+          </Link>
+
+          {isPending ? (
+            <Skeleton className="size-10 rounded-full" />
+          ) : user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger className="rounded-full focus-visible:ring-2 focus-visible:ring-ring" aria-label="Account menu">
+                <Avatar className="size-10 border">
+                  {user.image && <AvatarImage src={user.image} alt="" />}
+                  <AvatarFallback className="bg-soft text-sm font-semibold">{initials(user.name)}</AvatarFallback>
+                </Avatar>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-60">
+                <DropdownMenuLabel className="font-normal">
+                  <span className="block font-semibold">{user.name}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href={dashboardPath(user.role)}>
+                    <LayoutDashboard /> Dashboard
+                  </Link>
+                </DropdownMenuItem>
+                {user.role === "seller" && (
+                  <DropdownMenuItem asChild>
+                    <Link href="/dashboard/seller/listings">
+                      <Palette /> My Listings
+                    </Link>
+                  </DropdownMenuItem>
+                )}
+                {user.role !== "admin" && (
+                  <DropdownMenuItem asChild>
+                    <Link href={user.role === "seller" ? "/dashboard/seller/purchases" : "/dashboard/user/orders"}>
+                      <Package /> My Orders
+                    </Link>
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem asChild>
+                  <Link href={`${dashboardPath(user.role)}/profile`}>
+                    <Settings /> Profile Settings
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={logout}>
+                  <LogOut /> Logout
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <div className="hidden items-center gap-2 sm:flex">
+              <Button asChild variant="ghost" className="rounded-full">
+                <Link href="/login">Login</Link>
+              </Button>
+              <Button asChild className="rounded-full px-5">
+                <Link href="/register">Register</Link>
+              </Button>
+            </div>
+          )}
+
+          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="rounded-full xl:hidden" aria-label="Open menu">
+                <Menu className="size-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-80">
+              <SheetHeader>
+                <SheetTitle asChild>
+                  <div>
+                    <Logo />
+                  </div>
+                </SheetTitle>
+              </SheetHeader>
+              <div className="flex flex-col gap-1 px-4">
+                <SearchBox className="mb-3" onSearch={() => setMenuOpen(false)} />
+                <NavLinks vertical onNavigate={() => setMenuOpen(false)} />
+                <Link
+                  href="/rubai"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-base text-muted-foreground hover:text-foreground"
+                >
+                  <Sparkles className="size-4" aria-hidden /> Ask Rubai
+                </Link>
+                {!user && (
+                  <div className="mt-4 grid gap-2 border-t pt-4">
+                    <Button asChild variant="outline" className="rounded-full">
+                      <Link href="/login" onClick={() => setMenuOpen(false)}>
+                        Login
+                      </Link>
+                    </Button>
+                    <Button asChild className="rounded-full">
+                      <Link href="/register" onClick={() => setMenuOpen(false)}>
+                        Register
+                      </Link>
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </div>
+    </header>
+  );
+}
