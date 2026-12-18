@@ -87,7 +87,7 @@ export default function Applications() {
               setType(value);
               setPage(1);
             }}
-            className={cn("rounded-full border px-4 py-1.5 text-sm", type === value ? "border-primary bg-primary/10 text-primary" : "hover:border-foreground/40")}
+            className={cn("rounded-full border px-4 py-1.5 text-sm", type === value ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}
           >
             {label}
           </button>

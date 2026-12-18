@@ -370,7 +370,7 @@ export default function FeedView() {
             </h2>
             {suggested.map((person) => (
               <div key={person._id} className="flex items-center gap-3">
-                <Link href={person.businessName ? `/artists/${person._id}` : `/people/${person._id}`}>
+                <Link href={person.businessName ? `/artists/${person._id}` : `/people/${person._id}`} tabIndex={-1} aria-hidden>
                   <Face name={person.businessName ?? person.name} image={person.image} size={40} />
                 </Link>
                 <Link href={person.businessName ? `/artists/${person._id}` : `/people/${person._id}`} className="min-w-0 flex-1 text-xs text-muted-foreground">

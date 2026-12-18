@@ -144,7 +144,7 @@ function PeopleList({ userId, kind, name, isYou }: { userId: string; kind: Kind;
 export function PersonRow({ person, action }: { person: PersonCard; action?: React.ReactNode }) {
   return (
     <div className="flex items-center gap-3 border-b py-3 last:border-0">
-      <Link href={`/people/${person._id}`}>
+      <Link href={`/people/${person._id}`} tabIndex={-1} aria-hidden>
         <Face name={person.name} image={person.image} size={44} />
       </Link>
       <Link href={`/people/${person._id}`} className="min-w-0 flex-1 text-xs text-muted-foreground">

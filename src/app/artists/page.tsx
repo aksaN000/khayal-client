@@ -93,8 +93,8 @@ export default async function ArtistsDirectory({ searchParams }: { searchParams:
           <span className="mx-1 h-6 w-px bg-border" aria-hidden />
           <Link
             href={href({ verified: verified ? "" : "1", page: "1" })}
-            aria-pressed={verified}
-            className={cn("flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm", verified ? "border-primary bg-primary/10 text-primary" : "hover:border-foreground/40")}
+            aria-current={verified ? "true" : undefined}
+            className={cn("flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm", verified ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}
           >
             <BadgeCheck className="size-4" aria-hidden /> Verified only
           </Link>
@@ -144,7 +144,7 @@ function Card({ person, studio }: { person: PersonCard; studio: boolean }) {
   return (
     <article className="flex min-w-0 flex-col gap-4 border bg-card p-5 transition-colors hover:border-foreground/25">
       <div className="flex items-start gap-4">
-        <Link href={link}>
+        <Link href={link} tabIndex={-1} aria-hidden>
           <Face name={title} image={person.image} size={60} />
         </Link>
         <Link href={link} className="min-w-0 flex-1">

@@ -112,7 +112,7 @@ export default function PostCard({ post: initial, onDeleted, onPinned, expanded 
   return (
     <article className="flex flex-col gap-4 border-b pb-9">
       <div className="flex items-center gap-3">
-        <Link href={profileHref(author)}>
+        <Link href={profileHref(author)} tabIndex={-1} aria-hidden>
           <Face name={author.businessName ?? author.name} image={author.image} />
         </Link>
         <div className="min-w-0 flex-1 text-sm text-muted-foreground">
@@ -241,7 +241,7 @@ export function WorkFeedCard({ work }: { work: FeedWork }) {
   return (
     <article className="flex flex-col gap-4 border-b pb-9">
       <div className="flex items-center gap-3">
-        <Link href={`/artists/${work.seller.id}`}>
+        <Link href={`/artists/${work.seller.id}`} tabIndex={-1} aria-hidden>
           <Face name={studio} image={work.seller.image} />
         </Link>
         <Link href={`/artists/${work.seller.id}`} className="min-w-0 flex-1 text-sm text-muted-foreground">

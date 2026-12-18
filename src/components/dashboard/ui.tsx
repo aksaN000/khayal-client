@@ -17,7 +17,7 @@ export function PageTitle({ title, description, children }: { title: string; des
 const TONES = {
   info: "bg-primary/12 text-primary",
   success: "bg-success/15 text-success",
-  warning: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+  warning: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
   danger: "bg-destructive/12 text-destructive",
   muted: "bg-soft text-muted-foreground",
 } as const;

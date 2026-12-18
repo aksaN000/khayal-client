@@ -52,7 +52,7 @@ export default function SuggestedPanel({ people }: { people: Suggestion[] }) {
                 const link = person.businessName ? `/artists/${person._id}` : `/people/${person._id}`;
                 return (
                   <article key={person._id} className="flex w-48 shrink-0 flex-col items-center gap-3 border bg-card p-5 text-center">
-                    <Link href={link}>
+                    <Link href={link} tabIndex={-1} aria-hidden>
                       <Face name={person.businessName ?? person.name} image={person.image} size={64} />
                     </Link>
                     <Link href={link} className="min-w-0 max-w-full">
