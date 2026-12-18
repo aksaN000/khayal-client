@@ -35,7 +35,7 @@ function Heading({ children }: { children: React.ReactNode }) {
   return <h2 className="eyebrow mb-3.5 font-sans text-xs font-semibold text-muted-foreground">{children}</h2>;
 }
 
-export function MobileFilters({ categories }: { categories: Category[] }) {
+export function MobileFilters({ categories, fixedCategory }: { categories: Category[]; fixedCategory?: string }) {
   const params = useSearchParams();
   const count = ["category", "condition", "kind", "minPrice", "maxPrice"].filter((key) => params.get(key)).length;
   return (
@@ -50,14 +50,14 @@ export function MobileFilters({ categories }: { categories: Category[] }) {
           <SheetTitle className="font-display text-3xl font-normal">Filters</SheetTitle>
         </SheetHeader>
         <div className="px-4 pb-8">
-          <BrowseFilters categories={categories} />
+          <BrowseFilters categories={categories} fixedCategory={fixedCategory} />
         </div>
       </SheetContent>
     </Sheet>
   );
 }
 
-export default function BrowseFilters({ categories }: { categories: Category[] }) {
+export default function BrowseFilters({ categories, fixedCategory }: { categories: Category[]; fixedCategory?: string }) {
   const params = useSearchParams();
   const update = useQueryUpdater();
   const [minPrice, setMinPrice] = useState(params.get("minPrice") ?? "");
@@ -65,7 +65,7 @@ export default function BrowseFilters({ categories }: { categories: Category[] }
   const active = params.get("category") ?? "";
   const condition = params.get("condition") ?? "";
   const kind = params.get("kind") ?? "";
-  const hasFilters = ["category", "condition", "kind", "minPrice", "maxPrice", "search", "location"].some((key) => params.get(key));
+  const hasFilters = [fixedCategory ? "" : "category", "condition", "kind", "minPrice", "maxPrice", "search", "location"].some((key) => params.get(key));
 
   useEffect(() => {
     setMinPrice(params.get("minPrice") ?? "");
@@ -94,6 +94,14 @@ export default function BrowseFilters({ categories }: { categories: Category[] }
         </div>
       </div>
 
+      {fixedCategory ? (
+        <div>
+          <Heading>Category</Heading>
+          <Link href="/categories" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
+            See all categories
+          </Link>
+        </div>
+      ) : (
       <div>
         <Heading>Category</Heading>
         <div className="flex max-h-[22rem] flex-col gap-2.5 overflow-y-auto pr-2">
@@ -121,6 +129,7 @@ export default function BrowseFilters({ categories }: { categories: Category[] }
           ))}
         </div>
       </div>
+      )}
 
       <form
         onSubmit={(event) => {
@@ -180,7 +189,7 @@ export default function BrowseFilters({ categories }: { categories: Category[] }
       </div>
 
       {hasFilters && (
-        <Link href="/listings" className="flex w-fit items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 hover:underline">
+        <Link href={fixedCategory ? `/categories/${fixedCategory}` : "/listings"} className="flex w-fit items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 hover:underline">
           <X className="size-4" aria-hidden /> Clear all filters
         </Link>
       )}
