@@ -114,7 +114,9 @@ export default function Applications() {
                 <div>
                   <h3 className="flex flex-wrap items-center gap-2 text-2xl">
                     {titleOf(application)}
-                    <span className="rounded-full bg-soft px-2.5 py-0.5 font-sans text-xs font-semibold text-muted-foreground">{application.type === "verify" ? "Verification" : "Shop"}</span>
+                    <span className="rounded-full bg-soft px-2.5 py-0.5 font-sans text-xs font-semibold text-muted-foreground">
+                      {application.type === "verify" ? "Verification" : application.businessName ? "Shop · studio" : "Shop · own name"}
+                    </span>
                   </h3>
                   <p className="text-sm text-muted-foreground">
                     {application.applicant.name} · {application.applicant.email} · applied {day(application.createdAt)}

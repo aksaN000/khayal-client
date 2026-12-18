@@ -10,6 +10,7 @@ import BlockButton from "@/components/community/BlockButton";
 import FollowLists from "@/components/community/FollowLists";
 import ProfilePosts from "@/components/community/ProfilePosts";
 import ReportDialog from "@/components/community/ReportDialog";
+import ShopSections from "@/components/artist/ShopSections";
 import { ApiError, apiFetch } from "@/lib/api";
 import type { PublicProfile } from "@/lib/community";
 import type { Listing, Page } from "@/lib/listing";
@@ -30,9 +31,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return profile ? { title: profile.name, description: profile.bio ?? `${profile.name} on Khayal` } : { title: "Not found" };
 }
 
-export default async function PersonPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
+export default async function PersonPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; page?: string; stars?: string }> }) {
   const { id } = await params;
-  const { tab } = await searchParams;
+  const { tab, page, stars } = await searchParams;
   const profile = await getProfile(id);
   if (!profile) notFound();
   const joined = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" }).format(new Date(profile.createdAt));
@@ -63,7 +64,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
       </Link>
       {profile.hasShop && (
         <Link href="/dashboard/seller/studio" className="flex h-11 items-center gap-2 rounded-full border bg-card px-5 font-medium hover:bg-soft">
-          <Store className="size-4" aria-hidden /> Edit studio
+          <Store className="size-4" aria-hidden /> {profile.hasStudio ? "Edit studio" : "Shop settings"}
         </Link>
       )}
     </div>
@@ -108,12 +109,23 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
     );
   }
 
-  const active = profile.hasShop && tab === "works" ? "works" : "posts";
-  const works = active === "works" ? await apiFetch<Page<Listing>>(`/listings?seller=${profile._id}&limit=8`).catch(() => null) : null;
-  const tabs = [
+  const ownShop = profile.hasShop && !profile.hasStudio;
+  const shop = ownShop
+    ? await apiFetch<{ availableCount: number; soldCount: number; collectedCount?: number; rating: number | null; reviewCount: number }>(`/artists/${profile._id}`).catch(() => null)
+    : null;
+  const active = ownShop && (tab === "works" || tab === "sold" || tab === "reviews") ? tab : profile.hasShop && tab === "works" ? "works" : "posts";
+  const works = active === "works" && !ownShop ? await apiFetch<Page<Listing>>(`/listings?seller=${profile._id}&limit=8`).catch(() => null) : null;
+  const tabs = ownShop
+    ? [
+        { key: "posts", label: "Posts", href: `/people/${profile._id}` },
+        { key: "works", label: `Works (${shop?.availableCount ?? 0})`, href: `/people/${profile._id}?tab=works` },
+        { key: "sold", label: `Sold out (${shop?.soldCount ?? 0})`, href: `/people/${profile._id}?tab=sold` },
+        { key: "reviews", label: `Reviews (${shop?.reviewCount ?? 0})`, href: `/people/${profile._id}?tab=reviews` },
+      ]
+    : [
     { key: "posts", label: "Posts", href: `/people/${profile._id}` },
-    ...(profile.hasShop ? [{ key: "works", label: "Shop", href: `/people/${profile._id}?tab=works` }] : []),
-  ];
+        ...(profile.hasShop ? [{ key: "works", label: "Shop", href: `/people/${profile._id}?tab=works` }] : []),
+      ];
 
   return (
     <div className="mx-auto max-w-[1240px] px-5 pb-16 sm:px-8">
@@ -154,6 +166,17 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
             </p>
           </div>
           {lists}
+          {shop && (
+            <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
+              <span>
+                <b className="text-foreground">{shop.availableCount}</b> works on offer
+              </span>
+              <span>
+                <b className="text-foreground">{shop.collectedCount ?? shop.soldCount}</b> prints collected
+              </span>
+              <span>{shop.rating ? `${shop.rating.toFixed(1)} ★ from ${shop.reviewCount} review${shop.reviewCount === 1 ? "" : "s"}` : "No reviews yet"}</span>
+            </p>
+          )}
         </div>
         <div className="flex flex-col gap-5 self-end lg:mt-20 lg:pb-2">
           <div>
@@ -199,6 +222,8 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
       <section className="py-12">
         {active === "posts" ? (
           <ProfilePosts authorId={profile._id} as="self" emptyText={`${profile.name} has not shared anything yet.`} />
+        ) : ownShop ? (
+          <ShopSections sellerId={profile._id} basePath={`/people/${profile._id}`} active={active as "works" | "sold" | "reviews"} page={Number(page) || 1} stars={stars} who={profile.name} />
         ) : !works || works.items.length === 0 ? (
           <p className="bg-mat p-10 text-center text-muted-foreground">No works on offer right now.</p>
         ) : (

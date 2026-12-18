@@ -30,12 +30,12 @@ const STEPS = {
     ["3. We review", "Usually within two days, then the tick appears on your profile and posts."],
   ],
   shop: [
-    ["1. Name your shop", "Your studio name and a short artist statement."],
+    ["1. Choose how you sell", "Under your own name, or a studio name."],
     ["2. Show it is your work", "An ID and a few photos from your studio."],
     ["3. We review", "Usually within two days, then you can offer work."],
   ],
   openShop: [
-    ["1. Name your shop", "Your studio name and a short artist statement."],
+    ["1. Choose how you sell", "Under your own name, or a studio name."],
     ["2. We review", "Usually within two days, then you can offer work."],
   ],
 } as const;
@@ -65,7 +65,7 @@ export default async function BecomeSellerPage({ searchParams }: { searchParams:
       ) : application?.status === "pending" ? (
         <Card icon={<Clock className="size-8 text-primary" aria-hidden />} title={application.type === "verify" ? "Your verification request is with our team" : "Your shop application is with our team"}>
           <p className="text-muted-foreground">
-            We received {application.type === "verify" ? "your request" : <>the application for <span className="font-semibold text-foreground">{application.businessName}</span></>} on{" "}
+            We received {application.type === "verify" || !application.businessName ? "your request" : <>the application for <span className="font-semibold text-foreground">{application.businessName}</span></>} on{" "}
             {date(application.createdAt)}. {application.authorshipProof.length ? "We check your ID and the photos of your work" : "We check your shop details"}, usually within two days. You will get a
             notification as soon as we decide.
           </p>
@@ -115,8 +115,8 @@ export default async function BecomeSellerPage({ searchParams }: { searchParams:
                 href="?path=shop"
                 active={chosen === "shop"}
                 icon={<Store className="size-5 text-primary" aria-hidden />}
-                title="Get verified and open a shop"
-                text="The tick, plus a studio page where collectors can buy your work."
+                title="Get verified and sell"
+                text="The tick, plus a shop under your own name or a studio name where collectors can buy your work."
               />
             </div>
           )}

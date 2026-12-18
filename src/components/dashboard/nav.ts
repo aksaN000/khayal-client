@@ -68,7 +68,7 @@ export const NAV: Record<Role, { title: string; groups: NavGroup[] }> = {
         label: "You",
         items: [
           { href: "/dashboard/seller/profile", label: "My profile", icon: UserRound, description: "You as an artist: photo, story and personal posts." },
-          { href: "/dashboard/seller/studio", label: "Studio page", icon: Store, description: "Your shop's name, story and cover." },
+          { href: "/dashboard/seller/studio", label: "Shop settings", icon: Store, description: "Sell under your own name or a studio name." },
           { href: "/dashboard/seller/settings", label: "Settings", icon: Settings, description: "Privacy, notifications, blocked accounts and your account." },
         ],
       },

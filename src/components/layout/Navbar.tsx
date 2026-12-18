@@ -154,7 +154,7 @@ export default function Navbar() {
                     </Link>
                   </DropdownMenuItem>
                 )}
-                {user.role === "seller" && user.sellerStatus === "approved" && (
+                {user.role === "seller" && user.sellerStatus === "approved" && (user as { businessName?: string | null }).businessName && (
                   <DropdownMenuItem asChild>
                     <Link href={`/artists/${user.id}`}>
                       <Store /> My studio page
