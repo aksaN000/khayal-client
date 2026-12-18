@@ -21,6 +21,7 @@ import { signOut, useSession } from "@/lib/auth-client";
 import { dashboardPath, type SessionUser } from "@/lib/types";
 import { clearApiToken } from "@/lib/use-api";
 import { cn, initials } from "@/lib/utils";
+import { resetSaved } from "@/lib/wishlist";
 import Logo from "./Logo";
 import ThemePicker from "./ThemePicker";
 
@@ -98,6 +99,7 @@ export default function Navbar() {
   const logout = async () => {
     await signOut();
     clearApiToken();
+    resetSaved();
     toast.success("You have logged out. Come back soon.");
     router.push("/");
     router.refresh();

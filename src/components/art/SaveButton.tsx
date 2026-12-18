@@ -1,0 +1,56 @@
+"use client";
+
+import { Heart } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { useSession } from "@/lib/auth-client";
+import { cn } from "@/lib/utils";
+import { savedIds, toggleSaved } from "@/lib/wishlist";
+
+export default function SaveButton({ listingId, className }: { listingId: string; className?: string }) {
+  const { data: session } = useSession();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!session) return;
+    let active = true;
+    savedIds().then((ids) => active && setSaved(ids.has(listingId)));
+    return () => {
+      active = false;
+    };
+  }, [session, listingId]);
+
+  const onClick = async () => {
+    if (!session) {
+      router.push(`/login?redirect=${encodeURIComponent(pathname)}`);
+      return;
+    }
+    setBusy(true);
+    try {
+      const next = await toggleSaved(listingId, saved);
+      setSaved(next);
+      toast.success(next ? "Saved to your wishlist" : "Removed from your wishlist");
+    } catch (error) {
+      toast.error((error as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={busy}
+      aria-pressed={saved}
+      className={cn("flex h-12 items-center justify-center gap-2 rounded-full border px-6 font-medium transition-colors hover:bg-soft", className)}
+    >
+      <Heart className={cn("size-4 transition-colors", saved && "fill-primary text-primary")} aria-hidden />
+      {saved ? "Saved" : "Save"}
+    </button>
+  );
+}
