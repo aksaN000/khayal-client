@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import ArtworkCard from "@/components/art/ArtworkCard";
 import ArtworkViewer from "@/components/art/ArtworkViewer";
+import ViewBeacon from "@/components/art/ViewBeacon";
 import WorkConversation from "@/components/community/WorkConversation";
 import SaveButton from "@/components/art/SaveButton";
 import { ApiError, apiFetch } from "@/lib/api";
@@ -15,11 +16,18 @@ import { initials } from "@/lib/utils";
 
 const PLATFORM_FEE = 0.12;
 
+const missing = (error: unknown) => error instanceof ApiError && (error.status === 404 || error.status === 400);
+
 const getListing = cache(async (id: string) => {
+  try {
+    return await apiFetch<Listing>(`/listings/${id}`);
+  } catch (error) {
+    if (!missing(error)) throw error;
+  }
   try {
     return await serverFetch<Listing>(`/listings/${id}`);
   } catch (error) {
-    if (error instanceof ApiError && (error.status === 404 || error.status === 400)) return null;
+    if (missing(error)) return null;
     throw error;
   }
 });
@@ -215,6 +223,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
         <p className="max-w-2xl text-[17px] leading-relaxed text-muted-foreground">{listing.description}</p>
       </section>
 
+      <ViewBeacon listingId={listing._id} />
       <WorkConversation listingId={listing._id} sellerId={listing.sellerId} sellerKind={kind} appreciationCount={listing.appreciationCount ?? 0} />
 
       {fromStudio && fromStudio.items.length > 0 && (
