@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { DetailList, DetailSheet, downloadCsv, rowProps, SortHeader, TableToolbar } from "@/components/dashboard/table";
 import { EmptyState, StatusBadge, type Tone } from "@/components/dashboard/ui";
 import Pagination from "@/components/Pagination";
 import {
@@ -18,7 +19,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { type Listing, type ListingStatus, type Page, taka, thumbOf } from "@/lib/listing";
+import { CONDITION_LABEL, type Listing, type ListingStatus, type Page, sizeLabel, taka, thumbOf } from "@/lib/listing";
 import { useApiData } from "@/lib/use-api-data";
 import { sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
@@ -47,12 +48,14 @@ export default function MyWorks() {
   const pathname = usePathname();
   const status = params.get("status") ?? "";
   const page = Number(params.get("page") ?? "1") || 1;
-  const query = new URLSearchParams({ limit: "10", page: String(page), ...(status ? { status } : {}) });
+  const sort = params.get("sort") ?? "newest";
+  const query = new URLSearchParams({ limit: "10", page: String(page), sort, ...(status ? { status } : {}) });
   const { data, error, reload } = useApiData<Page<Listing>>(`/listings/mine?${query}`);
   const [deleting, setDeleting] = useState<Listing | null>(null);
+  const [open, setOpen] = useState<Listing | null>(null);
 
   const go = (next: Record<string, string>) => {
-    const search = new URLSearchParams({ ...(status ? { status } : {}), ...next });
+    const search = new URLSearchParams({ ...(status ? { status } : {}), ...(sort !== "newest" ? { sort } : {}), ...next });
     for (const [key, value] of [...search.entries()]) if (!value) search.delete(key);
     router.push(`${pathname}?${search}`, { scroll: false });
   };
@@ -69,6 +72,14 @@ export default function MyWorks() {
       setDeleting(null);
     }
   };
+
+  const exportRows = () =>
+    data &&
+    downloadCsv(
+      `khayal-my-works-page-${page}.csv`,
+      ["Title", "Category", "Status", "Price", "You receive", "Views", "Added"],
+      data.items.map((w) => [w.title, w.category.name, STATUS[w.status].label, w.price, Math.round(w.price * 0.88), w.views, w.createdAt.slice(0, 10)]),
+    );
 
   return (
     <div className="flex flex-col gap-6">
@@ -105,21 +116,23 @@ export default function MyWorks() {
           </Link>
         </EmptyState>
       ) : (
+        <>
+        <TableToolbar page={data.meta.page} limit={data.meta.limit} total={data.meta.total} noun="works" onExport={exportRows} />
         <div className="overflow-x-auto border bg-card">
           <table className="w-full min-w-[760px] text-left text-[15px]">
             <thead className="border-b text-sm text-muted-foreground">
               <tr>
                 <th className="px-4 py-3 font-medium">Work</th>
                 <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Price</th>
-                <th className="px-4 py-3 font-medium">Views</th>
-                <th className="px-4 py-3 font-medium">Added</th>
+                <SortHeader label="Price" active={sort.startsWith("price")} direction={sort === "price-asc" ? "asc" : "desc"} onSort={() => go({ sort: sort === "price-desc" ? "price-asc" : "price-desc", page: "" })} />
+                <SortHeader label="Views" active={sort === "popular"} direction="desc" onSort={() => go({ sort: "popular", page: "" })} />
+                <SortHeader label="Added" active={sort === "newest"} direction="desc" onSort={() => go({ sort: "newest", page: "" })} />
                 <th className="px-4 py-3 text-right font-medium">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y">
               {data.items.map((work) => (
-                <tr key={work._id} className="align-middle">
+                <tr key={work._id} {...rowProps(() => setOpen(work))}>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       <span className="relative size-14 shrink-0 bg-mat">
@@ -172,9 +185,59 @@ export default function MyWorks() {
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       {data && <Pagination page={data.meta.page} pages={data.meta.totalPages} onChange={(p) => go({ page: String(p) })} />}
+
+      <DetailSheet open={Boolean(open)} onOpenChange={(next) => !next && setOpen(null)} title={open?.title ?? ""} description={open ? open.category.name : undefined}>
+        {open && (
+          <>
+            <div className="relative aspect-[4/3] bg-mat">
+              <Image src={open.images[0]?.url ?? ""} alt={open.title} fill sizes="480px" className="object-contain p-4" />
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusBadge tone={STATUS[open.status].tone}>{STATUS[open.status].label}</StatusBadge>
+              {open.isFeatured && <StatusBadge tone="info">Featured on the home page</StatusBadge>}
+              <span className="text-sm text-muted-foreground">{open.images.length} photo{open.images.length === 1 ? "" : "s"}</span>
+            </div>
+            {open.status === "pending" && <p className="border bg-soft p-3 text-sm">Our team reviews new and edited works, usually within two days. You will see the result here.</p>}
+            {open.rejectionReason && open.status === "rejected" && (
+              <p className="border border-destructive/40 bg-destructive/5 p-3 text-sm">What to change: {open.rejectionReason}. Edit the work and it goes back for review.</p>
+            )}
+            <DetailList
+              rows={[
+                ["Price", taka(open.price)],
+                ["You receive", taka(open.price * 0.88)],
+                ["Delivery fee", taka(open.deliveryFee)],
+                ["Type", open.kind === "print" ? `Fine-art print ${open.edition ?? ""}` : "One original"],
+                ["Medium", open.medium],
+                ["Size", sizeLabel(open)],
+                ["Framed", open.framed ? "Yes" : "No"],
+                ["Condition", CONDITION_LABEL[open.condition]],
+                ["Ships from", open.location],
+                ["Views", open.views.toLocaleString("en-IN")],
+                ["Added", day(open.createdAt)],
+                ["Last changed", day(open.updatedAt)],
+              ]}
+            />
+            <p className="text-sm leading-relaxed text-muted-foreground">{open.description}</p>
+            <div className="flex flex-wrap gap-2">
+              <Link href={`/listings/${open._id}`} className="rounded-full border px-4 py-2 text-sm hover:bg-soft">
+                Open public page
+              </Link>
+              {open.status !== "sold" && (
+                <Link href={`/dashboard/seller/listings/${open._id}/edit`} className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+                  Edit
+                </Link>
+              )}
+              <button type="button" className="rounded-full border border-destructive/40 px-4 py-2 text-sm text-destructive" onClick={() => { setDeleting(open); setOpen(null); }}>
+                Delete
+              </button>
+            </div>
+          </>
+        )}
+      </DetailSheet>
 
       <AlertDialog open={Boolean(deleting)} onOpenChange={(open) => !open && setDeleting(null)}>
         <AlertDialogContent>
