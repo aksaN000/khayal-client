@@ -33,6 +33,7 @@ export type SettingsUser = {
   followersPublic?: boolean;
   followingPublic?: boolean;
   showCity?: boolean;
+  personalize?: boolean;
   commentsFrom?: "everyone" | "following" | "nobody";
   notify?: Partial<Record<NotifyKey, boolean>>;
   followerCount?: number;
@@ -61,6 +62,7 @@ export default function SettingsView({ me, shopOwner }: { me: SettingsUser; shop
     followersPublic: me.followersPublic !== false,
     followingPublic: me.followingPublic !== false,
     showCity: me.showCity !== false,
+    personalize: me.personalize !== false,
     commentsFrom: me.commentsFrom ?? "everyone",
     notify: { follows: true, comments: true, appreciations: true, newWorks: true, reviews: true, ...me.notify },
   });
@@ -78,7 +80,7 @@ export default function SettingsView({ me, shopOwner }: { me: SettingsUser; shop
     }
   };
 
-  const toggle = (key: "followersPublic" | "followingPublic" | "showCity") => (value: boolean) => save({ [key]: value }, () => setState((s) => ({ ...s, [key]: value })));
+  const toggle = (key: "followersPublic" | "followingPublic" | "showCity" | "personalize") => (value: boolean) => save({ [key]: value }, () => setState((s) => ({ ...s, [key]: value })));
 
   return (
     <div className="grid max-w-4xl gap-8 lg:grid-cols-[180px_1fr]">
@@ -116,6 +118,12 @@ export default function SettingsView({ me, shopOwner }: { me: SettingsUser; shop
           </Row>
           <Row label="Show my city" text="Your city appears on your profile and your posts.">
             <Switch checked={state.showCity} onCheckedChange={toggle("showCity")} aria-label="Show my city" />
+          </Row>
+          <Row
+            label="Personalised suggestions"
+            text="Suggest artists from the works you save, buy and appreciate, the artists you engage with and who the people you follow follow. Nobody else sees this. Off shows popular artists instead."
+          >
+            <Switch checked={state.personalize} onCheckedChange={toggle("personalize")} aria-label="Personalised suggestions" />
           </Row>
           <div className="flex flex-col gap-3 border-t pt-5">
             <p className="font-semibold">Who can comment on my posts</p>

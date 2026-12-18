@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronDown, SlidersHorizontal, Sparkles, UserRound, X } from "lucide-react";
+import { BadgeCheck, ChevronDown, SlidersHorizontal, Sparkles, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -16,7 +16,7 @@ import PostCard, { Face, WorkFeedCard } from "./PostCard";
 import ShareComposer from "./ShareComposer";
 import { useLoginGate } from "./useLoginGate";
 
-type Person = { _id: string; name: string; image: string | null; businessName: string | null; city?: string | null; followerCount?: number; works?: number; verified?: boolean };
+type Person = { _id: string; name: string; image: string | null; businessName: string | null; city?: string | null; followerCount?: number; works?: number; verified?: boolean; reason?: string };
 type FeedPage = { items: FeedItem[]; nextBefore?: string | null; nextPage?: number | null; followingCount?: number };
 
 export default function FeedView() {
@@ -78,7 +78,7 @@ export default function FeedView() {
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [user, followVersion]);
 
   useEffect(() => {
     if (!user) return;
@@ -332,7 +332,7 @@ export default function FeedView() {
         {suggested.length > 0 && (
           <section className="flex flex-col gap-4 border bg-card p-6">
             <h2 className="flex items-center justify-between font-sans text-[15px] font-semibold">
-              Artists you may like
+              {user ? "Suggested for you" : "Artists you may like"}
               <Link href="/artists" className="text-xs font-semibold text-primary hover:underline">
                 See all
               </Link>
@@ -343,10 +343,13 @@ export default function FeedView() {
                   <Face name={person.businessName ?? person.name} image={person.image} size={40} />
                 </Link>
                 <Link href={person.businessName ? `/artists/${person._id}` : `/people/${person._id}`} className="min-w-0 flex-1 text-xs text-muted-foreground">
-                  <span className="block truncate text-sm font-semibold text-foreground">{person.businessName ?? person.name}</span>
-                  {[person.works ? `${person.works} works` : person.verified ? "Verified artist" : "Artist", person.city].filter(Boolean).join(" · ")}
+                  <span className="flex items-center gap-1 text-sm font-semibold text-foreground">
+                    <span className="truncate">{person.businessName ?? person.name}</span>
+                    {person.verified && <BadgeCheck className="size-3.5 shrink-0 text-primary" aria-label="Verified" />}
+                  </span>
+                  <span className="line-clamp-2">{person.reason ?? [person.works ? `${person.works} works` : "Artist", person.city].filter(Boolean).join(" · ")}</span>
                 </Link>
-                <FollowButton userId={person._id} following={false} size="sm" onChange={(now) => now && setSuggested((list) => list.filter((p) => p._id !== person._id))} />
+                <FollowButton userId={person._id} following={false} size="sm" />
               </div>
             ))}
           </section>

@@ -7,7 +7,7 @@ import { Face } from "@/components/community/PostCard";
 import Pagination from "@/components/Pagination";
 import { type PersonCard, personLabel } from "@/lib/community";
 import type { Page } from "@/lib/listing";
-import { serverFetch } from "@/lib/server-api";
+import { getServerSession, serverFetch } from "@/lib/server-api";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -27,6 +27,8 @@ const SORTS = [
   ["name", "A to Z"],
 ] as const;
 
+type Suggestion = { _id: string; name: string; image: string | null; businessName: string | null; verified: boolean; reason: string };
+
 type Params = { q?: string; type?: string; sort?: string; verified?: string; page?: string };
 
 export default async function ArtistsDirectory({ searchParams }: { searchParams: Promise<Params> }) {
@@ -37,7 +39,9 @@ export default async function ArtistsDirectory({ searchParams }: { searchParams:
   const q = params.q?.trim().slice(0, 60) ?? "";
   const page = Math.max(1, Number(params.page) || 1);
   const query = new URLSearchParams({ type, sort, page: String(page), limit: "24", ...(q ? { q } : {}), ...(verified ? { verified: "1" } : {}) });
-  const data = await serverFetch<Page<PersonCard>>(`/users/directory?${query}`).catch(() => null);
+  const browsing = !q && type === "artists" && !verified && sort === "followers" && page === 1;
+  const [data, session] = await Promise.all([serverFetch<Page<PersonCard>>(`/users/directory?${query}`).catch(() => null), getServerSession().catch(() => null)]);
+  const suggested = browsing && session ? await serverFetch<Suggestion[]>("/follows/suggestions?limit=6").catch(() => []) : [];
 
   const href = (next: Partial<Params>) => {
     const merged = { q, type, sort, verified: verified ? "1" : "", ...next };
@@ -58,6 +62,34 @@ export default async function ArtistsDirectory({ searchParams }: { searchParams:
         <h1 className="text-5xl leading-tight">Artists and studios</h1>
         <p className="max-w-2xl text-[17px] text-muted-foreground">Painters, printmakers, weekend sketchers and the studios that offer their work. Follow the ones whose work stays with you.</p>
       </header>
+
+      {suggested.length > 0 && (
+        <section aria-label="Suggested for you" className="flex flex-col gap-4">
+          <h2 className="font-sans text-lg font-semibold">Suggested for you</h2>
+          <div className="-mx-1 flex gap-4 overflow-x-auto px-1 pb-2">
+            {suggested.map((person) => {
+              const link = person.businessName ? `/artists/${person._id}` : `/people/${person._id}`;
+              return (
+                <article key={person._id} className="flex w-52 shrink-0 flex-col items-center gap-3 border bg-card p-5 text-center">
+                  <Link href={link}>
+                    <Face name={person.businessName ?? person.name} image={person.image} size={72} />
+                  </Link>
+                  <Link href={link} className="min-w-0">
+                    <span className="flex items-center justify-center gap-1 font-semibold">
+                      <span className="truncate">{person.businessName ?? person.name}</span>
+                      {person.verified && <BadgeCheck className="size-4 shrink-0 text-primary" aria-label="Verified" />}
+                    </span>
+                    <span className="mt-1 line-clamp-2 block text-xs text-muted-foreground">{person.reason}</span>
+                  </Link>
+                  <div className="mt-auto">
+                    <FollowButton userId={person._id} following={false} size="sm" />
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       <form action="/artists" className="flex flex-col gap-4 border-y py-5 lg:flex-row lg:items-center lg:justify-between">
         <label className="relative w-full lg:max-w-md">
