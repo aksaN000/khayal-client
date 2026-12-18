@@ -21,19 +21,26 @@ const schema = z.object({
   city: text(60),
   address: text(200),
   bio: text(600, "Keep it under 600 characters"),
-  businessName: text(80),
-  businessDescription: text(1000, "Keep it under 1000 characters"),
   portfolioUrl: z.union([z.url("Enter a valid link"), z.literal("")]),
-  coverImage: z.union([z.url(), z.literal("")]),
+  profileCover: z.union([z.url(), z.literal("")]),
   makesArt: z.boolean(),
 });
 
 type Values = z.infer<typeof schema>;
 
-export type Profile = Partial<Record<Exclude<keyof Values, "makesArt">, string | null>> & { name: string; email: string; makesArt?: boolean };
+export type Profile = Partial<Record<Exclude<keyof Values, "makesArt">, string | null>> & {
+  _id: string;
+  name: string;
+  email: string;
+  makesArt?: boolean;
+  artistVerified?: boolean;
+  role?: string;
+  sellerStatus?: string | null;
+};
 
-export default function ProfileForm({ profile, artist = false }: { profile: Profile; artist?: boolean }) {
+export default function ProfileForm({ profile }: { profile: Profile }) {
   const router = useRouter();
+  const alreadyArtist = profile.role === "seller" || Boolean(profile.sellerStatus) || Boolean(profile.artistVerified);
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -43,15 +50,13 @@ export default function ProfileForm({ profile, artist = false }: { profile: Prof
       city: profile.city ?? "",
       address: profile.address ?? "",
       bio: profile.bio ?? "",
-      businessName: profile.businessName ?? "",
-      businessDescription: profile.businessDescription ?? "",
       portfolioUrl: profile.portfolioUrl ?? "",
-      coverImage: profile.coverImage ?? "",
+      profileCover: profile.profileCover ?? "",
       makesArt: Boolean(profile.makesArt),
     },
   });
-
   const makesArt = useWatch({ control: form.control, name: "makesArt" });
+  const artist = alreadyArtist || makesArt;
 
   const onSubmit = async (values: Values) => {
     const empty = (value: string) => (value.trim() ? value.trim() : null);
@@ -63,16 +68,8 @@ export default function ProfileForm({ profile, artist = false }: { profile: Prof
       address: empty(values.address),
       bio: empty(values.bio),
     };
-    if (!artist) body.makesArt = values.makesArt;
-    if (!artist && values.makesArt) Object.assign(body, { portfolioUrl: values.portfolioUrl, coverImage: empty(values.coverImage) });
-    if (artist) {
-      Object.assign(body, {
-        businessName: empty(values.businessName),
-        businessDescription: empty(values.businessDescription),
-        portfolioUrl: values.portfolioUrl,
-        coverImage: empty(values.coverImage),
-      });
-    }
+    if (!alreadyArtist) body.makesArt = values.makesArt;
+    if (artist) Object.assign(body, { portfolioUrl: values.portfolioUrl, profileCover: empty(values.profileCover) });
     try {
       await sendJson("/users/me", "PATCH", body);
       toast.success("Your profile was saved");
@@ -85,23 +82,17 @@ export default function ProfileForm({ profile, artist = false }: { profile: Prof
   return (
     <form onSubmit={form.handleSubmit(onSubmit, () => toast.error("Please fix the highlighted fields"))} noValidate className="max-w-2xl border bg-card p-6 sm:p-8">
       <FieldGroup>
-        <p className="text-sm text-muted-foreground">
-          Signed in as <span className="font-semibold text-foreground">{profile.email}</span>
-        </p>
+        <FieldSeparator>Public profile</FieldSeparator>
         <TextField control={form.control} name="name" label="Full name" autoComplete="name" />
         <ImageField control={form.control} name="image" label="Profile photo" round />
-        <TextField control={form.control} name="phone" label="Mobile number" placeholder="01712345678" autoComplete="tel" description="Used only for delivery." />
-        <TextField control={form.control} name="city" label="City" placeholder="Dhaka" />
-        <TextField control={form.control} name="address" label="Delivery address" placeholder="House, road, area" autoComplete="street-address" />
         <TextField
           control={form.control}
           name="bio"
-          label="About you"
+          label={artist ? "About you and your work" : "About you"}
           multiline
-          placeholder="A line or two for your profile."
-          description={artist ? undefined : "If you make art, this is the artist statement on your profile."}
+          placeholder={artist ? "What you make, how, and why. This is the statement on your profile." : "A line or two for your profile."}
         />
-        {!artist && (
+        {!alreadyArtist && (
           <Controller
             control={form.control}
             name="makesArt"
@@ -110,7 +101,7 @@ export default function ProfileForm({ profile, artist = false }: { profile: Prof
                 <FieldContent>
                   <FieldLabel htmlFor="makes-art">I make art</FieldLabel>
                   <FieldDescription>
-                    Turn this on to share your own work, sketches and process in the feed as an artist. You can still explore and collect as before. Selling needs a separate artist application.
+                    Turn this on to share your own work, sketches and process in the feed as an artist. You can still explore and collect as before.
                   </FieldDescription>
                 </FieldContent>
                 <Switch id="makes-art" checked={field.value} onCheckedChange={field.onChange} />
@@ -118,22 +109,19 @@ export default function ProfileForm({ profile, artist = false }: { profile: Prof
             )}
           />
         )}
-        {!artist && makesArt && (
-          <>
-            <FieldSeparator>Artist profile</FieldSeparator>
-            <TextField control={form.control} name="portfolioUrl" label="Portfolio or social link" type="url" placeholder="https://" />
-            <ImageField control={form.control} name="coverImage" label="Profile cover image" description="A wide photo of your work or your desk, shown at the top of your profile." />
-          </>
-        )}
         {artist && (
           <>
-            <FieldSeparator>Studio</FieldSeparator>
-            <TextField control={form.control} name="businessName" label="Studio name" />
-            <TextField control={form.control} name="businessDescription" label="Artist statement" multiline />
             <TextField control={form.control} name="portfolioUrl" label="Portfolio or social link" type="url" placeholder="https://" />
-            <ImageField control={form.control} name="coverImage" label="Studio cover image" description="A wide photo or work shown at the top of your studio page." />
+            <ImageField control={form.control} name="profileCover" label="Profile cover" description="A wide photo of your work or your desk, shown at the top of your profile." />
           </>
         )}
+        <FieldSeparator>Private details</FieldSeparator>
+        <p className="-mt-2 text-sm text-muted-foreground">
+          Signed in as <span className="font-semibold text-foreground">{profile.email}</span>. Your phone and address are only shared with a studio when you place an order.
+        </p>
+        <TextField control={form.control} name="phone" label="Mobile number" placeholder="01712345678" autoComplete="tel" />
+        <TextField control={form.control} name="city" label="City" placeholder="Dhaka" description="You can hide your city from your profile in Settings." />
+        <TextField control={form.control} name="address" label="Delivery address" placeholder="House, road, area" autoComplete="street-address" />
         <Button type="submit" className="h-12 rounded-full text-base" disabled={form.formState.isSubmitting}>
           {form.formState.isSubmitting ? "Saving..." : "Save profile"}
         </Button>

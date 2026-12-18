@@ -11,6 +11,7 @@ import {
   ReceiptText,
   ShoppingBag,
   Star,
+  Settings,
   Store,
   UserRound,
   Users,
@@ -38,8 +39,9 @@ export const NAV: Record<Role, { title: string; groups: NavGroup[] }> = {
       {
         label: "You",
         items: [
+          { href: "/dashboard/user/profile", label: "My profile", icon: UserRound, description: "What people see on your profile, and your details for delivery." },
+          { href: "/dashboard/user/settings", label: "Settings", icon: Settings, description: "Privacy, notifications, blocked accounts and your account." },
           { href: "/dashboard/user/become-seller", label: "Get verified", icon: Brush, description: "Get the verified artist tick, and open a shop if you want to sell." },
-          { href: "/dashboard/user/profile", label: "Profile", icon: UserRound, description: "Your details for delivery and your public profile." },
         ],
       },
     ],
@@ -62,7 +64,14 @@ export const NAV: Record<Role, { title: string; groups: NavGroup[] }> = {
           { href: "/dashboard/seller/purchases", label: "My purchases", icon: ShoppingBag, description: "Works you collected from other studios." },
         ],
       },
-      { label: "Studio", items: [{ href: "/dashboard/seller/profile", label: "Studio profile", icon: Store, description: "How collectors see you and your studio." }] },
+      {
+        label: "You",
+        items: [
+          { href: "/dashboard/seller/profile", label: "My profile", icon: UserRound, description: "You as an artist: photo, story and personal posts." },
+          { href: "/dashboard/seller/studio", label: "Studio page", icon: Store, description: "Your shop's name, story and cover." },
+          { href: "/dashboard/seller/settings", label: "Settings", icon: Settings, description: "Privacy, notifications, blocked accounts and your account." },
+        ],
+      },
     ],
   },
   admin: {

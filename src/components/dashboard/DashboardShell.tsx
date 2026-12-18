@@ -62,7 +62,7 @@ export default function DashboardShell({
   const current = findItem(role, pendingSeller, pathname);
   const badges = useBadges(pathname);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const profileHref = nav.groups.at(-1)!.items.at(-1)!.href;
+  const profileHref = nav.groups.flatMap((group) => group.items).find((item) => item.label === "My profile")?.href ?? nav.groups.at(-1)!.items.at(-1)!.href;
   const isMac = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform);
 
   return (
