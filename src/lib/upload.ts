@@ -22,10 +22,15 @@ async function shrink(file: File) {
   return canvas.toDataURL("image/jpeg", 0.85);
 }
 
-export async function uploadImage(file: File) {
+export type UploadedImage = { url: string; thumb: string; width?: number; height?: number };
+
+export async function uploadImageFull(file: File) {
   if (!file.type.startsWith("image/")) throw new Error("Please choose an image file");
   if (file.size > 15 * 1024 * 1024) throw new Error("The image must be smaller than 15 MB");
   const image = await shrink(file);
-  const { url } = await apiFetch<{ url: string }>("/uploads/image", { method: "POST", body: JSON.stringify({ image }) });
-  return url;
+  return apiFetch<UploadedImage>("/uploads/image", { method: "POST", body: JSON.stringify({ image }) });
+}
+
+export async function uploadImage(file: File) {
+  return (await uploadImageFull(file)).url;
 }
