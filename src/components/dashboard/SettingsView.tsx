@@ -127,7 +127,7 @@ export default function SettingsView({ me, shopOwner }: { me: SettingsUser; shop
           </Row>
           <Row
             label="Personalised suggestions"
-            text="Suggest artists from the works you save, buy and appreciate, the artists you engage with and who the people you follow follow. Nobody else sees this. Off shows popular artists instead."
+            text="Order Discover and suggest artists from the works you save, buy and appreciate, the artists and kinds of posts you engage with, and who the people you follow follow. Nobody else sees this. Off shows what is popular instead."
           >
             <Switch checked={state.personalize} onCheckedChange={toggle("personalize")} aria-label="Personalised suggestions" />
           </Row>
