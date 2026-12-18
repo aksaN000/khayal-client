@@ -1,0 +1,52 @@
+"use client";
+
+import { Search } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { SORT_OPTIONS } from "@/lib/listing";
+import { useQueryUpdater } from "./BrowseFilters";
+
+export default function BrowseToolbar() {
+  const params = useSearchParams();
+  const update = useQueryUpdater();
+  const [search, setSearch] = useState(params.get("search") ?? "");
+
+  useEffect(() => setSearch(params.get("search") ?? ""), [params]);
+
+  return (
+    <div className="flex w-full flex-wrap gap-3 sm:w-auto">
+      <form
+        role="search"
+        className="relative w-full sm:w-auto"
+        onSubmit={(event) => {
+          event.preventDefault();
+          update({ search: search.trim() || null });
+        }}
+      >
+        <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search titles, artists, mediums"
+          aria-label="Search the collection"
+          className="h-12 w-full rounded-full border bg-card pl-11 pr-5 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-80"
+        />
+      </form>
+      <label>
+        <span className="sr-only">Sort by</span>
+        <select
+          value={params.get("sort") ?? "newest"}
+          onChange={(event) => update({ sort: event.target.value === "newest" ? null : event.target.value })}
+          className="h-12 rounded-full border bg-card px-5 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {SORT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
+}
