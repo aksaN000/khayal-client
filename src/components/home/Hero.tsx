@@ -1,0 +1,62 @@
+import { Sparkles } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { Reveal } from "@/components/motion/Reveal";
+import { artistOf, type Listing, taka } from "@/lib/listing";
+
+export default function Hero({ work }: { work: Listing | null }) {
+  const image = work?.images[0];
+  return (
+    <section className="grid items-center gap-14 pb-24 pt-14 lg:grid-cols-2 lg:gap-20 lg:pb-28 lg:pt-16">
+      <Reveal className="flex flex-col gap-7">
+        <p className="eyebrow text-muted-foreground">A quiet home for Bangladeshi art</p>
+        <h1 className="text-[3.2rem] font-normal leading-[1.08] tracking-[0.01em] sm:text-[4.1rem]">
+          Where imagination
+          <br />
+          <em className="font-light">finds a home.</em>
+        </h1>
+        <p lang="bn" className="-mt-2 text-xl font-light tracking-wide text-muted-foreground">
+          শিল্পের আবেশ, সৃষ্টির নিবাস।
+        </p>
+        <p className="max-w-md text-lg leading-relaxed text-muted-foreground">
+          Meet the artists, follow their studios, share the work you love, and bring home a piece when one speaks to you. Every studio is
+          verified and every work is reviewed with care.
+        </p>
+        <div className="flex flex-wrap gap-3.5">
+          <Link href="/listings" className="flex h-13 items-center rounded-full bg-primary px-7 font-semibold text-primary-foreground transition-opacity hover:opacity-90">
+            Explore the collection
+          </Link>
+          <Link href="/rubai" className="flex h-13 items-center gap-2 rounded-full border px-6 font-medium transition-colors hover:bg-soft">
+            <Sparkles className="size-4" aria-hidden /> Ask Rubai
+          </Link>
+          <Link href="/register?type=seller" className="flex h-13 items-center px-2 font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+            I am an artist
+          </Link>
+        </div>
+      </Reveal>
+
+      {work && image ? (
+        <Reveal delay={0.15}>
+          <Link href={`/listings/${work._id}`} className="group flex flex-col gap-5">
+            <div className="art-mat relative aspect-[4/5] p-10 sm:p-14">
+              <span className="relative block size-full">
+                <Image src={image.url} alt={image.alt ?? work.title} fill priority sizes="(min-width: 1024px) 45vw, 90vw" className="object-contain drop-shadow-[0_24px_30px_rgb(0_0_0/0.25)]" />
+              </span>
+            </div>
+            <span className="flex justify-between gap-4 text-sm leading-relaxed text-muted-foreground">
+              <span>
+                <span className="font-semibold text-foreground">{artistOf(work)}</span> · Work of the week
+                <br />
+                <em className="font-display text-xl text-foreground group-hover:underline">{work.title}</em>
+                {work.original ? `, ${work.original.date}` : ""}
+              </span>
+              <span className="whitespace-nowrap font-semibold text-foreground">{taka(work.price)}</span>
+            </span>
+          </Link>
+        </Reveal>
+      ) : (
+        <div className="art-mat aspect-[4/5]" aria-hidden />
+      )}
+    </section>
+  );
+}
