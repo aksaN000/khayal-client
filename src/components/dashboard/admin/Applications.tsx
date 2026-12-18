@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { toast } from "sonner";
 import ReasonDialog from "@/components/dashboard/ReasonDialog";
+import { TableToolbar } from "@/components/dashboard/table";
 import { EmptyState, StatusBadge } from "@/components/dashboard/ui";
 import Pagination from "@/components/Pagination";
 import { Button } from "@/components/ui/button";
@@ -70,6 +71,8 @@ export default function Applications() {
       ) : data.items.length === 0 ? (
         <EmptyState icon={BadgeCheck} title="Nothing to review" text={status === "pending" ? "There are no artist applications waiting right now." : "No applications with this status."} />
       ) : (
+        <>
+        <TableToolbar page={data.meta.page} limit={data.meta.limit} total={data.meta.total} noun="applications" hint={false} />
         <div className="grid gap-5 xl:grid-cols-2">
           {data.items.map((application) => (
             <article key={application._id} className="flex flex-col gap-4 border bg-card p-6">
@@ -88,10 +91,16 @@ export default function Applications() {
               <div>
                 <p className="mb-2 text-sm font-semibold">ID document and proof of work</p>
                 <div className="flex flex-wrap gap-2">
-                  {[application.nidOrDocument, ...application.authorshipProof].map((url, index) => (
-                    <a key={url + index} href={url} target="_blank" rel="noreferrer" className="relative size-20 bg-mat" aria-label={index === 0 ? "Open ID document" : `Open proof photo ${index}`}>
+                  {!application.nidOrDocument.startsWith("http") && (
+                    <span className="flex size-20 flex-col items-center justify-center gap-1 border border-dashed bg-mat p-1 text-center text-[10px] leading-tight text-muted-foreground">
+                      <span className="font-semibold text-foreground">ID</span>
+                      {application.nidOrDocument}
+                    </span>
+                  )}
+                  {[application.nidOrDocument, ...application.authorshipProof].filter((url) => url.startsWith("http")).map((url, index) => (
+                    <a key={url + index} href={url} target="_blank" rel="noreferrer" className="relative size-20 bg-mat" aria-label={url === application.nidOrDocument ? "Open ID document" : `Open proof photo ${index + 1}`}>
                       <Image src={url} alt="" fill sizes="80px" className="object-cover" />
-                      {index === 0 && <span className="absolute inset-x-0 bottom-0 bg-background/90 text-center text-[10px] font-semibold">ID</span>}
+                      {index === 0 && url === application.nidOrDocument && <span className="absolute inset-x-0 bottom-0 bg-background/90 text-center text-[10px] font-semibold">ID</span>}
                     </a>
                   ))}
                 </div>
@@ -115,6 +124,7 @@ export default function Applications() {
             </article>
           ))}
         </div>
+        </>
       )}
       {data && <Pagination page={data.meta.page} pages={data.meta.totalPages} onChange={setPage} />}
 
