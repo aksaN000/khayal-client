@@ -1,9 +1,10 @@
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { jwt } from "better-auth/plugins";
 import { MongoClient, ObjectId } from "mongodb";
+import { DEMO_ACCOUNTS } from "./auth-errors";
 
 const client = new MongoClient(process.env.MONGODB_URI ?? "mongodb://127.0.0.1:27017");
 const db = client.db(process.env.DB_NAME ?? "khayal_dev");
@@ -12,6 +13,9 @@ const siteUrl = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
 export function connectAuthDb() {
   return client.connect();
 }
+
+const DEMO_EMAILS = new Set<string>(Object.values(DEMO_ACCOUNTS).map((account) => account.email));
+const SHARED_LOCKED = new Set(["/change-password", "/change-email", "/delete-user", "/set-password"]);
 
 const googleReady = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
@@ -56,6 +60,13 @@ export const auth = betterAuth({
   },
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
+      if (SHARED_LOCKED.has(ctx.path)) {
+        const session = await getSessionFromCtx(ctx).catch(() => null);
+        if (session && DEMO_EMAILS.has(session.user.email)) {
+          throw new APIError("FORBIDDEN", { message: "This is a shared demo account, so its password and account cannot be changed. Create your own account to try this." });
+        }
+        return;
+      }
       if (ctx.path !== "/sign-up/email") return;
       const password = String((ctx.body as { password?: unknown } | undefined)?.password ?? "");
       if (password.length < 6 || !/[A-Z]/.test(password) || !/[a-z]/.test(password)) {
