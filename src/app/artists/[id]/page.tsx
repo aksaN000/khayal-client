@@ -6,6 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import type { ArtistSummary } from "@/components/home/Sections";
 import FollowButton from "@/components/community/FollowButton";
+import MessageButton from "@/components/messages/MessageButton";
 import BlockButton from "@/components/community/BlockButton";
 import FollowLists from "@/components/community/FollowLists";
 import ProfilePosts from "@/components/community/ProfilePosts";
@@ -113,6 +114,7 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
             ) : (
               <>
                 <FollowButton userId={artist._id} following={profile?.following ?? false} />
+                {!profile?.blockedByYou && <MessageButton userId={artist._id} />}
                 <ReportDialog targetType="user" targetId={artist._id} ownerId={artist._id} label="Report studio" />
                 <BlockButton userId={artist._id} name={name} blocked={Boolean(profile?.blockedByYou)} />
               </>

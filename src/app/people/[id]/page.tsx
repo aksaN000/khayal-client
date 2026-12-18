@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import ArtworkCard from "@/components/art/ArtworkCard";
 import FollowButton from "@/components/community/FollowButton";
+import MessageButton from "@/components/messages/MessageButton";
 import BlockButton from "@/components/community/BlockButton";
 import FollowLists from "@/components/community/FollowLists";
 import ProfilePosts from "@/components/community/ProfilePosts";
@@ -86,8 +87,9 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
             {profile.bio && <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted-foreground">{profile.bio}</p>}
           </div>
           {actions ?? (
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4">
               {!profile.blockedByYou && <FollowButton userId={profile._id} following={profile.following} />}
+              {!profile.blockedByYou && <MessageButton userId={profile._id} />}
               <ReportDialog targetType="user" targetId={profile._id} ownerId={profile._id} />
               <BlockButton userId={profile._id} name={profile.name} blocked={Boolean(profile.blockedByYou)} />
             </div>
@@ -185,6 +187,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
           </div>
           <div className="flex flex-wrap items-center gap-4">
             {actions ?? (!profile.blockedByYou && <FollowButton userId={profile._id} following={profile.following} />)}
+            {!actions && !profile.isYou && !profile.blockedByYou && <MessageButton userId={profile._id} />}
             {profile.portfolioUrl && (
               <a href={profile.portfolioUrl} target="_blank" rel="noreferrer" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
                 Portfolio

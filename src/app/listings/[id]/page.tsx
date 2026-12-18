@@ -8,6 +8,7 @@ import ArtworkCard from "@/components/art/ArtworkCard";
 import ArtworkViewer from "@/components/art/ArtworkViewer";
 import ViewBeacon from "@/components/art/ViewBeacon";
 import WorkConversation from "@/components/community/WorkConversation";
+import MessageButton from "@/components/messages/MessageButton";
 import SaveButton from "@/components/art/SaveButton";
 import { ApiError, apiFetch } from "@/lib/api";
 import { artistOf, CONDITION_LABEL, type Listing, type Page, sizeLabel, taka, availabilityLabel, sellerKind } from "@/lib/listing";
@@ -159,6 +160,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
               </Link>
             ) : null}
             {!isOwner && (live || sold) && <SaveButton listingId={listing._id} />}
+            {!isOwner && <MessageButton userId={listing.sellerId} workId={listing._id} label={kind === "studio" ? "Ask the studio" : "Ask the artist"} className="h-12" />}
           </div>
 
           <dl>
