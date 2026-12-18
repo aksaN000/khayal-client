@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import RubaiPanel from "@/components/rubai/RubaiPanel";
 import { Skeleton } from "@/components/ui/skeleton";
 import { signOut, useSession } from "@/lib/auth-client";
 import { dashboardPath, type SessionUser } from "@/lib/types";
@@ -122,14 +123,7 @@ export default function Navbar() {
             </Link>
           </Button>
           <ThemePicker />
-          <Link
-            href="/rubai"
-            aria-label="Ask Rubai"
-            className="hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-soft px-3 text-sm transition-colors hover:bg-border md:flex 2xl:px-3.5"
-          >
-            <Sparkles className="size-4" aria-hidden />
-            <span className="xl:hidden 2xl:inline">Ask Rubai</span>
-          </Link>
+          <RubaiPanel />
 
           {isPending ? (
             <Skeleton className="size-10 rounded-full" />
