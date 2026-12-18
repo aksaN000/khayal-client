@@ -1,0 +1,60 @@
+import { ExternalLink } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { apiFetch } from "@/lib/api";
+
+export const metadata: Metadata = { title: "Image credits", description: "Every sample image on Khayal is a public-domain museum work. Here is where each one comes from." };
+
+type Credit = {
+  _id: string;
+  title: string;
+  category: { name: string };
+  original: { artist: string; title: string; date: string; holder: string; sourceUrl: string; license: string };
+};
+
+export default async function CreditsPage() {
+  const credits = await apiFetch<Credit[]>("/listings/credits").catch(() => [] as Credit[]);
+  const holders = [...new Set(credits.map((credit) => credit.original.holder))];
+
+  return (
+    <div className="mx-auto max-w-[1240px] px-5 pb-16 pt-16 sm:px-8">
+      <h1 className="text-5xl leading-tight sm:text-6xl">Image credits</h1>
+      <p className="mt-4 max-w-3xl text-[17px] leading-relaxed text-muted-foreground">
+        The sample studios on Khayal sell fine-art prints of public-domain works. Each image below was released into the public domain by the museum
+        that holds the original: {holders.join(", ")}. We thank them for sharing these works with everyone.
+      </p>
+      <div className="mt-12 overflow-x-auto">
+        <table className="w-full min-w-[720px] text-left text-[15px]">
+          <thead className="border-b text-sm text-muted-foreground">
+            <tr>
+              <th className="py-3 pr-4 font-medium">Work</th>
+              <th className="py-3 pr-4 font-medium">Artist and date</th>
+              <th className="py-3 pr-4 font-medium">Held by</th>
+              <th className="py-3 font-medium">Licence</th>
+            </tr>
+          </thead>
+          <tbody>
+            {credits.map((credit) => (
+              <tr key={credit._id} className="border-b align-top">
+                <td className="py-3 pr-4">
+                  <Link href={`/listings/${credit._id}`} className="font-display text-lg italic hover:underline">
+                    {credit.title}
+                  </Link>
+                </td>
+                <td className="py-3 pr-4 text-muted-foreground">
+                  {credit.original.artist}, {credit.original.date}
+                </td>
+                <td className="py-3 pr-4">
+                  <a href={credit.original.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-primary hover:underline">
+                    {credit.original.holder} <ExternalLink className="size-3.5" aria-hidden />
+                  </a>
+                </td>
+                <td className="py-3 text-muted-foreground">{credit.original.license}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
