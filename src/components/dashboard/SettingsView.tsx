@@ -28,7 +28,7 @@ import { authedFetch, sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
 type Rule = "everyone" | "following" | "nobody";
-type NotifyKey = "follows" | "comments" | "appreciations" | "newWorks" | "reviews";
+type NotifyKey = "follows" | "comments" | "appreciations" | "newWorks" | "reviews" | "messages";
 export type SettingsUser = {
   _id: string;
   email: string;
@@ -55,6 +55,7 @@ const SECTIONS = [
 
 const NOTIFY: { key: NotifyKey; label: string; text: string; shop?: boolean }[] = [
   { key: "follows", label: "New followers", text: "When someone starts following you." },
+  { key: "messages", label: "New conversations", text: "When someone writes to you for the first time. New messages in a conversation show on the messages icon." },
   { key: "comments", label: "Comments and replies", text: "On your posts and works, and replies to your comments." },
   { key: "appreciations", label: "Appreciations", text: "When someone appreciates your post or work." },
   { key: "newWorks", label: "New works from people you follow", text: "When an artist you follow offers a new work." },
@@ -70,7 +71,7 @@ export default function SettingsView({ me, shopOwner }: { me: SettingsUser; shop
     personalize: me.personalize !== false,
     commentsFrom: me.commentsFrom ?? "everyone",
     messagesFrom: me.messagesFrom ?? "everyone",
-    notify: { follows: true, comments: true, appreciations: true, newWorks: true, reviews: true, ...me.notify },
+    notify: { follows: true, comments: true, appreciations: true, newWorks: true, reviews: true, messages: true, ...me.notify },
   });
   const [confirmHide, setConfirmHide] = useState(false);
 
