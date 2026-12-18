@@ -65,9 +65,11 @@ function Row({
   canReport,
   onReply,
   onRemove,
+  ownerLabel,
 }: {
   comment: Comment;
   nested?: boolean;
+  ownerLabel?: string | null;
   canDelete: boolean;
   canReport: boolean;
   onReply: () => void;
@@ -80,6 +82,7 @@ function Row({
         <p className="text-sm">
           <span className="font-semibold">{comment.author.name}</span>
           {comment.author.isArtist && <BadgeCheck className="ml-1 inline size-3.5 text-primary" aria-label="Verified artist" />}
+          {ownerLabel && <span className="ml-2 rounded-full bg-primary/12 px-2 py-0.5 text-[11px] font-semibold text-primary">{ownerLabel}</span>}
           <span className="ml-2 text-xs text-muted-foreground">{ago(comment.createdAt)}</span>
         </p>
         <p className="mt-0.5 whitespace-pre-line text-[15px] leading-relaxed">{comment.text}</p>
@@ -101,7 +104,21 @@ function Row({
   );
 }
 
-export default function Comments({ targetType, targetId, onCount }: { targetType: "post" | "listing"; targetId: string; onCount?: (count: number) => void }) {
+export default function Comments({
+  targetType,
+  targetId,
+  onCount,
+  ownerId,
+  ownerLabel = "Author",
+  placeholder = "Add a kind comment",
+}: {
+  targetType: "post" | "listing";
+  targetId: string;
+  onCount?: (count: number) => void;
+  ownerId?: string;
+  ownerLabel?: string;
+  placeholder?: string;
+}) {
   const { requireLogin, userId, session } = useLoginGate();
   const [items, setItems] = useState<Comment[] | null>(null);
   const [replyTo, setReplyTo] = useState<string | null>(null);
@@ -148,7 +165,7 @@ export default function Comments({ targetType, targetId, onCount }: { targetType
 
   return (
     <section className="flex flex-col gap-5" aria-label="Comments">
-      <Composer placeholder="Add a kind comment" onSend={(text) => send(text, null)} />
+      <Composer placeholder={placeholder} onSend={(text) => send(text, null)} />
       {items === null ? (
         <div className="h-16 animate-pulse rounded-lg bg-soft" />
       ) : top.length === 0 ? (
@@ -160,6 +177,7 @@ export default function Comments({ targetType, targetId, onCount }: { targetType
               <ul>
                 <Row
                   comment={comment}
+                  ownerLabel={ownerId && comment.authorId === ownerId ? ownerLabel : null}
                   canDelete={comment.authorId === userId || isAdmin}
                   canReport={Boolean(userId) && comment.authorId !== userId}
                   onReply={() => requireLogin() && setReplyTo(replyTo === comment._id ? null : comment._id)}
@@ -173,6 +191,7 @@ export default function Comments({ targetType, targetId, onCount }: { targetType
                       key={reply._id}
                       comment={reply}
                       nested
+                      ownerLabel={ownerId && reply.authorId === ownerId ? ownerLabel : null}
                       canDelete={reply.authorId === userId || isAdmin}
                       canReport={Boolean(userId) && reply.authorId !== userId}
                       onReply={() => undefined}
