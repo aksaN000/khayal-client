@@ -49,7 +49,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
 
   const [fromStudio, alike] = await Promise.all([
     apiFetch<Page<Listing>>(`/listings?seller=${listing.sellerId}&exclude=${listing._id}&limit=4`).catch(() => null),
-    apiFetch<Page<Listing>>(`/listings?category=${listing.category.slug}&exclude=${listing._id}&limit=4&sort=popular`).catch(() => null),
+    apiFetch<{ items: Listing[]; basis: "look" | "category" }>(`/listings/${listing._id}/similar`).catch(() => null),
   ]);
 
   const studioIds = new Set(fromStudio?.items.map((item) => item._id));
@@ -223,7 +223,10 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
       {alikeItems.length > 0 && (
         <section className="border-t py-16">
           <div className="mb-10 flex flex-wrap items-baseline justify-between gap-4">
-            <h2 className="text-4xl">More like this</h2>
+            <div>
+              <h2 className="text-4xl">More like this</h2>
+              {alike?.basis === "look" && <p className="mt-2 text-sm text-muted-foreground">Chosen by how the works look: colour, composition and subject, matched by Rubai.</p>}
+            </div>
             <Link
               href={`/listings?category=${listing.category.slug}`}
               className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
