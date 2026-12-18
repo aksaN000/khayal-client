@@ -5,9 +5,10 @@ export const metadata: Metadata = { title: "Contact", description: "Questions ab
 
 const FAQ = [
   { q: "Where is my order?", a: "Open My orders in your dashboard to see where your work is, with the studio's photo of the packed parcel." },
-  { q: "How do I join as an artist?", a: "Choose Become an artist in your dashboard and share your studio name, an ID and a few photos of work in progress." },
+  { q: "How do I join as an artist?", a: "Switch on \"I make art\" in Dashboard > My profile to start sharing. For the verified tick or a shop, open Get verified in your dashboard and send an ID and a few photos of work in progress." },
+  { q: "Can I close my account?", a: "Yes. Write to us below and we will remove it within 30 days. You can download your data first from Dashboard > Settings." },
   { q: "Is my payment safe?", a: "Payments are confirmed with the payment gateway on our server, and you can cancel for a full refund until a work ships." },
-  { q: "Are the sample studios real?", a: "No. The sample studios and their prints show how Khayal works. Every image is a public-domain museum work, credited on the Image credits page." },
+  { q: "Are the sample studios real?", a: "No. The sample artists, studios and their prints show how Khayal works. Every artwork is a public-domain museum work and the photos in sample posts are free to use; all are credited on the Image credits page." },
 ];
 
 export default function ContactPage() {

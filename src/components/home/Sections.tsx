@@ -53,9 +53,9 @@ export function WorksGrid({ title, text, href, linkLabel, works, empty }: { titl
 }
 
 const STEPS = [
-  { title: "Join as an explorer or an artist", text: "Explorers follow, share and collect. Artists also get a studio page, and can offer work once verified." },
-  { title: "Wander the collection", text: "Browse by category, search by colour or mood, or tell Rubai about your room and let it suggest a few works." },
-  { title: "Collect with care", text: "Pay with bKash, Nagad, a local card or an international card. Your payment is confirmed before the studio ships." },
+  { title: "Join as an explorer or an artist", text: "Explorers follow, save and collect. Artists share their work and process, can get verified, and open a shop when they are ready." },
+  { title: "Wander the collection", text: "Browse by category, walk through an online show, or tell Rubai about your room and let it suggest a few works." },
+  { title: "Collect with care", text: "Pay by card today, with bKash, Nagad and local cards coming soon. Your payment is confirmed before the work ships." },
   { title: "Live with it, then tell us", text: "Confirm delivery when the work arrives, then leave a review that helps the next person and the artist." },
 ];
 
@@ -139,7 +139,7 @@ export function FeaturedArtists({ artists }: { artists: ArtistSummary[] }) {
 const BENEFITS = [
   { icon: BadgeCheck, title: "Verified artists and studios", text: "Every studio sends an ID and proof of its own work before it can offer anything to collectors." },
   { icon: Eye, title: "Every work reviewed", text: "Our team looks at each listing before it goes live, and again whenever the artist changes it." },
-  { icon: ShieldCheck, title: "Safe payments", text: "bKash, Nagad, cards and banking, confirmed with the payment gateway on our server, never trusted from the browser." },
+  { icon: ShieldCheck, title: "Safe payments", text: "Card payments today, with bKash, Nagad and local cards coming soon, always confirmed with the payment gateway on our server, never trusted from the browser." },
   { icon: MessageSquareHeart, title: "Honest reviews", text: "Only people who received a work can review its studio, one review for each order." },
   { icon: Sparkles, title: "Rubai, your art guide", text: "Describe your room, light, feeling and budget, and Rubai suggests real works from the collection." },
 ];

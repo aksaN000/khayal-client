@@ -91,13 +91,13 @@ export default function RegisterForm() {
           />
           {accountType === "user" && (
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Are you an artist too? You can turn this into an artist account later from your dashboard.
+              Do you make art too? Switch on &ldquo;I make art&rdquo; in your profile any time to start sharing your work.
             </p>
           )}
           {accountType === "seller" && (
             <p className="bg-soft p-4 text-sm leading-relaxed text-muted-foreground">
-              Your studio page is ready as soon as you join, so you can start sharing your work. To offer pieces to collectors, send us your studio name,
-              an ID and a few photos of work in progress from your dashboard. Our team checks them, usually within two days.
+              You can share your work and process as soon as you join. To sell, send an ID and a few photos of work in progress from your dashboard,
+              and choose to sell under your own name or a studio name. Our team checks them, usually within two days.
             </p>
           )}
           <TextField control={form.control} name="name" label="Full name" placeholder="e.g. Nusrat Jahan" autoComplete="name" />
@@ -122,7 +122,7 @@ export default function RegisterForm() {
         <div className="flex flex-col gap-4">
           <FieldSeparator className="my-0">or</FieldSeparator>
           <GoogleButton callbackURL={redirect ?? "/"} />
-          <p className="text-center text-xs text-muted-foreground">Google sign ups start as explorer accounts. You can become an artist any time from your dashboard.</p>
+          <p className="text-center text-xs text-muted-foreground">Google sign ups start as explorer accounts. Switch on &ldquo;I make art&rdquo; in your profile any time to share your work.</p>
         </div>
       )}
 

@@ -12,10 +12,10 @@ export const metadata: Metadata = {
 };
 
 const PILLARS = [
-  { title: "Show", text: "Every artist gets a studio page: their story, their studio posts and their shared work, available or not." },
-  { title: "Connect", text: "Follow artists, appreciate and comment on their work, and message them directly." },
-  { title: "Collect", text: "Verified studios offer originals and fine-art prints with safe local payment, tracked delivery and honest condition labels." },
-  { title: "Exhibit", text: "Timed online shows for Pohela Boishakh, Ekushey and more, opened together at one hour." },
+  { title: "Show", text: "Every artist gets a profile for their story, sketches and process. Studios get a page of their own, always run by a real, verified person." },
+  { title: "Connect", text: "Follow artists, appreciate and comment on their work, and find new people through the Artists directory and suggestions that learn what you love." },
+  { title: "Collect", text: "Verified artists and studios offer originals and numbered prints, with safe payment, tracked delivery and help if something goes wrong." },
+  { title: "Exhibit", text: "Curated online shows you can walk through one work at a time, each with a short statement from its curator." },
 ];
 
 export default async function AboutPage() {
