@@ -21,10 +21,8 @@ import RubaiPanel from "@/components/rubai/RubaiPanel";
 import { Skeleton } from "@/components/ui/skeleton";
 import { signOut, useSession } from "@/lib/auth-client";
 import { dashboardPath, type SessionUser } from "@/lib/types";
-import { clearApiToken } from "@/lib/use-api";
 import { cn, initials } from "@/lib/utils";
-import { resetSaved } from "@/lib/wishlist";
-import { resetLiveState } from "@/lib/live-state";
+import { clearClientSession } from "@/lib/client-session";
 import Logo from "./Logo";
 import ThemePicker from "./ThemePicker";
 
@@ -102,9 +100,7 @@ export default function Navbar() {
 
   const logout = async () => {
     await signOut();
-    clearApiToken();
-    resetSaved();
-    resetLiveState();
+    clearClientSession();
     toast.success("You have logged out. Come back soon.");
     router.push("/");
     router.refresh();

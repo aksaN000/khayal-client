@@ -1,7 +1,8 @@
 "use client";
 
-import { Bell, Download, EyeOff, KeyRound, Lock, LogOut, Palette, ShieldBan } from "lucide-react";
+import { Bell, Download, EyeOff, KeyRound, Lock, LogOut, Palette, ShieldBan, UserX } from "lucide-react";
 import { useTheme } from "next-themes";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { PersonRow } from "@/components/community/FollowLists";
@@ -20,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { authClient } from "@/lib/auth-client";
+import { clearClientSession } from "@/lib/client-session";
 import type { PersonCard } from "@/lib/community";
 import { THEMES } from "@/lib/themes";
 import { authedFetch, sendJson } from "@/lib/use-api";
@@ -46,6 +48,7 @@ const SECTIONS = [
   ["blocked", "Blocked", ShieldBan],
   ["account", "Account", KeyRound],
   ["appearance", "Appearance", Palette],
+  ["close", "Close account", UserX],
 ] as const;
 
 const NOTIFY: { key: NotifyKey; label: string; text: string; shop?: boolean }[] = [
@@ -186,13 +189,16 @@ export default function SettingsView({ me, shopOwner }: { me: SettingsUser; shop
             </Button>
           </div>
           <p className="text-sm text-muted-foreground">
-            Your download is a JSON file with your profile, posts, comments, follows, orders, reviews and applications. To close your account, write to us from the Contact page and we will
-            remove it within 30 days.
+            Your download is a JSON file with your profile, posts, comments, follows, orders, reviews and applications.
           </p>
         </Section>
 
         <Section id="appearance" title="Appearance" text="Your theme is saved on this device.">
           <ThemeGrid />
+        </Section>
+
+        <Section id="close" title="Close account" text="Closing your account removes it for good. It cannot be undone.">
+          <CloseAccount shopOwner={shopOwner} />
         </Section>
       </div>
 
@@ -292,6 +298,85 @@ function BlockedList() {
         />
       ))}
     </div>
+  );
+}
+
+const CONFIRM_WORD = "close";
+
+function CloseAccount({ shopOwner }: { shopOwner: boolean }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [password, setPassword] = useState("");
+  const [typed, setTyped] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const reset = (value: boolean) => {
+    setOpen(value);
+    if (!value) {
+      setPassword("");
+      setTyped("");
+    }
+  };
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (typed.trim().toLowerCase() !== CONFIRM_WORD) return;
+    setBusy(true);
+    const result = await authClient.deleteUser(password ? { password } : {});
+    setBusy(false);
+    if (result.error) {
+      const expired = result.error.code === "SESSION_EXPIRED";
+      toast.error(expired ? "For your safety, enter your password, or sign out and sign in again, then try once more." : (result.error.message ?? "Your account could not be closed"));
+      return;
+    }
+    toast.success("Your account is closed. Thank you for spending time on Khayal.");
+    clearClientSession();
+    router.push("/");
+    router.refresh();
+  };
+
+  return (
+    <>
+      <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm text-muted-foreground">
+        <li>Your profile, posts, comments, appreciations, follows, saved works and notifications are deleted.</li>
+        <li>Orders you placed stay with the artist for their records, with your name and address removed. Your reviews stay as &ldquo;Former collector&rdquo;.</li>
+        <li>You can download your data first from the Account section above.</li>
+        {shopOwner && <li>Your shop is open, so write to us from the Contact page first. We will help you close it and look after your works and orders.</li>}
+      </ul>
+      <Button variant="outline" className="w-fit rounded-full border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive" disabled={shopOwner} onClick={() => reset(true)}>
+        <UserX className="size-4" aria-hidden /> Close my account
+      </Button>
+
+      <AlertDialog open={open} onOpenChange={reset}>
+        <AlertDialogContent>
+          <form onSubmit={submit} className="flex flex-col gap-4">
+            <AlertDialogHeader>
+              <AlertDialogTitle>Close your account?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This removes your profile and everything you shared. If you have an order on its way, we will ask you to wait until it arrives.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="close-password">Your password</Label>
+              <Input id="close-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+              <p className="text-xs text-muted-foreground">Signed in with Google? Leave this empty.</p>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="close-confirm">
+                Type <span className="font-mono">{CONFIRM_WORD}</span> to confirm
+              </Label>
+              <Input id="close-confirm" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} />
+            </div>
+            <AlertDialogFooter>
+              <AlertDialogCancel type="button">Keep my account</AlertDialogCancel>
+              <Button type="submit" className="bg-destructive text-white hover:bg-destructive/90" disabled={busy || typed.trim().toLowerCase() !== CONFIRM_WORD}>
+                {busy ? "Closing..." : "Close account"}
+              </Button>
+            </AlertDialogFooter>
+          </form>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
 

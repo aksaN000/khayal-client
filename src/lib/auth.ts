@@ -32,6 +32,19 @@ export const auth = betterAuth({
       }
     : {},
   user: {
+    deleteUser: {
+      enabled: true,
+      beforeDelete: async (user) => {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/${user.id}/erase`, {
+          method: "POST",
+          headers: { "x-internal-secret": process.env.INTERNAL_SECRET ?? "" },
+        }).catch(() => null);
+        if (!res?.ok) {
+          const body = res ? await res.json().catch(() => null) : null;
+          throw new APIError("BAD_REQUEST", { message: body?.message ?? "We could not close your account right now. Please try again." });
+        }
+      },
+    },
     additionalFields: {
       role: { type: "string", required: false, defaultValue: "user", input: false },
       sellerStatus: { type: "string", required: false, input: false },
