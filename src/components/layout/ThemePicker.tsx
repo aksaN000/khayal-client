@@ -42,7 +42,7 @@ function ThemeCard({ theme, active, onPick }: { theme: ThemeInfo; active: boolea
   );
 }
 
-export default function ThemePicker() {
+export default function ThemePicker({ className }: { className?: string }) {
   const { theme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -64,7 +64,7 @@ export default function ThemePicker() {
         <button
           type="button"
           aria-label={mounted ? `Theme: ${current.name}` : "Theme"}
-          className="flex h-10 items-center gap-2 rounded-full border pl-1.5 pr-3 text-sm transition-colors hover:bg-soft"
+          className={cn("flex h-10 items-center gap-2 rounded-full border pl-1.5 pr-3 text-sm transition-colors hover:bg-soft", className)}
         >
           <span className="flex size-7 items-center justify-center rounded-full bg-mat shadow-[inset_0_0_0_1px_rgb(128_128_128/0.35)]">
             <span className="size-2.5 rounded-full bg-primary" />

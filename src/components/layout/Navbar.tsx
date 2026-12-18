@@ -125,7 +125,7 @@ export default function Navbar() {
               <Search className="size-5" />
             </Link>
           </Button>
-          <ThemePicker />
+          <ThemePicker className="hidden sm:flex" />
           <RubaiPanel />
 
           {isPending ? (
@@ -226,6 +226,10 @@ export default function Navbar() {
                 >
                   <Sparkles className="size-4" aria-hidden /> Ask Rubai
                 </Link>
+                <div className="flex items-center justify-between rounded-lg px-3 py-2 text-base text-muted-foreground sm:hidden">
+                  Theme
+                  <ThemePicker />
+                </div>
                 {!user && (
                   <div className="mt-4 grid gap-2 border-t pt-4">
                     <Button asChild variant="outline" className="rounded-full">

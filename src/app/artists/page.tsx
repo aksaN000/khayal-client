@@ -125,7 +125,7 @@ export default async function ArtistsDirectory({ searchParams }: { searchParams:
             {data.meta.total} {data.meta.total === 1 ? "person" : "people"}
             {q ? ` matching "${q}"` : ""}
           </p>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {data.items.map((person) => (
               <Card key={person._id} person={person} studio={type === "studios"} />
             ))}
@@ -142,7 +142,7 @@ function Card({ person, studio }: { person: PersonCard; studio: boolean }) {
   const link = asStudio ? `/artists/${person._id}` : `/people/${person._id}`;
   const title = asStudio ? person.businessName! : person.name;
   return (
-    <article className="flex flex-col gap-4 border bg-card p-5 transition-colors hover:border-foreground/25">
+    <article className="flex min-w-0 flex-col gap-4 border bg-card p-5 transition-colors hover:border-foreground/25">
       <div className="flex items-start gap-4">
         <Link href={link}>
           <Face name={title} image={person.image} size={60} />

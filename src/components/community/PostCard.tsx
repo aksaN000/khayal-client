@@ -204,13 +204,13 @@ export default function PostCard({ post: initial, onDeleted, onPinned, expanded 
         </Link>
       )}
 
-      <div className="flex items-center gap-6">
+      <div className="flex items-center gap-4 sm:gap-6">
         <AppreciateButton targetType="post" targetId={post._id} count={post.appreciationCount} appreciated={Boolean(post.appreciated)} />
         <button type="button" onClick={() => setShowComments(!showComments)} aria-expanded={showComments} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
           <MessageCircle className="size-5" aria-hidden /> {count > 0 ? count : "Comment"}
         </button>
         <button type="button" onClick={() => shareLink(`/posts/${post._id}`, `${author.businessName ?? author.name} on Khayal`)} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-          <Share2 className="size-5" aria-hidden /> Share
+          <Share2 className="size-5" aria-hidden /> <span className="hidden sm:inline">Share</span>
         </button>
         <span className="ml-auto flex items-center gap-1.5 text-sm text-muted-foreground" title="Views by other people">
           <Eye className="size-4" aria-hidden /> {post.views ?? 0}
