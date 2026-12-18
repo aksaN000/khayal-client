@@ -1,15 +1,64 @@
-export default function HomePage() {
+import Hero from "@/components/home/Hero";
+import { ArtistInvite, type ArtistSummary, CategoryStrip, FeaturedArtists, HowItWorks, Quote, WhyKhayal, WorksGrid } from "@/components/home/Sections";
+import { apiFetch } from "@/lib/api";
+import type { Category, Listing, Page } from "@/lib/listing";
+
+const empty: Page<Listing> = { items: [], meta: { page: 1, limit: 0, total: 0, totalPages: 1 } };
+
+function fetchWorks(query: string) {
+  return apiFetch<Page<Listing>>(`/listings?${query}`).catch(() => empty);
+}
+
+export default async function HomePage() {
+  const [featured, latest, trending, categories, artists] = await Promise.all([
+    fetchWorks("featured=true&sort=popular&limit=5"),
+    fetchWorks("sort=newest&limit=4"),
+    fetchWorks("sort=popular&limit=4"),
+    apiFetch<Category[]>("/categories").catch(() => [] as Category[]),
+    apiFetch<ArtistSummary[]>("/artists?limit=4").catch(() => [] as ArtistSummary[]),
+  ]);
+
+  const [workOfTheWeek, ...featuredRest] = featured.items;
+  const latestIds = new Set(latest.items.map((item) => item._id));
+
   return (
-    <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-24">
-      <p className="eyebrow text-muted-foreground">A quiet home for Bangladeshi art</p>
-      <h1 className="text-6xl font-normal leading-tight">
-        Where imagination
-        <br />
-        <em className="font-light">finds a home.</em>
-      </h1>
-      <p lang="bn" className="text-xl font-light tracking-wide text-muted-foreground">
-        শিল্পের আবেশ, সৃষ্টির নিবাস।
-      </p>
-    </section>
+    <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
+      <Hero work={workOfTheWeek ?? latest.items[0] ?? null} />
+      <Quote
+        bordered
+        text="Colour or brick and stone, harp or word and sound: the miracle of art is born of the heart's blood."
+        by="Allama Iqbal, Masjid-e-Qurtuba, 1935 · translated from the Urdu"
+      />
+      <WorksGrid
+        title="Featured works"
+        text="Chosen by our team this week, from miniatures to woodblocks."
+        href="/listings"
+        linkLabel="See the whole collection"
+        works={featuredRest.length ? featuredRest : latest.items}
+        empty="Featured works will appear here soon."
+      />
+      <HowItWorks />
+      <CategoryStrip categories={categories.filter((category) => category.availableCount > 0).slice(0, 6)} />
+      <WorksGrid
+        title="Just listed"
+        text="The newest works to arrive on Khayal."
+        href="/listings?sort=newest"
+        linkLabel="See everything new"
+        works={latest.items}
+        empty="New works will appear here as soon as they are approved."
+      />
+      <WorksGrid
+        title="Trending now"
+        text="The works people are looking at most this week."
+        href="/listings?sort=popular"
+        linkLabel="See the most viewed"
+        works={trending.items.filter((item) => !latestIds.has(item._id)).slice(0, 4).concat(trending.items.filter((item) => latestIds.has(item._id))).slice(0, 4)}
+        empty="Trending works will appear here soon."
+      />
+      <FeaturedArtists artists={artists} />
+      <WhyKhayal />
+      <ArtistInvite />
+      <Quote text="I feel that there's nothing more genuinely artistic than to love people." by="Vincent van Gogh, letter to his brother Theo, Arles, 18 September 1888" />
+    </div>
   );
 }

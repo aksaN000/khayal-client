@@ -1,0 +1,193 @@
+import { BadgeCheck, Eye, MessageSquareHeart, ShieldCheck, Sparkles } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import ArtworkCard from "@/components/art/ArtworkCard";
+import { Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
+import type { Category, Listing } from "@/lib/listing";
+import { initials } from "@/lib/utils";
+import SectionHeading from "./SectionHeading";
+
+export type ArtistSummary = {
+  _id: string;
+  name: string;
+  image: string | null;
+  businessName: string | null;
+  city: string | null;
+  bio: string | null;
+  availableCount: number;
+  soldCount: number;
+  rating: number | null;
+  reviewCount: number;
+  cover: string | null;
+};
+
+export function Quote({ text, by, bordered = false }: { text: string; by: string; bordered?: boolean }) {
+  return (
+    <section className={bordered ? "border-y py-24 text-center" : "py-20 text-center"}>
+      <Reveal>
+        <p className="mx-auto max-w-3xl font-display text-3xl italic leading-snug sm:text-4xl">&ldquo;{text}&rdquo;</p>
+        <p className="eyebrow mt-5 text-muted-foreground">{by}</p>
+      </Reveal>
+    </section>
+  );
+}
+
+export function WorksGrid({ title, text, href, linkLabel, works, empty }: { title: string; text?: string; href: string; linkLabel: string; works: Listing[]; empty: string }) {
+  return (
+    <section className="py-20">
+      <SectionHeading title={title} text={text} href={href} linkLabel={linkLabel} />
+      {works.length === 0 ? (
+        <p className="bg-mat p-10 text-center text-muted-foreground">{empty}</p>
+      ) : (
+        <Stagger className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
+          {works.map((work) => (
+            <StaggerItem key={work._id} className="h-full">
+              <ArtworkCard listing={work} />
+            </StaggerItem>
+          ))}
+        </Stagger>
+      )}
+    </section>
+  );
+}
+
+const STEPS = [
+  { title: "Join as an explorer or an artist", text: "Explorers follow, share and collect. Artists also get a studio page, and can offer work once verified." },
+  { title: "Wander the collection", text: "Browse by category, search by colour or mood, or tell Rubai about your room and let it suggest a few works." },
+  { title: "Collect with care", text: "Pay with bKash, Nagad, a local card or an international card. Your payment is confirmed before the studio ships." },
+  { title: "Live with it, then tell us", text: "Confirm delivery when the work arrives, then leave a review that helps the next person and the artist." },
+];
+
+export function HowItWorks() {
+  return (
+    <section className="border-t py-24">
+      <SectionHeading title="How Khayal works" text="Four quiet steps from first look to a work on your wall." />
+      <Stagger className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        {STEPS.map((step, index) => (
+          <StaggerItem key={step.title} className="flex flex-col gap-3 border-t-2 border-foreground pt-5">
+            <span className="font-display text-4xl text-muted-foreground">{index + 1}</span>
+            <h3 className="text-2xl leading-snug">{step.title}</h3>
+            <p className="text-[15px] leading-relaxed text-muted-foreground">{step.text}</p>
+          </StaggerItem>
+        ))}
+      </Stagger>
+    </section>
+  );
+}
+
+export function CategoryStrip({ categories }: { categories: Category[] }) {
+  return (
+    <section className="py-20">
+      <SectionHeading title="Popular categories" text="Ways into the collection, ordered by how many works each one holds." href="/categories" linkLabel="All categories" />
+      <Stagger className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-6">
+        {categories.map((category) => (
+          <StaggerItem key={category._id}>
+            <Link href={`/categories/${category.slug}`} className="group block">
+              <div className="relative mb-3 aspect-square bg-mat">
+                {category.image && (
+                  <span className="absolute inset-5 block transition-[inset] duration-500 group-hover:inset-4">
+                    <Image src={category.image} alt="" fill sizes="(min-width: 1024px) 15vw, 45vw" className="object-contain" />
+                  </span>
+                )}
+              </div>
+              <span className="block font-display text-xl leading-tight group-hover:underline">{category.name}</span>
+              <span className="text-sm text-muted-foreground">{category.availableCount} works</span>
+            </Link>
+          </StaggerItem>
+        ))}
+      </Stagger>
+    </section>
+  );
+}
+
+export function FeaturedArtists({ artists }: { artists: ArtistSummary[] }) {
+  if (artists.length === 0) return null;
+  return (
+    <section className="border-t py-24">
+      <SectionHeading title="Studios to know" text="Verified artists and studios, with the works they offer and what collectors say." />
+      <Stagger className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        {artists.map((artist) => {
+          const name = artist.businessName ?? artist.name;
+          return (
+            <StaggerItem key={artist._id} className="h-full">
+              <Link href={`/artists/${artist._id}`} className="group flex h-full flex-col gap-4 bg-card p-6">
+                <div className="flex items-center gap-3">
+                  <span className="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-soft font-semibold">
+                    {artist.image ? <Image src={artist.image} alt="" fill sizes="56px" className="object-cover" /> : initials(name)}
+                  </span>
+                  <span className="flex min-w-0 flex-col">
+                    <span className="truncate font-semibold group-hover:underline">{name}</span>
+                    <span className="text-sm text-muted-foreground">{artist.city ?? "Bangladesh"}</span>
+                  </span>
+                </div>
+                {artist.bio && <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{artist.bio}</p>}
+                <p className="mt-auto flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                  <span>{artist.availableCount} works</span>
+                  <span>{artist.soldCount} collected</span>
+                  <span>{artist.rating ? `${artist.rating.toFixed(1)} ★ (${artist.reviewCount})` : "New studio"}</span>
+                </p>
+              </Link>
+            </StaggerItem>
+          );
+        })}
+      </Stagger>
+    </section>
+  );
+}
+
+const BENEFITS = [
+  { icon: BadgeCheck, title: "Verified artists and studios", text: "Every studio sends an ID and proof of its own work before it can offer anything to collectors." },
+  { icon: Eye, title: "Every work reviewed", text: "Our team looks at each listing before it goes live, and again whenever the artist changes it." },
+  { icon: ShieldCheck, title: "Safe payments", text: "bKash, Nagad, cards and banking, confirmed with the payment gateway on our server, never trusted from the browser." },
+  { icon: MessageSquareHeart, title: "Honest reviews", text: "Only people who received a work can review its studio, one review for each order." },
+  { icon: Sparkles, title: "Rubai, your art guide", text: "Describe your room, light, feeling and budget, and Rubai suggests real works from the collection." },
+];
+
+export function WhyKhayal() {
+  return (
+    <section className="grid gap-12 border-t py-24 lg:grid-cols-[1fr_1.3fr]">
+      <Reveal>
+        <h2 className="text-4xl leading-tight sm:text-5xl">Why choose Khayal</h2>
+        <p className="mt-4 max-w-md text-muted-foreground">
+          Much of the art in Bangladesh changes hands on social media, where nobody can check who made a work or whether a payment is safe. Khayal is
+          built around trust.
+        </p>
+      </Reveal>
+      <Stagger className="flex flex-col">
+        {BENEFITS.map(({ icon: Icon, title, text }) => (
+          <StaggerItem key={title} className="flex gap-5 border-b py-5 first:pt-0">
+            <Icon className="mt-1 size-5 shrink-0 text-primary" aria-hidden />
+            <span className="flex flex-col gap-1">
+              <span className="font-display text-2xl leading-tight">{title}</span>
+              <span className="text-[15px] leading-relaxed text-muted-foreground">{text}</span>
+            </span>
+          </StaggerItem>
+        ))}
+      </Stagger>
+    </section>
+  );
+}
+
+export function ArtistInvite() {
+  return (
+    <section className="py-20">
+      <Reveal className="grid items-center gap-10 bg-mat p-10 sm:p-14 lg:grid-cols-[1.4fr_1fr]">
+        <div>
+          <h2 className="text-4xl leading-tight sm:text-5xl">Are you an artist?</h2>
+          <p className="mt-4 max-w-xl text-muted-foreground">
+            Make Khayal your studio. Share your process with people who care, build a following, and offer your work to collectors once our team has
+            verified your studio. You keep 88% of every sale.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3 lg:justify-end">
+          <Link href="/register?type=seller" className="flex h-13 items-center rounded-full bg-primary px-7 font-semibold text-primary-foreground transition-opacity hover:opacity-90">
+            Open your studio
+          </Link>
+          <Link href="/about" className="flex h-13 items-center rounded-full border px-6 font-medium transition-colors hover:bg-background">
+            How it works
+          </Link>
+        </div>
+      </Reveal>
+    </section>
+  );
+}
