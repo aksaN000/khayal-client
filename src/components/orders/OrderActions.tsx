@@ -226,8 +226,7 @@ export default function OrderActionDialog({ order, kind, onClose, onDone }: { or
         </div>
         <div className="flex flex-col gap-2">
           <Label>Photos of the problem</Label>
-          <ArtworkImagesField value={photos} onChange={(next) => setPhotos(next.slice(0, 5))} />
-          <Hint>1 to 5 photos.</Hint>
+          <ArtworkImagesField value={photos} onChange={(next) => setPhotos(next.slice(0, 5))} max={5} hint="1 to 5 clear photos of the damage or the difference, and of the packaging." />
         </div>
       </Shell>
     );

@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import type { ListingImage } from "@/lib/listing";
 import { uploadImageFull } from "@/lib/upload";
 
-export default function ArtworkImagesField({ value, onChange, max = 8 }: { value: ListingImage[]; onChange: (next: ListingImage[]) => void; max?: number }) {
+export default function ArtworkImagesField({ value, onChange, max = 8, hint }: { value: ListingImage[]; onChange: (next: ListingImage[]) => void; max?: number; hint?: string }) {
   const id = useId();
   const [uploading, setUploading] = useState(0);
   const [link, setLink] = useState("");
@@ -140,7 +140,7 @@ export default function ArtworkImagesField({ value, onChange, max = 8 }: { value
           Add link
         </button>
       </div>
-      <p className="text-xs text-muted-foreground">The first photo is the cover. Photograph the work straight on, in daylight, without glare. Up to {max} photos.</p>
+      <p className="text-xs text-muted-foreground">{hint ?? `The first photo is the cover. Photograph the work straight on, in daylight, without glare. Up to ${max} photos.`}</p>
     </div>
   );
 }
