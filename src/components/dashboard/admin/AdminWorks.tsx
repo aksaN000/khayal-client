@@ -256,7 +256,7 @@ export default function AdminWorks() {
             {open.categoryPending && (
               <p className="border border-primary/40 bg-primary/5 p-3 text-sm">
                 The artist suggested a new category, <span className="font-semibold">{open.category.name}</span>. Approving this work also makes the category public. To rename it or move the work first, use{" "}
-                <Link href="/dashboard/admin/categories?show=suggested" className="font-semibold text-primary hover:underline">
+                <Link href="/dashboard/admin/categories" className="font-semibold text-primary hover:underline">
                   Categories
                 </Link>
                 .
