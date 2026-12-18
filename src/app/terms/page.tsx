@@ -6,15 +6,16 @@ const SECTIONS = [
   {
     title: "Who can do what",
     items: [
-      "Anyone with an account can follow artists, share work they love, comment, message and collect.",
-      "Only verified artists and studios can offer work. Verification needs an ID and proof that the work is their own.",
+      "Anyone with an account can follow artists, appreciate and save works, comment and collect.",
+      "Anyone who makes art can switch on \"I make art\" and share their work, sketches and process, for free and with no shop needed.",
+      "Only artists and studios with an approved shop can offer work. A shop needs an ID and proof that the work is their own.",
       "Every listing is reviewed by our team before it appears, and again whenever its photos or description change.",
     ],
   },
   {
     title: "Collecting a work",
     items: [
-      "Prices are set by the studio and include no hidden charges. Delivery is shown before you pay.",
+      "Prices are set by the artist or studio and include no hidden charges. Delivery is shown before you pay.",
       "A work is held for you for 30 minutes while you pay, so two people cannot pay for the same piece.",
       "Payment is confirmed with the payment gateway on our server before the order is confirmed.",
     ],
@@ -23,7 +24,7 @@ const SECTIONS = [
     title: "Your protection",
     items: [
       "Cancel any time before a work ships for a full refund.",
-      "If a studio does not ship within 5 days, the order is cancelled and refunded automatically.",
+      "If the artist or studio does not ship within 5 days, the order is cancelled and refunded automatically.",
       "If a work arrives damaged or not as described, report it within 48 hours with photos. Our team decides fairly after hearing both sides.",
       "If you do not confirm delivery or report a problem within 7 days of shipping, the order is marked delivered.",
     ],
@@ -31,16 +32,24 @@ const SECTIONS = [
   {
     title: "For artists and studios",
     items: [
-      "Studios keep 88% of every sale. The remaining 12% keeps Khayal running.",
+      "Artists and studios keep 88% of every sale. The remaining 12% keeps Khayal running.",
       "Only post work you made yourself, or public-domain work you have the right to reproduce, credited properly.",
       "Accounts that copy other artists' work, mislead collectors or harass people are suspended.",
+    ],
+  },
+  {
+    title: "Your account and your data",
+    items: [
+      "You choose who sees your profile, your followers and your city, and who can comment, from Settings.",
+      "You can download everything you shared as a file at any time from Settings.",
+      "You can close your account from Settings. Your profile, posts, comments and follows are removed at once. Orders stay with the artist for their records, without your name or address.",
     ],
   },
   {
     title: "This demonstration",
     items: [
       "Khayal is a student project. Payments run in test mode and no real money moves.",
-      "The sample studios are fictional. Their prints use public-domain museum images, credited on the Image credits page.",
+      "The sample artists and studios are fictional. Their works and posts use public-domain and CC0 images, credited on the Image credits page.",
     ],
   },
 ];

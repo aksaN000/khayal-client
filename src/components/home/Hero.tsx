@@ -19,8 +19,8 @@ export default function Hero({ work }: { work: Listing | null }) {
           শিল্পের আবেশ, সৃষ্টির নিবাস।
         </p>
         <p className="max-w-md text-lg leading-relaxed text-muted-foreground">
-          Meet the artists, follow their studios, share the work you love, and bring home a piece when one speaks to you. Every studio is
-          verified and every work is reviewed with care.
+          Meet artists, follow their work as it grows, share your own, and bring home a piece when one speaks to you. Every shop is verified
+          and every work is reviewed with care.
         </p>
         <div className="flex flex-wrap gap-3.5">
           <Link href="/listings" className="flex h-13 items-center rounded-full bg-primary px-7 font-semibold text-primary-foreground transition-opacity hover:opacity-90">
