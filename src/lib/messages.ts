@@ -12,6 +12,8 @@ export type Thread = { _id: string; person: MessagePerson; canReply: boolean; re
 export type Opening = { person: MessagePerson; conversationId: string | null; canMessage: boolean; reason: string | null; blockedByYou: boolean; work: MessageWork | null };
 
 export const POLL_THREAD_MS = 4000;
+
+export const pollDelay = (quietPolls: number) => (quietPolls < 15 ? POLL_THREAD_MS : quietPolls < 45 ? 10_000 : 20_000);
 export const POLL_INBOX_MS = 15000;
 export const POLL_BADGE_MS = 30000;
 

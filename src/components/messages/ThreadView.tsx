@@ -20,7 +20,7 @@ import {
   newClientId,
   type Opening,
   personHref,
-  POLL_THREAD_MS,
+  pollDelay,
   type Thread,
 } from "@/lib/messages";
 import { apiFetch } from "@/lib/api";
@@ -94,6 +94,7 @@ export default function ThreadView({ conversationId, workId, onActivity }: { con
   const lastSeq = useRef(0);
   const scroller = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
+  const quiet = useRef(0);
 
   const absorb = (incoming: Thread, replace = false) => {
     const newest = incoming.messages.at(-1)?.seq ?? 0;
@@ -107,15 +108,29 @@ export default function ThreadView({ conversationId, workId, onActivity }: { con
     authedFetch<Thread>(`/messages/${conversationId}`)
       .then((data) => alive && absorb(data, true))
       .catch((err: Error) => alive && setError(err.message));
-    const timer = setInterval(() => {
-      if (document.visibilityState !== "visible") return;
-      authedFetch<Thread>(`/messages/${conversationId}?after=${lastSeq.current}`)
-        .then((data) => alive && absorb(data))
-        .catch(() => null);
-    }, POLL_THREAD_MS);
+    let timer: ReturnType<typeof setTimeout>;
+    const poll = () => {
+      timer = setTimeout(async () => {
+        if (document.visibilityState === "visible") {
+          const data = await authedFetch<Thread>(`/messages/${conversationId}?after=${lastSeq.current}`).catch(() => null);
+          if (!alive) return;
+          if (data) {
+            quiet.current = data.messages.length ? 0 : quiet.current + 1;
+            absorb(data);
+          }
+        }
+        if (alive) poll();
+      }, pollDelay(quiet.current));
+    };
+    poll();
+    const wake = () => {
+      if (document.visibilityState === "visible") quiet.current = 0;
+    };
+    document.addEventListener("visibilitychange", wake);
     return () => {
       alive = false;
-      clearInterval(timer);
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", wake);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationId]);
@@ -137,6 +152,7 @@ export default function ThreadView({ conversationId, workId, onActivity }: { con
     try {
       const message = await sendJson<Message>(`/messages/${conversationId}`, "POST", { text: item.text, clientId: item.clientId, workId: item.work?._id });
       lastSeq.current = Math.max(lastSeq.current, message.seq);
+      quiet.current = 0;
       setThread((prev) => (prev ? { ...prev, messages: mergeBySeq(prev.messages, [message]) } : prev));
       setPending((list) => list.filter((p) => p.clientId !== item.clientId));
       onActivity();
