@@ -1,0 +1,265 @@
+"use client";
+
+import { ExternalLink, ReceiptText, Search } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { DetailSheet, downloadCsv, rowProps, SortHeader, TableToolbar } from "@/components/dashboard/table";
+import { EmptyState, StatusBadge } from "@/components/dashboard/ui";
+import Pagination from "@/components/Pagination";
+import type { Page } from "@/lib/listing";
+import { taka } from "@/lib/listing";
+import { day, deadline, ORDER_STATUS, type Order, orderCode, type OrderSide, PAYMENT_STATUS, SHIP_WITHIN_DAYS } from "@/lib/order";
+import { useApiData } from "@/lib/use-api-data";
+import { cn } from "@/lib/utils";
+import OrderView from "./OrderView";
+
+const ENDPOINT: Record<OrderSide, string> = { buyer: "/orders/mine", seller: "/orders/sales", admin: "/orders" };
+
+const TABS: Record<OrderSide, { value: string; label: string }[]> = {
+  buyer: [
+    { value: "", label: "All" },
+    { value: "pending", label: "Waiting for payment" },
+    { value: "confirmed", label: "Being prepared" },
+    { value: "shipped", label: "On the way" },
+    { value: "delivered", label: "Delivered" },
+    { value: "refunded", label: "Refunded" },
+    { value: "cancelled", label: "Cancelled" },
+  ],
+  seller: [
+    { value: "", label: "All" },
+    { value: "confirmed", label: "To ship" },
+    { value: "shipped", label: "Shipped" },
+    { value: "delivered", label: "Delivered" },
+    { value: "refunded", label: "Refunded" },
+    { value: "cancelled", label: "Cancelled" },
+  ],
+  admin: [
+    { value: "", label: "All" },
+    { value: "pending", label: "Checkout open" },
+    { value: "confirmed", label: "To ship" },
+    { value: "shipped", label: "Shipped" },
+    { value: "delivered", label: "Delivered" },
+    { value: "refunded", label: "Refunded" },
+    { value: "cancelled", label: "Cancelled" },
+  ],
+};
+
+const EMPTY: Record<OrderSide, { title: string; text: string }> = {
+  buyer: { title: "No orders yet", text: "When you collect a work, you can follow it here from payment to your wall." },
+  seller: { title: "No sales yet", text: "Paid orders for your works appear here, ready to ship." },
+  admin: { title: "No orders", text: "Orders appear here once buyers start checking out." },
+};
+
+export default function OrdersTable({ side, fullPageBase }: { side: OrderSide; fullPageBase?: string }) {
+  const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const status = params.get("status") ?? "";
+  const paymentStatus = params.get("payment") ?? "";
+  const sort = params.get("sort") ?? "newest";
+  const search = params.get("q") ?? "";
+  const page = Number(params.get("page") ?? "1") || 1;
+  const openId = params.get("order");
+  const [term, setTerm] = useState(search);
+
+  const query = new URLSearchParams({
+    page: String(page),
+    limit: "10",
+    sort,
+    ...(status ? { status } : {}),
+    ...(paymentStatus ? { paymentStatus } : {}),
+    ...(search ? { search } : {}),
+  });
+  const { data, error, reload } = useApiData<Page<Order>>(`${ENDPOINT[side]}?${query}`);
+  const opened = useApiData<Order>(openId ? `/orders/${openId}` : null);
+
+  const go = (next: Record<string, string>) => {
+    const merged = new URLSearchParams(params.toString());
+    for (const [key, value] of Object.entries(next)) {
+      if (value) merged.set(key, value);
+      else merged.delete(key);
+    }
+    if (!("page" in next)) merged.delete("page");
+    router.push(`${pathname}?${merged}`, { scroll: false });
+  };
+
+  const exportRows = () =>
+    data &&
+    downloadCsv(
+      `khayal-${side === "seller" ? "sales" : "orders"}-page-${page}.csv`,
+      ["Order", "Date", "Work", "Buyer", "Studio", "Amount", "Studio receives", "Payment", "Status"],
+      data.items.map((o) => [orderCode(o._id), o.createdAt.slice(0, 10), o.listing.title, o.buyer.name, o.seller.businessName ?? o.seller.name, o.amount, o.sellerEarning, o.paymentStatus, o.status]),
+    );
+
+  const refresh = () => {
+    reload();
+    opened.reload();
+  };
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter orders">
+        {TABS[side].map((tab) => (
+          <button
+            key={tab.value}
+            type="button"
+            role="tab"
+            aria-selected={status === tab.value}
+            onClick={() => go({ status: tab.value })}
+            className={cn("rounded-full border px-4 py-1.5 text-sm", status === tab.value ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {side !== "buyer" && (
+        <div className="flex flex-wrap gap-3">
+          <form
+            className="relative w-full max-w-sm"
+            onSubmit={(event) => {
+              event.preventDefault();
+              go({ q: term.trim() });
+            }}
+          >
+            <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <input
+              value={term}
+              onChange={(event) => setTerm(event.target.value)}
+              placeholder={side === "admin" ? "Order ID, buyer, studio or work" : "Order ID, buyer or work"}
+              aria-label="Search orders"
+              className="h-11 w-full rounded-full border bg-background pl-11 pr-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+          </form>
+          {side === "admin" && (
+            <select
+              value={paymentStatus}
+              onChange={(event) => go({ payment: event.target.value })}
+              aria-label="Payment status"
+              className="h-11 rounded-full border bg-background px-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <option value="">Any payment</option>
+              {Object.entries(PAYMENT_STATUS).map(([value, item]) => (
+                <option key={value} value={value}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+      )}
+
+      {error ? (
+        <p className="border border-destructive/40 p-6 text-destructive">{error}</p>
+      ) : !data ? (
+        <div className="flex flex-col gap-3" aria-busy>
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className="h-20 animate-pulse bg-soft" />
+          ))}
+        </div>
+      ) : data.items.length === 0 ? (
+        <EmptyState icon={ReceiptText} title={status || search ? "Nothing here" : EMPTY[side].title} text={status || search ? "No orders match these filters." : EMPTY[side].text}>
+          {side === "buyer" && (
+            <Link href="/listings" className="flex h-11 items-center rounded-full bg-primary px-6 font-semibold text-primary-foreground">
+              Explore the collection
+            </Link>
+          )}
+        </EmptyState>
+      ) : (
+        <>
+          <TableToolbar page={data.meta.page} limit={data.meta.limit} total={data.meta.total} noun="orders" onExport={exportRows} />
+          <div className="overflow-x-auto border bg-card">
+            <table className="w-full min-w-[860px] text-left text-[15px]">
+              <thead className="border-b text-sm text-muted-foreground">
+                <tr>
+                  <SortHeader label="Order" active={sort === "newest" || sort === "oldest"} direction={sort === "oldest" ? "asc" : "desc"} onSort={() => go({ sort: sort === "newest" ? "oldest" : "newest" })} />
+                  <th className="px-4 py-3 font-medium">Work</th>
+                  {side !== "buyer" && <th className="px-4 py-3 font-medium">Buyer</th>}
+                  {side !== "seller" && side !== "buyer" && <th className="px-4 py-3 font-medium">Studio</th>}
+                  <SortHeader
+                    label={side === "seller" ? "You receive" : "Amount"}
+                    active={sort.startsWith("amount")}
+                    direction={sort === "amount-asc" ? "asc" : "desc"}
+                    onSort={() => go({ sort: sort === "amount-desc" ? "amount-asc" : "amount-desc" })}
+                  />
+                  {side !== "seller" && <th className="px-4 py-3 font-medium">Payment</th>}
+                  <th className="px-4 py-3 font-medium">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {data.items.map((order) => {
+                  const shipBy = order.status === "confirmed" ? deadline(order.paidAt, SHIP_WITHIN_DAYS) : null;
+                  return (
+                    <tr key={order._id} {...rowProps(() => go({ order: order._id, page: String(page) }))}>
+                      <td className="px-4 py-3">
+                        <span className="block font-mono text-sm">{orderCode(order._id)}</span>
+                        <span className="block text-xs text-muted-foreground">{day(order.createdAt)}</span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          <span className="relative size-12 shrink-0 bg-mat">
+                            {order.listing.image && <Image src={order.listing.image} alt="" fill sizes="48px" className="object-contain p-1" />}
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block max-w-[16rem] truncate font-display text-lg italic" title={order.listing.title}>
+                              {order.listing.title}
+                            </span>
+                            <span className="block truncate text-xs text-muted-foreground">{side === "buyer" ? order.seller.businessName ?? order.seller.name : order.listing.kind === "print" ? `Print ${order.listing.edition ?? ""}` : "Original"}</span>
+                          </span>
+                        </div>
+                      </td>
+                      {side !== "buyer" && <td className="px-4 py-3">{order.buyer.name}</td>}
+                      {side !== "seller" && side !== "buyer" && <td className="px-4 py-3">{order.seller.businessName ?? order.seller.name}</td>}
+                      <td className="px-4 py-3">
+                        {taka(side === "seller" ? order.sellerEarning : order.amount)}
+                        {order.refundedAmount > 0 && <span className="block text-xs text-muted-foreground">{taka(order.refundedAmount)} refunded</span>}
+                      </td>
+                      {side !== "seller" && (
+                        <td className="px-4 py-3">
+                          <StatusBadge tone={PAYMENT_STATUS[order.paymentStatus].tone}>{PAYMENT_STATUS[order.paymentStatus].label}</StatusBadge>
+                        </td>
+                      )}
+                      <td className="px-4 py-3">
+                        <div className="flex flex-col items-start gap-1">
+                          <StatusBadge tone={ORDER_STATUS[order.status].tone}>{side === "seller" && order.status === "confirmed" ? "To ship" : ORDER_STATUS[order.status].label}</StatusBadge>
+                          {order.problem && !order.problem.decision && <StatusBadge tone="danger">Problem reported</StatusBadge>}
+                          {shipBy && side !== "buyer" && <span className="text-xs text-muted-foreground">Ship by {day(shipBy)}</span>}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      {data && data.meta.totalPages > 1 && <Pagination page={data.meta.page} pages={data.meta.totalPages} onChange={(p) => go({ page: String(p) })} />}
+
+      <DetailSheet
+        open={Boolean(openId)}
+        onOpenChange={(next) => !next && go({ order: "", page: String(page) })}
+        title={opened.data ? opened.data.listing.title : "Loading..."}
+        description={opened.data ? `Order ${orderCode(opened.data._id)}` : undefined}
+      >
+        {opened.error ? (
+          <p className="text-destructive">{opened.error}</p>
+        ) : !opened.data ? (
+          <div className="h-64 animate-pulse bg-soft" />
+        ) : (
+          <>
+            {fullPageBase && (
+              <Link href={`${fullPageBase}/${opened.data._id}`} className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+                Open the full order page <ExternalLink className="size-3.5" aria-hidden />
+              </Link>
+            )}
+            <OrderView order={opened.data} side={side} onChange={refresh} compact />
+          </>
+        )}
+      </DetailSheet>
+    </div>
+  );
+}
