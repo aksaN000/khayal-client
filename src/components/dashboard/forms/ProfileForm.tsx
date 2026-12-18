@@ -2,13 +2,14 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import ImageField from "@/components/forms/ImageField";
 import TextField from "@/components/forms/TextField";
 import { Button } from "@/components/ui/button";
-import { FieldGroup, FieldSeparator } from "@/components/ui/field";
+import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field";
+import { Switch } from "@/components/ui/switch";
 import { sendJson } from "@/lib/use-api";
 
 const text = (max: number, message?: string) => z.string().trim().max(max, message);
@@ -24,11 +25,12 @@ const schema = z.object({
   businessDescription: text(1000, "Keep it under 1000 characters"),
   portfolioUrl: z.union([z.url("Enter a valid link"), z.literal("")]),
   coverImage: z.union([z.url(), z.literal("")]),
+  makesArt: z.boolean(),
 });
 
 type Values = z.infer<typeof schema>;
 
-export type Profile = Partial<Record<keyof Values, string | null>> & { name: string; email: string };
+export type Profile = Partial<Record<Exclude<keyof Values, "makesArt">, string | null>> & { name: string; email: string; makesArt?: boolean };
 
 export default function ProfileForm({ profile, artist = false }: { profile: Profile; artist?: boolean }) {
   const router = useRouter();
@@ -45,6 +47,7 @@ export default function ProfileForm({ profile, artist = false }: { profile: Prof
       businessDescription: profile.businessDescription ?? "",
       portfolioUrl: profile.portfolioUrl ?? "",
       coverImage: profile.coverImage ?? "",
+      makesArt: Boolean(profile.makesArt),
     },
   });
 
@@ -58,6 +61,7 @@ export default function ProfileForm({ profile, artist = false }: { profile: Prof
       address: empty(values.address),
       bio: empty(values.bio),
     };
+    if (!artist) body.makesArt = values.makesArt;
     if (artist) {
       Object.assign(body, {
         businessName: empty(values.businessName),
@@ -87,6 +91,23 @@ export default function ProfileForm({ profile, artist = false }: { profile: Prof
         <TextField control={form.control} name="city" label="City" placeholder="Dhaka" />
         <TextField control={form.control} name="address" label="Delivery address" placeholder="House, road, area" autoComplete="street-address" />
         <TextField control={form.control} name="bio" label="About you" multiline placeholder="A line or two for your profile." />
+        {!artist && (
+          <Controller
+            control={form.control}
+            name="makesArt"
+            render={({ field }) => (
+              <Field orientation="horizontal" className="rounded-xl border p-4">
+                <FieldContent>
+                  <FieldLabel htmlFor="makes-art">I make art</FieldLabel>
+                  <FieldDescription>
+                    Turn this on to share your own work, sketches and process in the feed as an artist. You can still explore and collect as before. Selling needs a separate artist application.
+                  </FieldDescription>
+                </FieldContent>
+                <Switch id="makes-art" checked={field.value} onCheckedChange={field.onChange} />
+              </Field>
+            )}
+          />
+        )}
         {artist && (
           <>
             <FieldSeparator>Studio</FieldSeparator>

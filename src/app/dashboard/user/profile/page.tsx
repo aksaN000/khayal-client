@@ -9,10 +9,8 @@ export default async function ProfilePage() {
   const profile = await serverFetch<Profile & { _id: string }>("/users/me");
   return (
     <div className="flex flex-col gap-8">
-      <PageTitle title="Your profile" description="Your details for delivery and your public profile.">
-        
-      </PageTitle>
-      <ProfileForm profile={profile}  />
+      <PageTitle title="Your profile" description="Your details for delivery and your public profile." />
+      <ProfileForm profile={profile} />
     </div>
   );
 }

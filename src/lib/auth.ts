@@ -36,6 +36,8 @@ export const auth = betterAuth({
       role: { type: "string", required: false, defaultValue: "user", input: false },
       sellerStatus: { type: "string", required: false, input: false },
       accountType: { type: "string", required: false, input: true },
+      businessName: { type: "string", required: false, input: false },
+      makesArt: { type: "boolean", required: false, input: false },
     },
   },
   hooks: {
