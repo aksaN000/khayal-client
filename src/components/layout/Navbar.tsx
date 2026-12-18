@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutDashboard, LogOut, Menu, Package, Palette, Search, Settings, Sparkles } from "lucide-react";
+import { LayoutDashboard, LogOut, Menu, Package, Palette, Search, Settings, Sparkles, Store, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -32,6 +32,7 @@ const LINKS = [
   { href: "/listings", label: "Browse Art" },
   { href: "/categories", label: "Categories" },
   { href: "/feed", label: "Feed" },
+  { href: "/artists", label: "Artists" },
   { href: "/shows", label: "Shows" },
   { href: "/about", label: "About Us" },
   { href: "/contact", label: "Contact" },
@@ -144,6 +145,20 @@ export default function Navbar() {
                   <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                {user.role !== "admin" && (
+                  <DropdownMenuItem asChild>
+                    <Link href={`/people/${user.id}`}>
+                      <UserRound /> My profile
+                    </Link>
+                  </DropdownMenuItem>
+                )}
+                {user.role === "seller" && user.sellerStatus === "approved" && (
+                  <DropdownMenuItem asChild>
+                    <Link href={`/artists/${user.id}`}>
+                      <Store /> My studio page
+                    </Link>
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem asChild>
                   <Link href={dashboardPath(user.role)}>
                     <LayoutDashboard /> Dashboard
@@ -165,7 +180,7 @@ export default function Navbar() {
                 )}
                 <DropdownMenuItem asChild>
                   <Link href={`${dashboardPath(user.role)}/profile`}>
-                    <Settings /> Profile Settings
+                    <Settings /> Settings
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />

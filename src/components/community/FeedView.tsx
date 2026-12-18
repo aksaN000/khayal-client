@@ -308,7 +308,12 @@ export default function FeedView() {
 
         {suggested.length > 0 && (
           <section className="flex flex-col gap-4 border bg-card p-6">
-            <h2 className="font-sans text-[15px] font-semibold">Artists you may like</h2>
+            <h2 className="flex items-center justify-between font-sans text-[15px] font-semibold">
+              Artists you may like
+              <Link href="/artists" className="text-xs font-semibold text-primary hover:underline">
+                See all
+              </Link>
+            </h2>
             {suggested.map((person) => (
               <div key={person._id} className="flex items-center gap-3">
                 <Link href={person.businessName ? `/artists/${person._id}` : `/people/${person._id}`}>
