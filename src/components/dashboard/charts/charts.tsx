@@ -68,20 +68,20 @@ export function HorizontalBars({ data, dataKey, nameKey, label, suffix = "" }: {
   );
 }
 
-const PIE_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
+export const PIE_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 
-export function DonutChart({ data }: { data: { name: string; value: number }[] }) {
+export function DonutChart({ data, legend = true, compact = false }: { data: { name: string; value: number }[]; legend?: boolean; compact?: boolean }) {
   const config = Object.fromEntries(data.map((d, i) => [d.name, { label: d.name, color: PIE_COLORS[i % PIE_COLORS.length] }])) satisfies ChartConfig;
   return (
-    <ChartContainer config={config} className="mx-auto h-64 w-full">
+    <ChartContainer config={config} className={compact ? "mx-auto h-44 w-full" : "mx-auto h-64 w-full"}>
       <PieChart>
         <ChartTooltip content={<ChartTooltipContent nameKey="name" hideLabel />} />
-        <Pie data={data} dataKey="value" nameKey="name" innerRadius={55} outerRadius={90} paddingAngle={3}>
+        <Pie data={data} dataKey="value" nameKey="name" innerRadius={compact ? 46 : 55} outerRadius={compact ? 76 : 90} paddingAngle={3}>
           {data.map((entry, i) => (
             <Cell key={entry.name} fill={PIE_COLORS[i % PIE_COLORS.length]} />
           ))}
         </Pie>
-        <ChartLegend content={<ChartLegendContent nameKey="name" />} />
+        {legend && <ChartLegend content={<ChartLegendContent nameKey="name" />} />}
       </PieChart>
     </ChartContainer>
   );
