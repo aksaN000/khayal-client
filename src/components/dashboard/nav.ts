@@ -1,0 +1,112 @@
+import {
+  BadgeCheck,
+  Brush,
+  ChartColumn,
+  Flag,
+  FolderTree,
+  Heart,
+  ImagePlus,
+  Inbox,
+  Palette,
+  ReceiptText,
+  ShoppingBag,
+  Star,
+  Store,
+  UserRound,
+  Users,
+  WalletCards,
+  type LucideIcon,
+} from "lucide-react";
+import type { Role } from "@/lib/types";
+
+export type NavItem = { href: string; label: string; icon: LucideIcon; description: string };
+export type NavGroup = { label: string; items: NavItem[] };
+
+export const NAV: Record<Role, { title: string; groups: NavGroup[] }> = {
+  user: {
+    title: "Explorer",
+    groups: [
+      { label: "Home", items: [{ href: "/dashboard/user", label: "Overview", icon: ChartColumn, description: "Your orders, saved works and reviews at a glance." }] },
+      {
+        label: "Collecting",
+        items: [
+          { href: "/dashboard/user/orders", label: "My orders", icon: ReceiptText, description: "Track every order from payment to your wall." },
+          { href: "/dashboard/user/wishlist", label: "Wishlist", icon: Heart, description: "Works you saved, with price drops and sold alerts." },
+          { href: "/dashboard/user/reviews", label: "My reviews", icon: Star, description: "Reviews you wrote for studios after delivery." },
+        ],
+      },
+      {
+        label: "You",
+        items: [
+          { href: "/dashboard/user/become-seller", label: "Become an artist", icon: Brush, description: "Apply to open your own studio on Khayal." },
+          { href: "/dashboard/user/profile", label: "Profile", icon: UserRound, description: "Your details for delivery and your public profile." },
+        ],
+      },
+    ],
+  },
+  seller: {
+    title: "Artist",
+    groups: [
+      { label: "Home", items: [{ href: "/dashboard/seller", label: "Overview", icon: ChartColumn, description: "Sales, views, reviews and what needs your attention." }] },
+      {
+        label: "Your works",
+        items: [
+          { href: "/dashboard/seller/listings", label: "My works", icon: Palette, description: "Everything you offer, with review status and views." },
+          { href: "/dashboard/seller/listings/create", label: "Add a work", icon: ImagePlus, description: "Send a new work for review." },
+        ],
+      },
+      {
+        label: "Money",
+        items: [
+          { href: "/dashboard/seller/sales", label: "Sales", icon: WalletCards, description: "Orders for your works: ship them and follow each one." },
+          { href: "/dashboard/seller/purchases", label: "My purchases", icon: ShoppingBag, description: "Works you collected from other studios." },
+        ],
+      },
+      { label: "Studio", items: [{ href: "/dashboard/seller/profile", label: "Studio profile", icon: Store, description: "How collectors see you and your studio." }] },
+    ],
+  },
+  admin: {
+    title: "Admin",
+    groups: [
+      { label: "Home", items: [{ href: "/dashboard/admin", label: "Overview", icon: ChartColumn, description: "The whole platform at a glance, with what needs attention." }] },
+      {
+        label: "People",
+        items: [
+          { href: "/dashboard/admin/users", label: "Users", icon: Users, description: "Search everyone, suspend or promote accounts." },
+          { href: "/dashboard/admin/sellers", label: "Artists", icon: BadgeCheck, description: "Review artist applications and manage studios." },
+        ],
+      },
+      {
+        label: "Catalogue",
+        items: [
+          { href: "/dashboard/admin/listings", label: "Works", icon: Palette, description: "Review, feature or remove works." },
+          { href: "/dashboard/admin/categories", label: "Categories", icon: FolderTree, description: "Create, edit and hide categories." },
+        ],
+      },
+      {
+        label: "Money",
+        items: [
+          { href: "/dashboard/admin/orders", label: "Orders", icon: ReceiptText, description: "Every order, with payment and delivery status." },
+          { href: "/dashboard/admin/transactions", label: "Transactions", icon: WalletCards, description: "Payments, refunds and Khayal fees." },
+        ],
+      },
+      {
+        label: "Trust",
+        items: [
+          { href: "/dashboard/admin/reviews", label: "Reviews", icon: Star, description: "Hide abusive or fake reviews." },
+          { href: "/dashboard/admin/reports", label: "Reports", icon: Flag, description: "Content people reported for a closer look." },
+          { href: "/dashboard/admin/messages", label: "Messages", icon: Inbox, description: "Notes sent through the contact page." },
+        ],
+      },
+    ],
+  },
+};
+
+export function navFor(role: Role, pendingSeller: boolean) {
+  return pendingSeller ? NAV.user : NAV[role];
+}
+
+export function findItem(role: Role, pendingSeller: boolean, pathname: string) {
+  const items = navFor(role, pendingSeller).groups.flatMap((group) => group.items.map((item) => ({ ...item, group: group.label })));
+  return items.filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`)).sort((a, b) => b.href.length - a.href.length)[0] ?? null;
+}
