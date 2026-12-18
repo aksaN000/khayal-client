@@ -22,6 +22,8 @@ export async function apiFetch<T>(path: string, init: RequestInit & { token?: st
   });
 
   const body = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(res.status, body?.message ?? "Something went wrong, please try again");
-  return body as T;
+  if (!res.ok || body?.success === false) {
+    throw new ApiError(res.status, body?.message ?? "Something went wrong, please try again");
+  }
+  return (body && typeof body === "object" && "success" in body ? body.data : body) as T;
 }
