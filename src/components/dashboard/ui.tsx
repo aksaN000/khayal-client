@@ -1,0 +1,78 @@
+import { ArrowUpRight, type LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+
+export function PageTitle({ title, description, children }: { title: string; description?: string; children?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h1 className="text-4xl leading-tight">{title}</h1>
+        {description && <p className="mt-1.5 text-muted-foreground">{description}</p>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+const TONES = {
+  info: "bg-primary/12 text-primary",
+  success: "bg-success/15 text-success",
+  warning: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+  danger: "bg-destructive/12 text-destructive",
+  muted: "bg-soft text-muted-foreground",
+} as const;
+
+export type Tone = keyof typeof TONES;
+
+export function StatusBadge({ tone, children }: { tone: Tone; children: React.ReactNode }) {
+  return <span className={cn("inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium", TONES[tone])}>{children}</span>;
+}
+
+export function StatCard({ icon: Icon, label, value, hint, href }: { icon: LucideIcon; label: string; value: string; hint?: string; href?: string }) {
+  const body = (
+    <div className={cn("h-full border bg-card p-5", href && "transition-colors group-hover:border-primary/50")}>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">{label}</p>
+        <Icon className="size-4.5 text-primary" aria-hidden />
+      </div>
+      <p className="mt-3 whitespace-nowrap font-display text-4xl leading-none">{value}</p>
+      {hint && (
+        <p className="mt-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+          {hint}
+          {href && <ArrowUpRight className="size-3.5 shrink-0 opacity-0 transition group-hover:opacity-100" aria-hidden />}
+        </p>
+      )}
+    </div>
+  );
+  if (!href) return body;
+  return (
+    <Link href={href} className="group block outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      {body}
+    </Link>
+  );
+}
+
+export function Panel({ title, action, children, className }: { title?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
+  return (
+    <section className={cn("border bg-card", className)}>
+      {(title || action) && (
+        <div className="flex items-center justify-between gap-3 border-b px-5 py-4">
+          {title && <h2 className="font-sans text-base font-semibold">{title}</h2>}
+          {action}
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}
+
+export function EmptyState({ icon: Icon, title, text, children }: { icon: LucideIcon; title: string; text: string; children?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col items-center border border-dashed p-12 text-center">
+      <Icon className="size-9 text-muted-foreground" aria-hidden />
+      <p className="mt-4 font-display text-2xl">{title}</p>
+      <p className="mt-1 max-w-md text-muted-foreground">{text}</p>
+      {children && <div className="mt-5">{children}</div>}
+    </div>
+  );
+}
