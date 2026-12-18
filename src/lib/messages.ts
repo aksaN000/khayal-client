@@ -1,0 +1,68 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import type { PersonCard } from "./community";
+import { authedFetch } from "./use-api";
+
+export type MessagePerson = Omit<PersonCard, "isYou">;
+export type MessageWork = { _id: string; title: string; image: string };
+export type Message = { _id: string; seq: number; mine: boolean; text: string; work: MessageWork | null; createdAt: string };
+export type Conversation = { _id: string; person: MessagePerson; lastMessage: { text: string; mine: boolean; at: string } | null; unread: number };
+export type Thread = { _id: string; person: MessagePerson; canReply: boolean; reason: string | null; theirReadSeq: number; hasMore: boolean; messages: Message[] };
+export type Opening = { person: MessagePerson; conversationId: string | null; canMessage: boolean; reason: string | null; work: MessageWork | null };
+
+export const POLL_THREAD_MS = 4000;
+export const POLL_INBOX_MS = 15000;
+export const POLL_BADGE_MS = 30000;
+
+let unread = 0;
+const listeners = new Set<() => void>();
+
+export function refreshUnread() {
+  return authedFetch<{ count: number }>("/messages/unread")
+    .then(({ count }) => {
+      if (count === unread) return;
+      unread = count;
+      for (const listener of listeners) listener();
+    })
+    .catch(() => null);
+}
+
+export function useUnreadMessages() {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    () => unread,
+    () => 0,
+  );
+}
+
+export const newClientId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
+
+export const messagesPath = (to: { conversation?: string; person?: string; work?: string }) => {
+  const params = new URLSearchParams();
+  if (to.conversation) params.set("c", to.conversation);
+  if (to.person) params.set("to", to.person);
+  if (to.work) params.set("work", to.work);
+  const query = params.toString();
+  return query ? `/messages?${query}` : "/messages";
+};
+
+export const personHref = (person: Pick<MessagePerson, "_id" | "hasShop" | "businessName">) => (person.hasShop && person.businessName ? `/artists/${person._id}` : `/people/${person._id}`);
+
+const time = new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "2-digit" });
+const day = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
+
+export const messageTime = (value: string) => time.format(new Date(value));
+
+export function dayLabel(value: string) {
+  const date = new Date(value);
+  const today = new Date();
+  const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const diff = Math.round((start(today) - start(date)) / 86_400_000);
+  if (diff === 0) return "Today";
+  if (diff === 1) return "Yesterday";
+  return day.format(date);
+}
