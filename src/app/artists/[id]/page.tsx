@@ -80,6 +80,11 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
                 <MapPin className="size-4" aria-hidden /> {artist.city ?? "Bangladesh"}
               </span>
               <span>On Khayal since {joined}</span>
+              {artist.businessName && artist.businessName !== artist.name && (
+                <Link href={`/people/${artist._id}`} className="text-foreground underline-offset-4 hover:underline">
+                  Run by {artist.name}
+                </Link>
+              )}
             </p>
           </div>
           <dl className="flex gap-10">
@@ -103,7 +108,7 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
         </div>
         <div className="self-end lg:pb-2">
           <h2 className="eyebrow font-sans text-xs font-semibold text-muted-foreground">About the studio</h2>
-          <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">{artist.bio ?? artist.businessDescription ?? "This studio has not written about itself yet."}</p>
+          <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">{artist.businessDescription ?? artist.bio ?? "This studio has not written about itself yet."}</p>
           <div className="mt-5 flex flex-wrap items-center gap-4">
             <FollowButton userId={artist._id} following={profile?.following ?? false} />
             <ReportDialog targetType="user" targetId={artist._id} ownerId={artist._id} label="Report studio" />
@@ -135,7 +140,7 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
 
       {active === "studio" ? (
         <section className="py-12">
-          <ProfilePosts authorId={artist._id} emptyText={`${name} has not shared any studio posts yet.`} />
+          <ProfilePosts authorId={artist._id} as="studio" emptyText={`${name} has not shared any studio posts yet.`} />
         </section>
       ) : active === "reviews" ? (
         <section id="reviews" className="grid gap-10 py-12 lg:grid-cols-[280px_1fr]">

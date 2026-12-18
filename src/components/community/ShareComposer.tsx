@@ -34,12 +34,13 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   isArtist: boolean;
+  verified: boolean;
   canPost: boolean;
   studioName: string | null;
   onPosted: (post: Post) => void;
 };
 
-export default function ShareComposer({ open, onOpenChange, isArtist, canPost, studioName, onPosted }: Props) {
+export default function ShareComposer({ open, onOpenChange, isArtist, verified, canPost, studioName, onPosted }: Props) {
   const { session } = useLoginGate();
   const [initial] = useState(readDraft);
   const [restoredNote, setRestoredNote] = useState(Boolean(initial));
@@ -283,7 +284,7 @@ export default function ShareComposer({ open, onOpenChange, isArtist, canPost, s
                   post={{
                     _id: "preview",
                     authorId: session.user.id,
-                    author: { id: session.user.id, name: asStudio && studioName ? studioName : session.user.name, image: session.user.image ?? null, businessName: asStudio ? studioName : null, isArtist, type: asStudio ? "studio" : "artist", city: null },
+                    author: { id: session.user.id, name: asStudio && studioName ? studioName : session.user.name, image: session.user.image ?? null, businessName: asStudio ? studioName : null, isArtist: verified, type: asStudio ? "studio" : "artist", city: null },
                     kind,
                     caption: caption.trim(),
                     images: images.map((image, i) => ({ ...image, label: labels[i], alt: alts[i] })),

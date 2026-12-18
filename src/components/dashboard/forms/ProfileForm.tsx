@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import ImageField from "@/components/forms/ImageField";
@@ -51,6 +51,8 @@ export default function ProfileForm({ profile, artist = false }: { profile: Prof
     },
   });
 
+  const makesArt = useWatch({ control: form.control, name: "makesArt" });
+
   const onSubmit = async (values: Values) => {
     const empty = (value: string) => (value.trim() ? value.trim() : null);
     const body: Record<string, unknown> = {
@@ -62,6 +64,7 @@ export default function ProfileForm({ profile, artist = false }: { profile: Prof
       bio: empty(values.bio),
     };
     if (!artist) body.makesArt = values.makesArt;
+    if (!artist && values.makesArt) Object.assign(body, { portfolioUrl: values.portfolioUrl, coverImage: empty(values.coverImage) });
     if (artist) {
       Object.assign(body, {
         businessName: empty(values.businessName),
@@ -90,7 +93,14 @@ export default function ProfileForm({ profile, artist = false }: { profile: Prof
         <TextField control={form.control} name="phone" label="Mobile number" placeholder="01712345678" autoComplete="tel" description="Used only for delivery." />
         <TextField control={form.control} name="city" label="City" placeholder="Dhaka" />
         <TextField control={form.control} name="address" label="Delivery address" placeholder="House, road, area" autoComplete="street-address" />
-        <TextField control={form.control} name="bio" label="About you" multiline placeholder="A line or two for your profile." />
+        <TextField
+          control={form.control}
+          name="bio"
+          label="About you"
+          multiline
+          placeholder="A line or two for your profile."
+          description={artist ? undefined : "If you make art, this is the artist statement on your profile."}
+        />
         {!artist && (
           <Controller
             control={form.control}
@@ -107,6 +117,13 @@ export default function ProfileForm({ profile, artist = false }: { profile: Prof
               </Field>
             )}
           />
+        )}
+        {!artist && makesArt && (
+          <>
+            <FieldSeparator>Artist profile</FieldSeparator>
+            <TextField control={form.control} name="portfolioUrl" label="Portfolio or social link" type="url" placeholder="https://" />
+            <ImageField control={form.control} name="coverImage" label="Profile cover image" description="A wide photo of your work or your desk, shown at the top of your profile." />
+          </>
         )}
         {artist && (
           <>

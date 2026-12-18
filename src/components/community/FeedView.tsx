@@ -25,7 +25,7 @@ export default function FeedView() {
   const [panel, setPanel] = useState<"people" | "filters" | null>(null);
   const reduce = useReducedMotion();
   const { session, requireLogin } = useLoginGate();
-  const user = session?.user as { id: string; name: string; image?: string | null; role?: string; sellerStatus?: string | null; businessName?: string | null; makesArt?: boolean | null } | undefined;
+  const user = session?.user as { id: string; name: string; image?: string | null; role?: string; sellerStatus?: string | null; businessName?: string | null; makesArt?: boolean | null; artistVerified?: boolean | null } | undefined;
   const isArtist = user?.role === "seller" && user.sellerStatus === "approved";
   const canPost = Boolean(user && (user.role === "seller" || user.sellerStatus || user.makesArt));
   const [tab, setTab] = useState<"following" | "discover" | null>(null);
@@ -311,12 +311,12 @@ export default function FeedView() {
             <h2 className="font-sans text-[15px] font-semibold">Artists you may like</h2>
             {suggested.map((person) => (
               <div key={person._id} className="flex items-center gap-3">
-                <Link href={`/artists/${person._id}`}>
+                <Link href={person.businessName ? `/artists/${person._id}` : `/people/${person._id}`}>
                   <Face name={person.businessName ?? person.name} image={person.image} size={40} />
                 </Link>
-                <Link href={`/artists/${person._id}`} className="min-w-0 flex-1 text-xs text-muted-foreground">
+                <Link href={person.businessName ? `/artists/${person._id}` : `/people/${person._id}`} className="min-w-0 flex-1 text-xs text-muted-foreground">
                   <span className="block truncate text-sm font-semibold text-foreground">{person.businessName ?? person.name}</span>
-                  {[person.city, person.works ? `${person.works} works` : null].filter(Boolean).join(" · ")}
+                  {[person.city, person.works ? `${person.works} works` : person.businessName ? null : "Verified artist"].filter(Boolean).join(" · ")}
                 </Link>
                 <FollowButton userId={person._id} following={false} size="sm" onChange={(now) => now && setSuggested((list) => list.filter((p) => p._id !== person._id))} />
               </div>
@@ -330,7 +330,7 @@ export default function FeedView() {
         </blockquote>
       </aside>
 
-      <ShareComposer open={composer} onOpenChange={setComposer} isArtist={isArtist} canPost={canPost} studioName={isArtist ? (user?.businessName ?? null) : null} onPosted={(post: Post) => setItems((current) => [{ type: "post", at: post.createdAt, post }, ...(current ?? [])])} />
+      <ShareComposer open={composer} onOpenChange={setComposer} isArtist={isArtist} verified={isArtist || Boolean(user?.artistVerified)} canPost={canPost} studioName={isArtist ? (user?.businessName ?? null) : null} onPosted={(post: Post) => setItems((current) => [{ type: "post", at: post.createdAt, post }, ...(current ?? [])])} />
     </div>
   );
 }

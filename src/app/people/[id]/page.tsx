@@ -1,15 +1,18 @@
-import { MapPin } from "lucide-react";
+import { ArrowRight, BadgeCheck, Brush, MapPin, Store } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
-import { notFound, redirect } from "next/navigation";
+import Link from "next/link";
+import { notFound } from "next/navigation";
 import { cache } from "react";
+import ArtworkCard from "@/components/art/ArtworkCard";
 import FollowButton from "@/components/community/FollowButton";
 import ProfilePosts from "@/components/community/ProfilePosts";
 import ReportDialog from "@/components/community/ReportDialog";
-import { ApiError } from "@/lib/api";
+import { ApiError, apiFetch } from "@/lib/api";
 import type { PublicProfile } from "@/lib/community";
+import type { Listing, Page } from "@/lib/listing";
 import { serverFetch } from "@/lib/server-api";
-import { initials } from "@/lib/utils";
+import { cn, initials } from "@/lib/utils";
 
 const getProfile = cache(async (id: string) => {
   try {
@@ -25,43 +28,161 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return profile ? { title: profile.name, description: profile.bio ?? `${profile.name} on Khayal` } : { title: "Not found" };
 }
 
-export default async function PersonPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function PersonPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const { id } = await params;
+  const { tab } = await searchParams;
   const profile = await getProfile(id);
   if (!profile) notFound();
-  if (profile.isArtist) redirect(`/artists/${id}?tab=studio`);
   const joined = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" }).format(new Date(profile.createdAt));
+  const followers = `${profile.followerCount} follower${profile.followerCount === 1 ? "" : "s"} · following ${profile.followingCount}`;
+
+  if (!profile.makesArt) {
+    return (
+      <div className="mx-auto flex max-w-[1000px] flex-col gap-10 px-5 pb-24 pt-12 sm:px-8">
+        <header className="flex flex-wrap items-center gap-6">
+          <Avatar name={profile.name} image={profile.image} size={96} />
+          <div className="min-w-0 flex-1">
+            <h1 className="text-4xl">{profile.name}</h1>
+            <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted-foreground">
+              <span>Explorer since {joined}</span>
+              {profile.city && <City city={profile.city} />}
+              <span>{followers}</span>
+            </p>
+            {profile.bio && <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted-foreground">{profile.bio}</p>}
+          </div>
+          <div className="flex items-center gap-4">
+            <FollowButton userId={profile._id} following={profile.following} />
+            <ReportDialog targetType="user" targetId={profile._id} ownerId={profile._id} />
+          </div>
+        </header>
+        <p className="border-t pt-8 text-muted-foreground">{profile.name} explores, appreciates and collects art on Khayal.</p>
+      </div>
+    );
+  }
+
+  const active = profile.hasShop && tab === "works" ? "works" : "posts";
+  const works = active === "works" ? await apiFetch<Page<Listing>>(`/listings?seller=${profile._id}&limit=8`).catch(() => null) : null;
+  const tabs = [
+    { key: "posts", label: "Posts", href: `/people/${profile._id}` },
+    ...(profile.hasShop ? [{ key: "works", label: "Shop", href: `/people/${profile._id}?tab=works` }] : []),
+  ];
 
   return (
-    <div className="mx-auto flex max-w-[1000px] flex-col gap-10 px-5 pb-24 pt-12 sm:px-8">
-      <header className="flex flex-wrap items-center gap-6">
-        <span className="relative flex size-24 items-center justify-center overflow-hidden rounded-full bg-soft text-2xl font-semibold">
-          {profile.image ? <Image src={profile.image} alt="" fill sizes="96px" className="object-cover" /> : initials(profile.name)}
-        </span>
-        <div className="min-w-0 flex-1">
-          <h1 className="text-4xl">{profile.name}</h1>
-          <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted-foreground">
-            <span>Member since {joined}</span>
-            {profile.city && (
-              <span className="flex items-center gap-1">
-                <MapPin className="size-3.5" aria-hidden /> {profile.city}
+    <div className="mx-auto max-w-[1240px] px-5 pb-16 sm:px-8">
+      {profile.coverImage ? (
+        <section className="relative mt-8 h-44 overflow-hidden bg-mat sm:h-60">
+          <Image src={profile.coverImage} alt="" fill priority sizes="100vw" className="object-cover opacity-85 saturate-75" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background/70 to-transparent" />
+        </section>
+      ) : (
+        <div className="mt-8 h-24 border-b bg-soft/60" aria-hidden />
+      )}
+
+      <section className="relative -mt-14 grid gap-10 pb-12 lg:grid-cols-[1fr_1.2fr]">
+        <div className="flex flex-col gap-5">
+          <span className="w-fit rounded-full border-4 border-background">
+            <Avatar name={profile.name} image={profile.image} size={120} />
+          </span>
+          <div>
+            <h1 className="flex items-center gap-2 text-5xl leading-tight">
+              {profile.name}
+              {profile.isArtist && <BadgeCheck className="size-7 shrink-0 text-primary" aria-label="Verified artist" />}
+            </h1>
+            <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                {profile.isArtist ? (
+                  <>
+                    <BadgeCheck className="size-4 text-primary" aria-hidden /> Verified artist: ID and own work checked
+                  </>
+                ) : (
+                  <>
+                    <Brush className="size-4" aria-hidden /> Artist
+                  </>
+                )}
               </span>
+              {profile.city && <City city={profile.city} />}
+              <span>On Khayal since {joined}</span>
+            </p>
+          </div>
+          <p className="text-sm text-muted-foreground">{followers}</p>
+        </div>
+        <div className="flex flex-col gap-5 self-end lg:pb-2">
+          <div>
+            <h2 className="eyebrow font-sans text-xs font-semibold text-muted-foreground">About the artist</h2>
+            <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">{profile.bio ?? `${profile.name} has not written about their work yet.`}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <FollowButton userId={profile._id} following={profile.following} />
+            {profile.portfolioUrl && (
+              <a href={profile.portfolioUrl} target="_blank" rel="noreferrer" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
+                Portfolio
+              </a>
             )}
-            <span>
-              {profile.followerCount} follower{profile.followerCount === 1 ? "" : "s"} · following {profile.followingCount}
-            </span>
-          </p>
-          {profile.bio && <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted-foreground">{profile.bio}</p>}
+            <ReportDialog targetType="user" targetId={profile._id} ownerId={profile._id} />
+          </div>
+          {profile.hasShop && profile.businessName && (
+            <Link href={`/artists/${profile._id}`} className="group flex items-center gap-4 border bg-card p-4 transition-colors hover:border-primary/50">
+              <Store className="size-5 shrink-0 text-primary" aria-hidden />
+              <span className="min-w-0 flex-1 text-sm text-muted-foreground">
+                <span className="block font-semibold text-foreground">Runs {profile.businessName}</span>
+                Works on offer, collected works and reviews live on the studio page.
+              </span>
+              <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
+            </Link>
+          )}
         </div>
-        <div className="flex items-center gap-4">
-          <FollowButton userId={profile._id} following={profile.following} />
-          <ReportDialog targetType="user" targetId={profile._id} ownerId={profile._id} />
-        </div>
-      </header>
-      <section className="flex flex-col gap-6 border-t pt-8">
-        <h2 className="text-3xl">Shared work</h2>
-        <ProfilePosts authorId={profile._id} emptyText={`${profile.name} has not shared anything yet.`} />
+      </section>
+
+      <nav aria-label="Profile sections" className="flex gap-7 border-b">
+        {tabs.map((item) => (
+          <Link
+            key={item.key}
+            href={item.href}
+            aria-current={active === item.key ? "page" : undefined}
+            className={cn("-mb-px border-b-2 pb-3 text-[15px]", active === item.key ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+
+      <section className="py-12">
+        {active === "posts" ? (
+          <ProfilePosts authorId={profile._id} as="self" emptyText={`${profile.name} has not shared anything yet.`} />
+        ) : !works || works.items.length === 0 ? (
+          <p className="bg-mat p-10 text-center text-muted-foreground">No works on offer right now.</p>
+        ) : (
+          <div className="flex flex-col gap-10">
+            <p className="-mt-4 text-sm text-muted-foreground">Offered by {profile.businessName}. Each listing says who made the original.</p>
+            <div className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
+              {works.items.map((work) => (
+                <ArtworkCard key={work._id} listing={work} />
+              ))}
+            </div>
+            {works.meta.total > works.items.length && (
+              <Link href={`/artists/${profile._id}`} className="mx-auto rounded-full border px-6 py-2.5 text-sm font-semibold hover:bg-soft">
+                See all {works.meta.total} works at {profile.businessName}
+              </Link>
+            )}
+          </div>
+        )}
       </section>
     </div>
+  );
+}
+
+function Avatar({ name, image, size }: { name: string; image: string | null; size: number }) {
+  return (
+    <span className="relative flex items-center justify-center overflow-hidden rounded-full bg-soft font-semibold" style={{ width: size, height: size, fontSize: size * 0.3 }}>
+      {image ? <Image src={image} alt="" fill sizes={`${size}px`} className="object-cover" /> : initials(name)}
+    </span>
+  );
+}
+
+function City({ city }: { city: string }) {
+  return (
+    <span className="flex items-center gap-1">
+      <MapPin className="size-3.5" aria-hidden /> {city}
+    </span>
   );
 }

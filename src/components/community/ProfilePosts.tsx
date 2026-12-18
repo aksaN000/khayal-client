@@ -8,15 +8,15 @@ import { authedFetch } from "@/lib/use-api";
 import PostCard from "./PostCard";
 import { useLoginGate } from "./useLoginGate";
 
-export default function ProfilePosts({ authorId, emptyText }: { authorId: string; emptyText: string }) {
+export default function ProfilePosts({ authorId, as, emptyText }: { authorId: string; as?: "self" | "studio"; emptyText: string }) {
   const { session } = useLoginGate();
   const [page, setPage] = useState(1);
   const [data, setData] = useState<{ items: FeedItem[]; meta: { page: number; totalPages: number } } | null>(null);
 
   const load = useCallback(() => {
-    const path = `/posts/feed?author=${authorId}&page=${page}&limit=6`;
+    const path = `/posts/feed?author=${authorId}${as ? `&as=${as}` : ""}&page=${page}&limit=6`;
     (session ? authedFetch<typeof data>(path) : apiFetch<typeof data>(path)).then(setData).catch(() => setData({ items: [], meta: { page: 1, totalPages: 1 } }));
-  }, [authorId, page, session]);
+  }, [authorId, as, page, session]);
 
   useEffect(() => {
     load();

@@ -83,7 +83,10 @@ export type PublicProfile = {
   bio: string | null;
   city: string | null;
   isArtist: boolean;
+  makesArt: boolean;
+  hasShop: boolean;
   businessName: string | null;
+  portfolioUrl: string | null;
   followerCount: number;
   followingCount: number;
   createdAt: string;
@@ -111,4 +114,4 @@ export function ago(value: string) {
   return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: days > 300 ? "numeric" : undefined }).format(new Date(value));
 }
 
-export const profileHref = (author: { id: string; isArtist: boolean }) => (author.isArtist ? `/artists/${author.id}` : `/people/${author.id}`);
+export const profileHref = (author: { id: string; type?: string }) => (author.type === "studio" ? `/artists/${author.id}` : `/people/${author.id}`);
