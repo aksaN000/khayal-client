@@ -1,0 +1,34 @@
+import type { Metadata } from "next";
+import { Cormorant_Garamond, Courier_Prime, Manrope, Noto_Serif_Bengali, Old_Standard_TT } from "next/font/google";
+import Providers from "@/components/Providers";
+import "./globals.css";
+
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  style: ["normal", "italic"],
+});
+const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"] });
+const bengali = Noto_Serif_Bengali({ variable: "--font-noto-bengali", subsets: ["bengali"], weight: ["300", "400", "500"] });
+const oldStandard = Old_Standard_TT({ variable: "--font-old-standard", subsets: ["latin"], weight: ["400", "700"], style: ["normal", "italic"] });
+const courier = Courier_Prime({ variable: "--font-courier", subsets: ["latin"], weight: ["400", "700"] });
+
+export const metadata: Metadata = {
+  title: { default: "Khayal | Where imagination finds a home", template: "%s | Khayal" },
+  description:
+    "Khayal is a quiet home for Bangladeshi art: discover verified artists, follow their studios, and buy original work and fine-art prints with secure payment.",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  const fonts = [cormorant, manrope, bengali, oldStandard, courier].map((font) => font.variable).join(" ");
+  return (
+    <html lang="en" suppressHydrationWarning className={`${fonts} h-full antialiased`}>
+      <body className="flex min-h-full flex-col">
+        <Providers>
+          <main className="flex-1">{children}</main>
+        </Providers>
+      </body>
+    </html>
+  );
+}
