@@ -106,8 +106,6 @@ export default function ListingForm({ categories, listing, defaultLocation }: { 
   });
   const kind = form.watch("kind");
   const images = form.watch("images");
-  const title = form.watch("title");
-  const medium = form.watch("medium");
   const price = form.watch("price");
   const categoryId = form.watch("categoryId");
   const newCategory = form.watch("newCategory");

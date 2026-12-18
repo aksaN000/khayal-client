@@ -5,6 +5,7 @@ export const metadata: Metadata = { title: "Contact", description: "Questions ab
 
 const FAQ = [
   { q: "Where is my order?", a: "Open My orders in your dashboard to see where your work is, with the studio's photo of the packed parcel." },
+  { q: "Can I talk to an artist before collecting?", a: "Yes. Use \"Ask the artist\" on any work, or \"Message\" on their profile. Keep payment inside checkout so you stay protected." },
   { q: "How do I join as an artist?", a: "Switch on \"I make art\" in Dashboard > My profile to start sharing. For the verified tick or a shop, open Get verified in your dashboard and send an ID and a few photos of work in progress." },
   { q: "Can I close my account?", a: "Yes, from Dashboard > Settings > Close account. Your profile, posts, comments and follows are removed straight away. Download your data first if you want a copy. If you have an open shop or an order on its way, write to us below and we will help." },
   { q: "Is my payment safe?", a: "Payments are confirmed with the payment gateway on our server, and you can cancel for a full refund until a work ships." },

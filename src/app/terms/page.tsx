@@ -6,7 +6,7 @@ const SECTIONS = [
   {
     title: "Who can do what",
     items: [
-      "Anyone with an account can follow artists, appreciate and save works, comment and collect.",
+      "Anyone with an account can follow artists, appreciate and save works, comment, message and collect.",
       "Anyone who makes art can switch on \"I make art\" and share their work, sketches and process, for free and with no shop needed.",
       "Only artists and studios with an approved shop can offer work. A shop needs an ID and proof that the work is their own.",
       "Every listing is reviewed by our team before it appears, and again whenever its photos or description change.",
@@ -40,7 +40,8 @@ const SECTIONS = [
   {
     title: "Your account and your data",
     items: [
-      "You choose who sees your profile, your followers and your city, and who can comment, from Settings.",
+      "You choose who sees your profile, your followers and your city, and who can comment or message you, from Settings.",
+      "Keep payments inside Khayal. Never pay an artist directly from a message: only checkout protects your money.",
       "You can download everything you shared as a file at any time from Settings.",
       "You can close your account from Settings. Your profile, posts, comments and follows are removed at once. Orders stay with the artist for their records, without your name or address.",
     ],
