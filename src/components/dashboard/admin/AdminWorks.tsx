@@ -7,6 +7,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import ReasonDialog from "@/components/dashboard/ReasonDialog";
+import { DetailList, DetailSheet, downloadCsv, rowProps, SortHeader, TableToolbar } from "@/components/dashboard/table";
 import { EmptyState, StatusBadge, type Tone } from "@/components/dashboard/ui";
 import Pagination from "@/components/Pagination";
 import {
@@ -19,7 +20,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { type Listing, type ListingStatus, type Page, SORT_OPTIONS, taka, thumbOf } from "@/lib/listing";
+import { CONDITION_LABEL, type Listing, type ListingStatus, type Page, SORT_OPTIONS, sizeLabel, taka, thumbOf } from "@/lib/listing";
 import { useApiData } from "@/lib/use-api-data";
 import { sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
@@ -53,6 +54,15 @@ export default function AdminWorks() {
   const { data, error, reload } = useApiData<Page<Listing>>(`/listings/admin/all?${query}`);
   const [rejecting, setRejecting] = useState<Listing | null>(null);
   const [removing, setRemoving] = useState<Listing | null>(null);
+  const [open, setOpen] = useState<Listing | null>(null);
+  const day = (value: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
+  const exportRows = () =>
+    data &&
+    downloadCsv(
+      `khayal-works-${status || "all"}-page-${page}.csv`,
+      ["Title", "Studio", "Category", "Status", "Price (BDT)", "Views", "Featured", "Added"],
+      data.items.map((w) => [w.title, w.seller.businessName ?? w.seller.name, w.category.name, STATUS[w.status].label, w.price, w.views, w.isFeatured ? "yes" : "no", w.createdAt.slice(0, 10)]),
+    );
 
   const go = (next: Record<string, string>) => {
     const merged = new URLSearchParams({ status, sort, ...(search ? { search } : {}), ...next });
@@ -127,20 +137,24 @@ export default function AdminWorks() {
       ) : data.items.length === 0 ? (
         <EmptyState icon={Palette} title={status === "pending" ? "Nothing waiting" : "No works found"} text={status === "pending" ? "Every work has been reviewed." : "Try another filter or search."} />
       ) : (
+        <>
+        <TableToolbar page={data.meta.page} limit={data.meta.limit} total={data.meta.total} noun="works" onExport={exportRows} />
         <div className="overflow-x-auto border bg-card">
-          <table className="w-full min-w-[860px] text-left text-[15px]">
+          <table className="w-full min-w-[960px] text-left text-[15px]">
             <thead className="border-b text-sm text-muted-foreground">
               <tr>
                 <th className="px-4 py-3 font-medium">Work</th>
                 <th className="px-4 py-3 font-medium">Studio</th>
-                <th className="px-4 py-3 font-medium">Price</th>
+                <SortHeader label="Price" active={sort.startsWith("price")} direction={sort === "price-asc" ? "asc" : "desc"} onSort={() => go({ sort: sort === "price-desc" ? "price-asc" : "price-desc" })} />
+                <SortHeader label="Views" active={sort === "popular"} direction="desc" onSort={() => go({ sort: "popular" })} />
+                <SortHeader label="Added" active={sort === "newest"} direction="desc" onSort={() => go({ sort: "newest" })} />
                 <th className="px-4 py-3 font-medium">Status</th>
                 <th className="px-4 py-3 text-right font-medium">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y">
               {data.items.map((work) => (
-                <tr key={work._id}>
+                <tr key={work._id} {...rowProps(() => setOpen(work))}>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       <span className="relative size-14 shrink-0 bg-mat">
@@ -151,7 +165,7 @@ export default function AdminWorks() {
                           {work.title}
                         </span>
                         <span className="block text-xs text-muted-foreground">
-                          {work.category.name} · {work.views} views
+                          {work.category.name}
                           {work.isFeatured ? " · featured" : ""}
                         </span>
                       </span>
@@ -159,6 +173,8 @@ export default function AdminWorks() {
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">{work.seller.businessName ?? work.seller.name}</td>
                   <td className="px-4 py-3">{taka(work.price)}</td>
+                  <td className="px-4 py-3">{work.views.toLocaleString("en-IN")}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{day(work.createdAt)}</td>
                   <td className="px-4 py-3">
                     <StatusBadge tone={STATUS[work.status].tone}>{STATUS[work.status].label}</StatusBadge>
                   </td>
@@ -219,8 +235,82 @@ export default function AdminWorks() {
             </tbody>
           </table>
         </div>
+        </>
       )}
       {data && <Pagination page={data.meta.page} pages={data.meta.totalPages} onChange={(p) => go({ page: String(p) })} />}
+
+
+      <DetailSheet open={Boolean(open)} onOpenChange={(next) => !next && setOpen(null)} title={open?.title ?? ""} description={open ? `${open.seller.businessName ?? open.seller.name} · ${open.category.name}` : undefined}>
+        {open && (
+          <>
+            <div className="relative aspect-[4/3] bg-mat">
+              <Image src={open.images[0]?.url ?? ""} alt={open.title} fill sizes="480px" className="object-contain p-4" />
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusBadge tone={STATUS[open.status].tone}>{STATUS[open.status].label}</StatusBadge>
+              {open.isFeatured && <StatusBadge tone="info">Featured on the home page</StatusBadge>}
+              <span className="text-sm text-muted-foreground">{open.images.length} photo{open.images.length === 1 ? "" : "s"}</span>
+            </div>
+            {open.rejectionReason && <p className="border border-destructive/40 bg-destructive/5 p-3 text-sm">Rejected: {open.rejectionReason}</p>}
+            <DetailList
+              rows={[
+                ["Price", taka(open.price)],
+                ["Studio receives", taka(open.price * 0.88)],
+                ["Delivery fee", taka(open.deliveryFee)],
+                ["Type", open.kind === "print" ? `Fine-art print ${open.edition ?? ""}` : "One original"],
+                ["Medium", open.medium],
+                ["Size", sizeLabel(open)],
+                ["Framed", open.framed ? "Yes" : "No"],
+                ["Condition", CONDITION_LABEL[open.condition]],
+                ["Ships from", open.location],
+                ["Views", open.views.toLocaleString("en-IN")],
+                ["Added", day(open.createdAt)],
+                ["Last changed", day(open.updatedAt)],
+              ]}
+            />
+            {open.original && (
+              <p className="text-sm text-muted-foreground">
+                After an original by <span className="text-foreground">{open.original.artist}</span>, {open.original.date}, held by the {open.original.holder} ({open.original.license}).
+              </p>
+            )}
+            <p className="text-sm leading-relaxed text-muted-foreground">{open.description}</p>
+            <div className="flex flex-wrap gap-2">
+              <Link href={`/listings/${open._id}`} className="rounded-full border px-4 py-2 text-sm hover:bg-soft">
+                Open public page
+              </Link>
+              {open.status === "pending" && (
+                <>
+                  <button
+                    type="button"
+                    className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+                    onClick={async () => {
+                      await act(open, sendJson(`/listings/${open._id}/review`, "PATCH", { decision: "approve" }), "The work is now live");
+                      setOpen(null);
+                    }}
+                  >
+                    Approve
+                  </button>
+                  <button type="button" className="rounded-full border border-destructive/40 px-4 py-2 text-sm text-destructive" onClick={() => { setRejecting(open); setOpen(null); }}>
+                    Reject with a reason
+                  </button>
+                </>
+              )}
+              {open.status === "approved" && (
+                <button
+                  type="button"
+                  className="rounded-full border px-4 py-2 text-sm hover:bg-soft"
+                  onClick={async () => {
+                    await act(open, sendJson(`/listings/${open._id}/feature`, "PATCH", { isFeatured: !open.isFeatured }), open.isFeatured ? "No longer featured" : "Featured on the home page");
+                    setOpen(null);
+                  }}
+                >
+                  {open.isFeatured ? "Stop featuring" : "Feature on home page"}
+                </button>
+              )}
+            </div>
+          </>
+        )}
+      </DetailSheet>
 
       <ReasonDialog
         open={Boolean(rejecting)}
