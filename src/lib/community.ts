@@ -33,6 +33,7 @@ export type Post = {
   isHidden: boolean;
   hiddenReason: string | null;
   appreciated?: boolean;
+  followingAuthor?: boolean;
   topComment?: { author: string; text: string } | null;
   createdAt: string;
 };

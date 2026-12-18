@@ -15,6 +15,7 @@ import AppreciateButton from "./AppreciateButton";
 import Comments from "./Comments";
 import EditPostDialog from "./EditPostDialog";
 import PostViewer from "./PostViewer";
+import FollowButton from "./FollowButton";
 import ReportDialog from "./ReportDialog";
 import { useLoginGate } from "./useLoginGate";
 
@@ -113,17 +114,27 @@ export default function PostCard({ post: initial, onDeleted, expanded = false }:
         <Link href={profileHref(author)}>
           <Face name={author.businessName ?? author.name} image={author.image} />
         </Link>
-        <Link href={profileHref(author)} className="min-w-0 flex-1 text-sm text-muted-foreground">
+        <div className="min-w-0 flex-1 text-sm text-muted-foreground">
           <span className="flex items-center gap-1 text-[15px] font-semibold text-foreground">
-            <span className="truncate">{author.businessName ?? author.name}</span>
+            <Link href={profileHref(author)} className="truncate hover:underline underline-offset-4">
+              {author.businessName ?? author.name}
+            </Link>
             {author.isArtist && <BadgeCheck className="size-4 shrink-0 text-primary" aria-label={author.type === "studio" ? "Verified studio" : "Verified artist"} />}
+            {!mine && post.followingAuthor === false && (
+              <>
+                <span className="text-muted-foreground" aria-hidden>
+                  ·
+                </span>
+                <FollowButton userId={post.authorId} following={false} variant="text" />
+              </>
+            )}
           </span>
-          <span className="block truncate">
+          <Link href={profileHref(author)} className="block truncate">
             {authorLabel(author)}
             {author.city ? ` · ${author.city}` : ""} · {ago(post.createdAt)}
             {post.editedAt ? " · edited" : ""}
-          </span>
-        </Link>
+          </Link>
+        </div>
         {post.pinned && (
           <span className="flex items-center gap-1 rounded-full bg-soft px-2.5 py-1 text-xs">
             <Pin className="size-3" aria-hidden /> Pinned
@@ -200,12 +211,11 @@ export default function PostCard({ post: initial, onDeleted, expanded = false }:
         <button type="button" onClick={() => shareLink(`/posts/${post._id}`, `${author.businessName ?? author.name} on Khayal`)} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
           <Share2 className="size-5" aria-hidden /> Share
         </button>
-        {mine && (
-          <span className="ml-auto flex items-center gap-1.5 text-sm text-muted-foreground" title="Views by other people">
-            <Eye className="size-4" aria-hidden /> {post.views ?? 0} view{post.views === 1 ? "" : "s"}
-          </span>
-        )}
-        {!mine && <ReportDialog targetType="post" targetId={post._id} className="ml-auto" />}
+        <span className="ml-auto flex items-center gap-1.5 text-sm text-muted-foreground" title="Views by other people">
+          <Eye className="size-4" aria-hidden /> {post.views ?? 0}
+          <span className="hidden sm:inline">view{post.views === 1 ? "" : "s"}</span>
+        </span>
+        {!mine && <ReportDialog targetType="post" targetId={post._id} />}
       </div>
 
       {!showComments && post.topComment && (

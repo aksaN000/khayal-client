@@ -6,7 +6,7 @@ import { sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 import { useLoginGate } from "./useLoginGate";
 
-export default function FollowButton({ userId, following, size = "md", onChange }: { userId: string; following: boolean; size?: "sm" | "md"; onChange?: (following: boolean) => void }) {
+export default function FollowButton({ userId, following, size = "md", variant = "pill", onChange }: { userId: string; following: boolean; size?: "sm" | "md"; variant?: "pill" | "text"; onChange?: (following: boolean) => void }) {
   const { requireLogin, userId: me } = useLoginGate();
   const [on, setOn] = useState(following);
   const [busy, setBusy] = useState(false);
@@ -25,6 +25,20 @@ export default function FollowButton({ userId, following, size = "md", onChange 
       setBusy(false);
     }
   };
+
+  if (variant === "text") {
+    return (
+      <button
+        type="button"
+        onClick={toggle}
+        disabled={busy}
+        aria-pressed={on}
+        className={cn("shrink-0 text-sm font-semibold disabled:opacity-60", on ? "text-muted-foreground hover:text-foreground" : "text-primary hover:underline")}
+      >
+        {on ? "Following" : "Follow"}
+      </button>
+    );
+  }
 
   return (
     <button

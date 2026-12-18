@@ -2,6 +2,7 @@
 
 import { BadgeCheck, CornerDownRight, Trash2 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
@@ -75,12 +76,17 @@ function Row({
   onReply: () => void;
   onRemove: () => void;
 }) {
+  const href = comment.author.asStudio ? `/artists/${comment.authorId}` : `/people/${comment.authorId}`;
   return (
     <li className={cn("flex gap-3", nested && "ml-12")}>
-      <Avatar name={comment.author.name} image={comment.author.image} />
+      <Link href={href} className="shrink-0" aria-label={comment.author.name}>
+        <Avatar name={comment.author.name} image={comment.author.image} />
+      </Link>
       <div className="min-w-0 flex-1">
         <p className="text-sm">
-          <span className="font-semibold">{comment.author.name}</span>
+          <Link href={href} className="font-semibold hover:underline underline-offset-4">
+            {comment.author.name}
+          </Link>
           {comment.author.isArtist && <BadgeCheck className="ml-1 inline size-3.5 text-primary" aria-label="Verified artist" />}
           {ownerLabel && <span className="ml-2 rounded-full bg-primary/12 px-2 py-0.5 text-[11px] font-semibold text-primary">{ownerLabel}</span>}
           <span className="ml-2 text-xs text-muted-foreground">{ago(comment.createdAt)}</span>

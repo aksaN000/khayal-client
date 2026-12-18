@@ -15,7 +15,7 @@ import PostCard, { Face, WorkFeedCard } from "./PostCard";
 import ShareComposer from "./ShareComposer";
 import { useLoginGate } from "./useLoginGate";
 
-type Person = { _id: string; name: string; image: string | null; businessName: string | null; city?: string | null; followerCount?: number; works?: number };
+type Person = { _id: string; name: string; image: string | null; businessName: string | null; city?: string | null; followerCount?: number; works?: number; verified?: boolean };
 type FeedPage = { items: FeedItem[]; nextBefore?: string | null; nextPage?: number | null; followingCount?: number };
 
 export default function FeedView() {
@@ -158,7 +158,10 @@ export default function FeedView() {
                       </span>
                     ))}
                   </span>
-                  <span className="text-xs font-semibold tabular-nums">{following.length}</span>
+                  <span className="text-xs font-semibold tabular-nums">
+                    {following.length}
+                    <span className="hidden font-normal text-muted-foreground sm:inline"> following</span>
+                  </span>
                   <ChevronDown className={cn("size-3.5 text-muted-foreground transition-transform", panel === "people" && "rotate-180")} aria-hidden />
                 </button>
               )}
@@ -186,13 +189,21 @@ export default function FeedView() {
                 className="overflow-hidden"
               >
                 {panel === "people" ? (
-                  <section aria-label="People you follow" className="-mx-1 flex gap-5 overflow-x-auto px-1 py-2">
+                  <section aria-label="People you follow" className="flex flex-col gap-2 py-2">
+                    <p className="flex items-center justify-between text-xs text-muted-foreground">
+                      People you follow. Tap one to open their page.
+                      <Link href="/artists" className="font-semibold text-primary hover:underline">
+                        Find more
+                      </Link>
+                    </p>
+                    <div className="-mx-1 flex gap-5 overflow-x-auto px-1">
                     {following.map((person) => (
                       <Link key={person._id} href={person.businessName ? `/artists/${person._id}` : `/people/${person._id}`} className="flex w-[68px] shrink-0 flex-col items-center gap-2 text-center text-xs text-muted-foreground hover:text-foreground">
                         <Face name={person.businessName ?? person.name} image={person.image} size={56} />
                         <span className="line-clamp-2">{person.businessName ?? person.name}</span>
                       </Link>
                     ))}
+                    </div>
                   </section>
                 ) : (
                   <section aria-label="Filters" className="flex flex-col gap-4 rounded-2xl border bg-card p-4">
@@ -321,7 +332,7 @@ export default function FeedView() {
                 </Link>
                 <Link href={person.businessName ? `/artists/${person._id}` : `/people/${person._id}`} className="min-w-0 flex-1 text-xs text-muted-foreground">
                   <span className="block truncate text-sm font-semibold text-foreground">{person.businessName ?? person.name}</span>
-                  {[person.city, person.works ? `${person.works} works` : person.businessName ? null : "Verified artist"].filter(Boolean).join(" · ")}
+                  {[person.works ? `${person.works} works` : person.verified ? "Verified artist" : "Artist", person.city].filter(Boolean).join(" · ")}
                 </Link>
                 <FollowButton userId={person._id} following={false} size="sm" onChange={(now) => now && setSuggested((list) => list.filter((p) => p._id !== person._id))} />
               </div>
