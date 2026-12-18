@@ -16,6 +16,8 @@ export type Listing = {
   categoryId: string;
   category: { name: string; slug: string };
   categoryPending?: boolean;
+  appreciationCount?: number;
+  commentCount?: number;
   condition: Condition;
   location: string;
   sellerId: string;
