@@ -17,7 +17,7 @@ type Overview = {
   unit: string;
   kpis: { orders: Metric; earnings: Metric; works: Metric };
   totals: { views: number; sold: number; liveValue: number; live: number };
-  attention: { toShip: number; rejected: number; pending: number };
+  attention: { toShip: number; rejected: number; problems: number; pending: number };
   topWorks: { _id: string; title: string; views: number; price: number; status: string; images: ListingImage[] }[];
   ratings: { count: number; average: number | null; breakdown: { rating: number; n: number }[] };
   checklist: { key: string; label: string; done: boolean; href: string }[];
@@ -108,6 +108,7 @@ export default async function SellerOverview({ searchParams }: { searchParams: P
         <div className="flex min-w-0 flex-col gap-4">
           <AttentionList
             items={[
+              { count: data.attention.problems, title: "Problems to reply to", text: "A buyer reported a problem. Reply with what happened and what you offer.", href: "/dashboard/seller/sales?status=problem", tone: "urgent" },
               { count: data.attention.toShip, title: "Orders to ship", text: "Pack the work, photograph the parcel and mark it shipped within 5 days.", href: "/dashboard/seller/sales", tone: "urgent" },
               { count: data.attention.rejected, title: "Works that need changes", text: "Read our note, fix the work and send it again.", href: "/dashboard/seller/listings?status=rejected" },
               { count: data.attention.pending, title: "Works waiting for review", text: "Nothing to do. We usually review within two days.", href: "/dashboard/seller/listings?status=pending" },

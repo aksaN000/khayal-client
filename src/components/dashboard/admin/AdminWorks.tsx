@@ -329,7 +329,9 @@ export default function AdminWorks() {
         confirmLabel="Reject work"
         onClose={() => setRejecting(null)}
         onConfirm={async (reason) => {
-          await act(rejecting!, sendJson(`/listings/${rejecting!._id}/review`, "PATCH", { decision: "reject", reason }), "The work was rejected and the artist was told why");
+          const target = rejecting;
+          if (!target) return;
+          await act(target, sendJson(`/listings/${target._id}/review`, "PATCH", { decision: "reject", reason }), "The work was rejected and the artist was told why");
           setRejecting(null);
         }}
       />
@@ -344,7 +346,8 @@ export default function AdminWorks() {
             <AlertDialogAction
               className="bg-destructive text-white hover:bg-destructive/90"
               onClick={async () => {
-                await act(removing!, sendJson(`/listings/${removing!._id}`, "DELETE"), "The work was removed");
+                const target = removing;
+                if (target) await act(target, sendJson(`/listings/${target._id}`, "DELETE"), "The work was removed");
                 setRemoving(null);
               }}
             >

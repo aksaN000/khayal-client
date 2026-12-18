@@ -6,6 +6,7 @@ import { ChartCard, DonutChart, PIE_COLORS, TrendChart } from "@/components/dash
 import { AttentionList, InfoTip, KpiCard, type Metric } from "@/components/dashboard/insights";
 import { PageTitle, Panel, StatCard, StatusBadge } from "@/components/dashboard/ui";
 import { type Listing, taka, thumbOf } from "@/lib/listing";
+import { ORDER_STATUS, type OrderStatus } from "@/lib/order";
 import { currentUser } from "@/lib/require-role";
 import { serverFetch } from "@/lib/server-api";
 
@@ -225,15 +226,17 @@ export default async function UserOverview() {
             ) : (
               <ul className="divide-y text-sm">
                 {data.recentOrders.map((order) => (
-                  <li key={order._id} className="flex items-center justify-between gap-3 px-5 py-3">
+                  <li key={order._id}>
+                    <Link href={`/dashboard/user/orders/${order._id}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-soft">
                     <span className="min-w-0">
                       <span className="block truncate">{order.listing?.title ?? "A work"}</span>
                       <span className="text-xs text-muted-foreground">{day(order.createdAt)}</span>
                     </span>
                     <span className="shrink-0 text-right">
                       {taka(order.amount)}
-                      <span className="block text-xs capitalize text-muted-foreground">{order.status}</span>
+                      <span className="block text-xs text-muted-foreground">{ORDER_STATUS[order.status as OrderStatus]?.label ?? order.status}</span>
                     </span>
+                    </Link>
                   </li>
                 ))}
               </ul>

@@ -14,7 +14,7 @@ type Overview = {
   range: string;
   unit: string;
   kpis: { people: Metric; works: Metric; orders: Metric; revenue: Metric };
-  attention: { pendingWorks: number; oldestPendingSince: string | null; pendingApplications: number; newMessages: number; openReports: number; lateShipments: number };
+  attention: { pendingWorks: number; oldestPendingSince: string | null; pendingApplications: number; newMessages: number; openReports: number; lateShipments: number; openProblems: number };
   listingStatus: { status: string; n: number }[];
   topCategories: { name: string; slug: string; n: number; views: number }[];
   activity: ActivityEvent[];
@@ -72,6 +72,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
               { count: attention.pendingWorks, title: "Works waiting for review", text: `Approve or reject them so artists are not left waiting.${waitingFor(attention.oldestPendingSince)}`, href: "/dashboard/admin/listings?status=pending" },
               { count: attention.pendingApplications, title: "Artist applications", text: "Check the ID and proof of work, then approve or reject.", href: "/dashboard/admin/sellers" },
               { count: attention.lateShipments, title: "Orders not shipped after 3 days", text: "Remind the studio, or cancel and refund after 5 days.", href: "/dashboard/admin/orders", tone: "urgent" },
+              { count: attention.openProblems, title: "Problems to decide", text: "Buyers reported damage or a mismatch. Read both sides and decide on a refund.", href: "/dashboard/admin/orders?status=problem", tone: "urgent" },
               { count: attention.openReports, title: "Open reports", text: "Content people flagged for a closer look.", href: "/dashboard/admin/reports", tone: "urgent" },
               { count: attention.newMessages, title: "Unread messages", text: "Questions sent through the contact page.", href: "/dashboard/admin/messages" },
             ]}

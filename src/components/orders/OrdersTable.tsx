@@ -34,6 +34,7 @@ const TABS: Record<OrderSide, { value: string; label: string }[]> = {
     { value: "delivered", label: "Delivered" },
     { value: "refunded", label: "Refunded" },
     { value: "cancelled", label: "Cancelled" },
+    { value: "problem", label: "Problems" },
   ],
   admin: [
     { value: "", label: "All" },
@@ -43,6 +44,7 @@ const TABS: Record<OrderSide, { value: string; label: string }[]> = {
     { value: "delivered", label: "Delivered" },
     { value: "refunded", label: "Refunded" },
     { value: "cancelled", label: "Cancelled" },
+    { value: "problem", label: "Problems" },
   ],
 };
 
@@ -68,7 +70,7 @@ export default function OrdersTable({ side, fullPageBase }: { side: OrderSide; f
     page: String(page),
     limit: "10",
     sort,
-    ...(status ? { status } : {}),
+    ...(status === "problem" ? { problem: "open" } : status ? { status } : {}),
     ...(paymentStatus ? { paymentStatus } : {}),
     ...(search ? { search } : {}),
   });
