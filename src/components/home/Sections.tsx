@@ -54,7 +54,7 @@ export function WorksGrid({ title, text, href, linkLabel, works, empty }: { titl
 
 const STEPS = [
   { title: "Join as an explorer or an artist", text: "Explorers follow, save and collect. Artists share their work and process, can get verified, and open a shop when they are ready." },
-  { title: "Wander the collection", text: "Browse by category, walk through an online show, or tell Rubai about your room and let it suggest a few works." },
+  { title: "Wander the collection", text: "Browse by category, walk through an online show, or tell Rubai about your room. Ask the artist anything about a piece before you decide." },
   { title: "Collect with care", text: "Pay by card today, with bKash, Nagad and local cards coming soon. Your payment is confirmed before the work ships." },
   { title: "Live with it, then tell us", text: "Confirm delivery when the work arrives, then leave a review that helps the next person and the artist." },
 ];
