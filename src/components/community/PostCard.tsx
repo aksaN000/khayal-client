@@ -1,26 +1,42 @@
 "use client";
 
-import { BadgeCheck, Link2, MessageCircle, MoreHorizontal, Trash2 } from "lucide-react";
+import { BadgeCheck, Columns2, Frame, Maximize2, Eye, Link2, MessageCircle, MoreHorizontal, Pencil, Pin, PinOff, Share2, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
+import ArtworkInspector, { type Tab as InspectorTab } from "@/components/art/inspector/ArtworkInspector";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { ago, type FeedWork, POST_KIND_LABEL, type Post, profileHref } from "@/lib/community";
+import { ago, authorLabel, type FeedWork, POST_KIND_LABEL, type Post, profileHref } from "@/lib/community";
 import { taka } from "@/lib/listing";
 import { sendJson } from "@/lib/use-api";
 import { cn, initials } from "@/lib/utils";
 import AppreciateButton from "./AppreciateButton";
 import Comments from "./Comments";
+import EditPostDialog from "./EditPostDialog";
+import PostViewer from "./PostViewer";
 import ReportDialog from "./ReportDialog";
 import { useLoginGate } from "./useLoginGate";
 
 function Face({ name, image, size = 44 }: { name: string; image: string | null; size?: number }) {
   return (
-    <span className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-soft text-sm font-semibold" style={{ width: size, height: size }}>
+    <span className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-soft font-semibold" style={{ width: size, height: size, fontSize: Math.max(9, Math.min(14, Math.round(size * 0.34))) }}>
       {image ? <Image src={image} alt="" fill sizes={`${size}px`} className="object-cover" /> : initials(name)}
     </span>
   );
+}
+
+async function shareLink(path: string, title: string) {
+  const url = `${window.location.origin}${path}`;
+  if (typeof navigator.share === "function") {
+    try {
+      await navigator.share({ title, url });
+      return;
+    } catch (error) {
+      if ((error as Error).name === "AbortError") return;
+    }
+  }
+  return copyLink(path);
 }
 
 async function copyLink(path: string) {
@@ -32,28 +48,28 @@ async function copyLink(path: string) {
   }
 }
 
-function Images({ post }: { post: Post }) {
+function Images({ post, onOpen }: { post: Post; onOpen: (index: number) => void }) {
   const images = post.images;
   if (images.length === 1) {
     const image = images[0];
+    const ratio = image.width && image.height ? image.width / image.height : 4 / 3;
     return (
-      <Link href={`/posts/${post._id}`} className="flex justify-center bg-mat p-6 sm:p-10">
-        <span
-          className="relative block w-full"
-          style={{ aspectRatio: image.width && image.height ? `${image.width} / ${image.height}` : "4 / 3", maxWidth: `calc(460px * ${image.width && image.height ? image.width / image.height : 4 / 3})` }}
-        >
+      <button type="button" onClick={() => onOpen(0)} className="flex cursor-zoom-in justify-center bg-mat p-6 sm:p-10" aria-label="Open the photo">
+        <span className="relative block w-full" style={{ aspectRatio: `${ratio}`, maxWidth: `calc(460px * ${ratio})` }}>
           <Image src={image.url} alt={image.alt ?? post.caption.slice(0, 80)} fill sizes="(min-width: 768px) 640px, 92vw" className="object-contain drop-shadow-[0_18px_30px_rgb(0_0_0/0.25)]" />
         </span>
-      </Link>
+      </button>
     );
   }
+  const steps = post.kind === "process" || post.kind === "sketch";
   return (
     <div className={cn("grid gap-2.5", images.length === 2 || images.length === 4 ? "grid-cols-2" : "grid-cols-3")}>
       {images.map((image, index) => (
         <figure key={image.url + index} className="m-0 flex flex-col gap-1.5">
-          <Link href={`/posts/${post._id}`} className="relative block aspect-[4/3] bg-mat">
+          <button type="button" onClick={() => onOpen(index)} className="relative block aspect-[4/3] cursor-zoom-in bg-mat" aria-label={`Open photo ${index + 1}`}>
             <Image src={image.thumb ?? image.url} alt={image.alt ?? image.label ?? ""} fill sizes="(min-width: 768px) 220px, 30vw" className="object-contain p-2" />
-          </Link>
+            {steps && <span className="absolute left-1.5 top-1.5 flex size-6 items-center justify-center rounded-full bg-background/90 text-xs font-semibold">{index + 1}</span>}
+          </button>
           {image.label && <figcaption className="text-xs text-muted-foreground">{image.label}</figcaption>}
         </figure>
       ))}
@@ -61,12 +77,25 @@ function Images({ post }: { post: Post }) {
   );
 }
 
-export default function PostCard({ post, onDeleted, expanded = false }: { post: Post; onDeleted?: () => void; expanded?: boolean }) {
+export default function PostCard({ post: initial, onDeleted, expanded = false }: { post: Post; onDeleted?: () => void; expanded?: boolean }) {
   const { userId } = useLoginGate();
+  const [post, setPost] = useState(initial);
+  const [viewer, setViewer] = useState<number | null>(null);
+  const [editing, setEditing] = useState(false);
   const [showComments, setShowComments] = useState(expanded);
   const [count, setCount] = useState(post.commentCount);
   const mine = userId === post.authorId;
   const author = post.author;
+
+  const togglePin = async () => {
+    try {
+      await sendJson(`/posts/${post._id}/pin`, "PATCH", { pinned: !post.pinned });
+      setPost({ ...post, pinned: !post.pinned });
+      toast.success(post.pinned ? "Unpinned" : "Pinned to the top of your profile");
+    } catch (error) {
+      toast.error((error as Error).message);
+    }
+  };
 
   const remove = async () => {
     try {
@@ -87,13 +116,19 @@ export default function PostCard({ post, onDeleted, expanded = false }: { post: 
         <Link href={profileHref(author)} className="min-w-0 flex-1 text-sm text-muted-foreground">
           <span className="flex items-center gap-1 text-[15px] font-semibold text-foreground">
             <span className="truncate">{author.businessName ?? author.name}</span>
-            {author.isArtist && <BadgeCheck className="size-4 shrink-0 text-primary" aria-label="Verified artist" />}
+            {author.isArtist && <BadgeCheck className="size-4 shrink-0 text-primary" aria-label={author.type === "studio" ? "Verified studio" : "Verified artist"} />}
           </span>
           <span className="block truncate">
-            {author.isArtist ? "Verified artist" : "Member"}
+            {authorLabel(author)}
             {author.city ? ` · ${author.city}` : ""} · {ago(post.createdAt)}
+            {post.editedAt ? " · edited" : ""}
           </span>
         </Link>
+        {post.pinned && (
+          <span className="flex items-center gap-1 rounded-full bg-soft px-2.5 py-1 text-xs">
+            <Pin className="size-3" aria-hidden /> Pinned
+          </span>
+        )}
         <span className="hidden text-xs uppercase tracking-widest text-muted-foreground sm:inline">{POST_KIND_LABEL[post.kind]}</span>
         <DropdownMenu>
           <DropdownMenuTrigger className="flex size-9 items-center justify-center rounded-full hover:bg-soft" aria-label="More">
@@ -103,6 +138,16 @@ export default function PostCard({ post, onDeleted, expanded = false }: { post: 
             <DropdownMenuItem onClick={() => copyLink(`/posts/${post._id}`)}>
               <Link2 className="size-4" aria-hidden /> Copy link
             </DropdownMenuItem>
+            {mine && (
+              <DropdownMenuItem onClick={() => setEditing(true)}>
+                <Pencil className="size-4" aria-hidden /> Edit caption and topics
+              </DropdownMenuItem>
+            )}
+            {mine && (
+              <DropdownMenuItem onClick={togglePin}>
+                {post.pinned ? <PinOff className="size-4" aria-hidden /> : <Pin className="size-4" aria-hidden />} {post.pinned ? "Unpin from profile" : "Pin to profile"}
+              </DropdownMenuItem>
+            )}
             {mine && (
               <DropdownMenuItem onClick={remove} className="text-destructive">
                 <Trash2 className="size-4" aria-hidden /> Delete post
@@ -121,7 +166,12 @@ export default function PostCard({ post, onDeleted, expanded = false }: { post: 
       ) : (
         <>
           <p className="whitespace-pre-line font-display text-[21px] leading-relaxed">{post.caption}</p>
-          <Images post={post} />
+          <Images post={post} onOpen={setViewer} />
+          {post.images.length > 1 && (
+            <button type="button" onClick={() => setViewer(0)} className="-mt-1 flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+              <Columns2 className="size-4" aria-hidden /> View {post.images.length} photos{post.kind === "process" ? " and compare stages" : ""}
+            </button>
+          )}
         </>
       )}
 
@@ -147,9 +197,14 @@ export default function PostCard({ post, onDeleted, expanded = false }: { post: 
         <button type="button" onClick={() => setShowComments(!showComments)} aria-expanded={showComments} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
           <MessageCircle className="size-5" aria-hidden /> {count > 0 ? count : "Comment"}
         </button>
-        <button type="button" onClick={() => copyLink(`/posts/${post._id}`)} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-          <Link2 className="size-5" aria-hidden /> Share
+        <button type="button" onClick={() => shareLink(`/posts/${post._id}`, `${author.businessName ?? author.name} on Khayal`)} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+          <Share2 className="size-5" aria-hidden /> Share
         </button>
+        {mine && (
+          <span className="ml-auto flex items-center gap-1.5 text-sm text-muted-foreground" title="Views by other people">
+            <Eye className="size-4" aria-hidden /> {post.views ?? 0} view{post.views === 1 ? "" : "s"}
+          </span>
+        )}
         {!mine && <ReportDialog targetType="post" targetId={post._id} className="ml-auto" />}
       </div>
 
@@ -162,12 +217,16 @@ export default function PostCard({ post, onDeleted, expanded = false }: { post: 
         </p>
       )}
       {showComments && <Comments targetType="post" targetId={post._id} onCount={setCount} ownerId={post.authorId} />}
+      {viewer !== null && post.images.length > 0 && <PostViewer post={post} open index={viewer} onIndexChange={setViewer} onOpenChange={(open) => !open && setViewer(null)} />}
+      {mine && editing && <EditPostDialog post={post} open onOpenChange={setEditing} onSaved={(updated) => setPost({ ...post, ...updated })} />}
     </article>
   );
 }
 
 export function WorkFeedCard({ work }: { work: FeedWork }) {
   const studio = work.seller.businessName ?? work.seller.name;
+  const [inspect, setInspect] = useState<InspectorTab | null>(null);
+  const [photo, setPhoto] = useState(0);
   return (
     <article className="flex flex-col gap-4 border-b pb-9">
       <div className="flex items-center gap-3">
@@ -182,15 +241,18 @@ export function WorkFeedCard({ work }: { work: FeedWork }) {
         </Link>
         <span className="hidden text-xs uppercase tracking-widest text-muted-foreground sm:inline">New work</span>
       </div>
-      <Link href={`/listings/${work._id}`} className="group flex flex-col gap-4">
-        <span className="flex justify-center bg-mat p-6 sm:p-10">
+      <button type="button" onClick={() => setInspect("detail")} className="relative flex cursor-zoom-in justify-center bg-mat p-6 sm:p-10" aria-label={`Look closer at ${work.title}`}>
           <span
             className="relative block w-full"
             style={{ aspectRatio: work.width && work.height ? `${work.width} / ${work.height}` : "4 / 3", maxWidth: `calc(460px * ${work.width && work.height ? work.width / work.height : 4 / 3})` }}
           >
             <Image src={work.image} alt={work.title} fill sizes="(min-width: 768px) 640px, 92vw" className="object-contain drop-shadow-[0_18px_30px_rgb(0_0_0/0.25)]" />
           </span>
-        </span>
+          <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-background/90 px-3 py-1.5 text-xs shadow-sm">
+            <Maximize2 className="size-3.5" aria-hidden /> Look closer
+          </span>
+      </button>
+      <Link href={`/listings/${work._id}`} className="group flex flex-col gap-4">
         <span className="flex items-center justify-between gap-4 border-y py-3.5 text-sm text-muted-foreground">
           <span className="min-w-0">
             <span className="block truncate font-display text-xl italic text-foreground group-hover:text-primary">{work.title}</span>
@@ -200,12 +262,27 @@ export function WorkFeedCard({ work }: { work: FeedWork }) {
           <span className="shrink-0 font-semibold text-foreground">{work.status === "sold" ? "Collected" : `${taka(work.price)} →`}</span>
         </span>
       </Link>
-      <div className="flex items-center gap-6">
+      <div className="flex flex-wrap items-center gap-6">
         <AppreciateButton targetType="listing" targetId={work._id} count={work.appreciationCount} appreciated={work.appreciated} />
+        <button type="button" onClick={() => setInspect("wall")} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+          <Frame className="size-5" aria-hidden /> On a wall
+        </button>
         <Link href={`/listings/${work._id}#comments`} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
           <MessageCircle className="size-5" aria-hidden /> {work.commentCount > 0 ? work.commentCount : "Comment"}
         </Link>
       </div>
+      {inspect && (
+        <ArtworkInspector
+          open
+          onOpenChange={(open) => !open && setInspect(null)}
+          images={work.images}
+          index={photo}
+          onIndexChange={setPhoto}
+          tab={inspect}
+          onTabChange={setInspect}
+          work={{ title: work.title, artist: work.after ?? studio, widthCm: work.widthCm, heightCm: work.heightCm, framed: work.framed, medium: work.medium }}
+        />
+      )}
     </article>
   );
 }

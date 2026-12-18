@@ -8,7 +8,11 @@ export const POST_KIND_LABEL: Record<PostKind, string> = {
   thought: "Thought",
 };
 
-export type Author = { id: string; name: string; image: string | null; businessName: string | null; isArtist: boolean; city: string | null };
+export type AuthorType = "artist" | "studio";
+
+export const authorLabel = (author: { type?: string; isArtist: boolean }) => (author.type === "studio" ? "Studio" : author.isArtist ? "Verified artist" : "Artist");
+
+export type Author = { id: string; name: string; image: string | null; businessName: string | null; isArtist: boolean; type?: AuthorType; city: string | null };
 
 export type PostImage = { url: string; thumb?: string; width?: number; height?: number; label?: string; alt?: string };
 
@@ -23,6 +27,9 @@ export type Post = {
   linkedListing: { title: string; price: number; image: string; status: string } | null;
   appreciationCount: number;
   commentCount: number;
+  views?: number;
+  pinned?: boolean;
+  editedAt?: string | null;
   isHidden: boolean;
   hiddenReason: string | null;
   appreciated?: boolean;
@@ -42,6 +49,10 @@ export type FeedWork = {
   edition: string | null;
   medium: string;
   size: string;
+  widthCm: number;
+  heightCm: number;
+  framed: boolean;
+  images: { url: string; thumb?: string; zoom?: string; width?: number; height?: number; alt?: string }[];
   after: string | null;
   seller: { id: string; name: string; businessName: string | null; image: string | null };
   appreciationCount: number;
@@ -57,7 +68,7 @@ export type Comment = {
   targetType: "post" | "listing";
   targetId: string;
   authorId: string;
-  author: { name: string; image: string | null; isArtist: boolean };
+  author: { name: string; image: string | null; isArtist: boolean; asStudio?: boolean };
   parentId: string | null;
   text: string;
   isHidden: boolean;
