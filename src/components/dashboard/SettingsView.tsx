@@ -27,6 +27,7 @@ import { THEMES } from "@/lib/themes";
 import { authedFetch, sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
+type Rule = "everyone" | "following" | "nobody";
 type NotifyKey = "follows" | "comments" | "appreciations" | "newWorks" | "reviews";
 export type SettingsUser = {
   _id: string;
@@ -36,7 +37,8 @@ export type SettingsUser = {
   followingPublic?: boolean;
   showCity?: boolean;
   personalize?: boolean;
-  commentsFrom?: "everyone" | "following" | "nobody";
+  commentsFrom?: Rule;
+  messagesFrom?: Rule;
   notify?: Partial<Record<NotifyKey, boolean>>;
   followerCount?: number;
   followingCount?: number;
@@ -67,6 +69,7 @@ export default function SettingsView({ me, shopOwner }: { me: SettingsUser; shop
     showCity: me.showCity !== false,
     personalize: me.personalize !== false,
     commentsFrom: me.commentsFrom ?? "everyone",
+    messagesFrom: me.messagesFrom ?? "everyone",
     notify: { follows: true, comments: true, appreciations: true, newWorks: true, reviews: true, ...me.notify },
   });
   const [confirmHide, setConfirmHide] = useState(false);
@@ -128,30 +131,18 @@ export default function SettingsView({ me, shopOwner }: { me: SettingsUser; shop
           >
             <Switch checked={state.personalize} onCheckedChange={toggle("personalize")} aria-label="Personalised suggestions" />
           </Row>
-          <div className="flex flex-col gap-3 border-t pt-5">
-            <p className="font-semibold">Who can comment on my posts</p>
-            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Who can comment on my posts">
-              {(
-                [
-                  ["everyone", "Everyone"],
-                  ["following", "People I follow"],
-                  ["nobody", "No one"],
-                ] as const
-              ).map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={state.commentsFrom === value}
-                  onClick={() => save({ commentsFrom: value }, () => setState((s) => ({ ...s, commentsFrom: value })))}
-                  className={cn("rounded-full border px-4 py-1.5 text-sm", state.commentsFrom === value ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <p className="text-sm text-muted-foreground">Questions on works for sale stay open to everyone, so collectors can always ask about a piece.</p>
-          </div>
+          <Audience
+            label="Who can comment on my posts"
+            value={state.commentsFrom}
+            onChange={(value) => save({ commentsFrom: value }, () => setState((s) => ({ ...s, commentsFrom: value })))}
+            note="Questions on works for sale stay open to everyone, so collectors can always ask about a piece."
+          />
+          <Audience
+            label="Who can message me"
+            value={state.messagesFrom}
+            onChange={(value) => save({ messagesFrom: value }, () => setState((s) => ({ ...s, messagesFrom: value })))}
+            note="This applies to new conversations. People can always ask you about one of your works, and conversations you already have carry on."
+          />
         </Section>
 
         <Section id="notifications" title="Notifications" text="Choose what lands in your bell. Orders, payments, refunds and decisions about your account always reach you.">
@@ -244,6 +235,35 @@ function Section({ id, title, text, children }: { id: string; title: string; tex
       </div>
       {children}
     </section>
+  );
+}
+
+const RULES: [Rule, string][] = [
+  ["everyone", "Everyone"],
+  ["following", "People I follow"],
+  ["nobody", "No one"],
+];
+
+function Audience({ label, value, onChange, note }: { label: string; value: Rule; onChange: (value: Rule) => void; note: string }) {
+  return (
+    <div className="flex flex-col gap-3 border-t pt-5">
+      <p className="font-semibold">{label}</p>
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={label}>
+        {RULES.map(([rule, text]) => (
+          <button
+            key={rule}
+            type="button"
+            role="radio"
+            aria-checked={value === rule}
+            onClick={() => onChange(rule)}
+            className={cn("rounded-full border px-4 py-1.5 text-sm", value === rule ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}
+          >
+            {text}
+          </button>
+        ))}
+      </div>
+      <p className="text-sm text-muted-foreground">{note}</p>
+    </div>
   );
 }
 
