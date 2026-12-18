@@ -2,7 +2,7 @@
 
 import { Search } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { SORT_OPTIONS } from "@/lib/listing";
 import { useQueryUpdater } from "./BrowseFilters";
 
@@ -11,7 +11,12 @@ export default function BrowseToolbar() {
   const update = useQueryUpdater();
   const [search, setSearch] = useState(params.get("search") ?? "");
 
-  useEffect(() => setSearch(params.get("search") ?? ""), [params]);
+  const urlSearch = params.get("search") ?? "";
+  const [syncedSearch, setSyncedSearch] = useState(urlSearch);
+  if (syncedSearch !== urlSearch) {
+    setSyncedSearch(urlSearch);
+    setSearch(urlSearch);
+  }
 
   return (
     <div className="flex w-full flex-wrap gap-3 sm:w-auto">

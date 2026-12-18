@@ -1,9 +1,9 @@
 "use client";
 
-import { SlidersHorizontal, X } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { type Category, CONDITION_LABEL, type Condition } from "@/lib/listing";
 import { cn } from "@/lib/utils";
@@ -63,14 +63,21 @@ export default function BrowseFilters({ categories, fixedCategory }: { categorie
   const [minPrice, setMinPrice] = useState(params.get("minPrice") ?? "");
   const [maxPrice, setMaxPrice] = useState(params.get("maxPrice") ?? "");
   const active = params.get("category") ?? "";
+  const [categoryQuery, setCategoryQuery] = useState("");
+  const listed = categories.filter((category) => category.availableCount > 0 || category.slug === active);
+  const term = categoryQuery.trim().toLowerCase();
+  const shownCategories = term ? listed.filter((category) => category.name.toLowerCase().includes(term) || category.slug === active) : listed;
   const condition = params.get("condition") ?? "";
   const kind = params.get("kind") ?? "";
   const hasFilters = [fixedCategory ? "" : "category", "condition", "kind", "minPrice", "maxPrice", "search", "location"].some((key) => params.get(key));
 
-  useEffect(() => {
+  const urlPrices = `${params.get("minPrice") ?? ""}|${params.get("maxPrice") ?? ""}`;
+  const [syncedPrices, setSyncedPrices] = useState(urlPrices);
+  if (syncedPrices !== urlPrices) {
+    setSyncedPrices(urlPrices);
     setMinPrice(params.get("minPrice") ?? "");
     setMaxPrice(params.get("maxPrice") ?? "");
-  }, [params]);
+  }
 
   return (
     <aside aria-label="Filters" className="flex flex-col gap-9 text-[15px]">
@@ -104,7 +111,19 @@ export default function BrowseFilters({ categories, fixedCategory }: { categorie
       ) : (
       <div>
         <Heading>Category</Heading>
-        <div className="flex max-h-[22rem] flex-col gap-2.5 overflow-y-auto pr-2">
+        {listed.length > 8 && (
+          <label className="relative mb-3 block">
+            <span className="sr-only">Find a category</span>
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <input
+              value={categoryQuery}
+              onChange={(event) => setCategoryQuery(event.target.value)}
+              placeholder="Find a category"
+              className="h-9 w-full rounded-full border bg-background pl-8 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+          </label>
+        )}
+        <div className="flex flex-col gap-2.5">
           <button
             type="button"
             onClick={() => update({ category: null })}
@@ -112,7 +131,8 @@ export default function BrowseFilters({ categories, fixedCategory }: { categorie
           >
             <span>All categories</span>
           </button>
-          {categories.filter((category) => category.availableCount > 0 || category.slug === active).map((category) => (
+          {shownCategories.length === 0 && <p className="text-sm text-muted-foreground">No category called that yet.</p>}
+          {shownCategories.map((category) => (
             <button
               key={category._id}
               type="button"
