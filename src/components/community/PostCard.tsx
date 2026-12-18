@@ -114,9 +114,16 @@ export default function PostCard({ post, onDeleted, expanded = false }: { post: 
 
       {post.isHidden && <p className="rounded-lg bg-destructive/10 px-4 py-2 text-sm text-destructive">Hidden by Khayal{post.hiddenReason ? `: ${post.hiddenReason}` : ""}. Only you can see it.</p>}
 
-      <p className="whitespace-pre-line font-display text-[21px] leading-relaxed">{post.caption}</p>
-
-      <Images post={post} />
+      {post.images.length === 0 ? (
+        <Link href={`/posts/${post._id}`} className="block border-l-2 border-primary/40 bg-mat px-6 py-7">
+          <p className="whitespace-pre-line font-display text-[26px] leading-snug">{post.caption}</p>
+        </Link>
+      ) : (
+        <>
+          <p className="whitespace-pre-line font-display text-[21px] leading-relaxed">{post.caption}</p>
+          <Images post={post} />
+        </>
+      )}
 
       {post.linkedListing && post.linkedListingId && (
         <Link href={`/listings/${post.linkedListingId}`} className="flex items-center justify-between gap-4 border-y py-3.5 text-sm text-muted-foreground hover:bg-soft/40">
@@ -154,7 +161,7 @@ export default function PostCard({ post, onDeleted, expanded = false }: { post: 
           </button>
         </p>
       )}
-      {showComments && <Comments targetType="post" targetId={post._id} onCount={setCount} />}
+      {showComments && <Comments targetType="post" targetId={post._id} onCount={setCount} ownerId={post.authorId} />}
     </article>
   );
 }

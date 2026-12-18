@@ -15,7 +15,7 @@ import { authedFetch, sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
 export default function ShareComposer({ open, onOpenChange, isArtist, onPosted }: { open: boolean; onOpenChange: (open: boolean) => void; isArtist: boolean; onPosted: (post: Post) => void }) {
-  const [kind, setKind] = useState<PostKind>("process");
+  const [kind, setKind] = useState<PostKind>("thought");
   const [images, setImages] = useState<ListingImage[]>([]);
   const [labels, setLabels] = useState<string[]>([]);
   const [caption, setCaption] = useState("");
@@ -39,7 +39,7 @@ export default function ShareComposer({ open, onOpenChange, isArtist, onPosted }
     setLabels([]);
     setCaption("");
     setLinked("");
-    setKind("process");
+    setKind("thought");
   };
 
   const submit = async () => {
@@ -62,14 +62,14 @@ export default function ShareComposer({ open, onOpenChange, isArtist, onPosted }
     }
   };
 
-  const valid = images.length > 0 && caption.trim().length >= 2;
+  const valid = images.length > 0 ? caption.trim().length >= 2 : caption.trim().length >= 10;
 
   return (
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
       <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Share with Khayal</DialogTitle>
-          <DialogDescription>Work in progress, a sketch, a finished piece or an exhibition you visited. Sharing needs no approval and nothing is for sale.</DialogDescription>
+          <DialogDescription>A thought, work in progress, a sketch, a finished piece or an exhibition you visited. Sharing needs no approval and nothing is for sale.</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-5">
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="What are you sharing?">
@@ -87,7 +87,7 @@ export default function ShareComposer({ open, onOpenChange, isArtist, onPosted }
             ))}
           </div>
           <div className="flex flex-col gap-2">
-            <Label>Photos</Label>
+            <Label>Photos (optional)</Label>
             <ArtworkImagesField value={images} onChange={(next) => setImages(next.slice(0, 6))} max={6} hint="Up to 6 photos of your own work, sketches or process. The first one leads the post." />
           </div>
           {images.length > 1 && (
@@ -106,7 +106,10 @@ export default function ShareComposer({ open, onOpenChange, isArtist, onPosted }
           <div className="flex flex-col gap-2">
             <Label htmlFor="caption">Caption</Label>
             <Textarea id="caption" rows={4} value={caption} onChange={(event) => setCaption(event.target.value.slice(0, 1000))} placeholder="What you made, how, or what moved you today" />
-            <p className="text-right text-xs text-muted-foreground">{caption.length} / 1000</p>
+            <p className="flex justify-between gap-3 text-xs text-muted-foreground">
+              <span>{images.length === 0 ? "Sharing words only? Write at least 10 characters." : ""}</span>
+              <span>{caption.length} / 1000</span>
+            </p>
           </div>
           {isArtist && works.length > 0 && (
             <div className="flex flex-col gap-2">
