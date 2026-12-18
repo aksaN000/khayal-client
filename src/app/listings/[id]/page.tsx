@@ -9,7 +9,7 @@ import ArtworkViewer from "@/components/art/ArtworkViewer";
 import WorkConversation from "@/components/community/WorkConversation";
 import SaveButton from "@/components/art/SaveButton";
 import { ApiError, apiFetch } from "@/lib/api";
-import { artistOf, CONDITION_LABEL, type Listing, type Page, sizeLabel, taka } from "@/lib/listing";
+import { artistOf, CONDITION_LABEL, type Listing, type Page, sizeLabel, taka, availabilityLabel } from "@/lib/listing";
 import { getServerSession, serverFetch } from "@/lib/server-api";
 import { initials } from "@/lib/utils";
 
@@ -123,9 +123,11 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           <p className="flex items-center gap-2.5 text-[15px]">
             <span className={sold ? "size-2.5 rounded-full bg-sold" : "size-2.5 rounded-full bg-success"} aria-hidden />
             {sold
-              ? "Sold. This work has found its home."
+              ? listing.kind === "print"
+                ? `Every print of this edition has been collected.`
+                : "Collected. This work has found its home."
               : listing.kind === "print"
-                ? `Fine-art print ${listing.edition ?? ""} · ${CONDITION_LABEL[listing.condition]} · ready to ship`
+                ? `Edition of ${listing.editionSize} · ${availabilityLabel(listing).toLowerCase()} · ready to ship`
                 : `One original · ${CONDITION_LABEL[listing.condition]} · ready to ship`}
           </p>
 
@@ -142,7 +144,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
                 href={`/checkout/${listing._id}`}
                 className="flex h-12 flex-1 items-center justify-center rounded-full bg-primary px-8 font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:flex-none"
               >
-                Collect this work
+                {listing.kind === "print" ? "Collect a print" : "Collect this work"}
               </Link>
             ) : null}
             {!isOwner && (live || sold) && <SaveButton listingId={listing._id} />}
@@ -152,7 +154,12 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
             <Detail label="Medium" value={listing.medium} />
             <Detail label="Size" value={sizeLabel(listing)} />
             <Detail label="Framing" value={listing.framed ? "Framed with mat and glazing" : "Unframed"} />
-            {listing.edition && <Detail label="Edition" value={`${listing.edition} (one print in this listing)`} />}
+            {listing.kind === "print" && (
+              <Detail
+                label="Edition"
+                value={sold ? `${listing.editionSize} prints, signed and numbered. All have been collected.` : `${listing.editionSize} prints, signed and numbered. Yours gets the next number when you pay.`}
+              />
+            )}
             <Detail label="Condition" value={CONDITION_LABEL[listing.condition]} />
             <Detail label="Ships from" value={listing.location} />
             <Detail label="Price per square inch" value={taka(listing.price / sqInch)} />

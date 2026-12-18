@@ -32,7 +32,8 @@ export type Listing = {
   depthCm: number | null;
   year: number | null;
   framed: boolean;
-  edition: string | null;
+  editionSize: number | null;
+  stock: number;
   original: { artist: string; title: string; date: string; medium: string; holder: string; sourceUrl: string; license: string } | null;
   deliveryFee: number;
   rejectionReason: string | null;
@@ -78,4 +79,17 @@ export function artistOf(listing: Listing) {
 
 export function sizeLabel(listing: Pick<Listing, "widthCm" | "heightCm" | "depthCm">) {
   return `${listing.widthCm} × ${listing.heightCm}${listing.depthCm ? ` × ${listing.depthCm}` : ""} cm`;
+}
+
+type EditionInfo = { kind: "original" | "print"; editionSize?: number | null; stock?: number; status?: string };
+
+export function typeLabel(work: EditionInfo) {
+  return work.kind === "print" ? `Fine-art print, edition of ${work.editionSize ?? "?"}` : "One original";
+}
+
+export function availabilityLabel(work: EditionInfo) {
+  if (work.status === "sold") return work.kind === "print" ? "Edition collected" : "Collected";
+  if (work.kind !== "print") return "Available";
+  const left = work.stock ?? 0;
+  return left <= 3 ? `Only ${left} left` : `${left} of ${work.editionSize} left`;
 }

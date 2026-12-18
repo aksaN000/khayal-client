@@ -47,7 +47,8 @@ export type FeedWork = {
   price: number;
   status: string;
   kind: "original" | "print";
-  edition: string | null;
+  editionSize: number | null;
+  stock: number;
   medium: string;
   size: string;
   widthCm: number;

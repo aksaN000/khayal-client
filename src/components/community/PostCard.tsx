@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import ArtworkInspector, { type Tab as InspectorTab } from "@/components/art/inspector/ArtworkInspector";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ago, authorLabel, type FeedWork, POST_KIND_LABEL, type Post, profileHref } from "@/lib/community";
-import { taka } from "@/lib/listing";
+import { taka, availabilityLabel, typeLabel } from "@/lib/listing";
 import { sendJson } from "@/lib/use-api";
 import { cn, initials } from "@/lib/utils";
 import AppreciateButton from "./AppreciateButton";
@@ -197,7 +197,7 @@ export default function PostCard({ post: initial, onDeleted, onPinned, expanded 
             )}
             <span className="min-w-0">
               <span className="block truncate font-display text-lg italic text-foreground">{post.linkedListing.title}</span>
-              {post.linkedListing.status === "sold" ? "Collected" : "On offer from this studio"}
+              {post.linkedListing.status === "sold" ? "All collected" : "On offer from this studio"}
             </span>
           </span>
           <span className="shrink-0 font-semibold text-foreground">{post.linkedListing.status === "sold" ? "See the work →" : `${taka(post.linkedListing.price)} →`}</span>
@@ -268,9 +268,9 @@ export function WorkFeedCard({ work }: { work: FeedWork }) {
           <span className="min-w-0">
             <span className="block truncate font-display text-xl italic text-foreground group-hover:text-primary">{work.title}</span>
             {work.after ? `After ${work.after} · ` : ""}
-            {work.kind === "print" ? `Fine-art print ${work.edition ?? ""}` : "Original"} · {work.size}
+            {typeLabel(work)} · {work.size}
           </span>
-          <span className="shrink-0 font-semibold text-foreground">{work.status === "sold" ? "Collected" : `${taka(work.price)} →`}</span>
+          <span className="shrink-0 font-semibold text-foreground">{work.status === "sold" ? availabilityLabel(work) : `${taka(work.price)} →`}</span>
         </span>
       </Link>
       <div className="flex flex-wrap items-center gap-6">

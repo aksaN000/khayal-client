@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { artistOf, CONDITION_LABEL, type Listing, taka, thumbOf } from "@/lib/listing";
+import { artistOf, CONDITION_LABEL, type Listing, taka, thumbOf, availabilityLabel } from "@/lib/listing";
 import { cn } from "@/lib/utils";
 
 export default function ArtworkCard({ listing, priority = false }: { listing: Listing; priority?: boolean }) {
@@ -43,7 +43,7 @@ export default function ArtworkCard({ listing, priority = false }: { listing: Li
           <span className="rounded-full border px-2 py-px text-xs">{CONDITION_LABEL[listing.condition]}</span>
         </p>
         <p className="text-[13px]">
-          {listing.kind === "print" ? `Fine-art print${listing.edition ? `, ${listing.edition}` : ""}` : listing.medium} · {listing.location}
+          {listing.kind === "print" ? availabilityLabel(listing) : listing.medium} · {listing.location}
         </p>
         <Link
           href={`/listings/${listing._id}`}

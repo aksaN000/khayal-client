@@ -19,7 +19,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { CONDITION_LABEL, type Listing, type ListingStatus, type Page, sizeLabel, taka, thumbOf } from "@/lib/listing";
+import { CONDITION_LABEL, type Listing, type ListingStatus, type Page, sizeLabel, taka, thumbOf, availabilityLabel, typeLabel } from "@/lib/listing";
 import { useApiData } from "@/lib/use-api-data";
 import { sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
@@ -142,7 +142,7 @@ export default function MyWorks() {
                         <span className="block max-w-[18rem] truncate font-display text-lg italic xl:max-w-[26rem]" title={work.title}>{work.title}</span>
                         <span className="block truncate text-xs text-muted-foreground">
                           {work.category.name}
-                          {work.edition ? ` · print ${work.edition}` : ""}
+                          {work.kind === "print" ? ` · ${availabilityLabel(work)}` : ""}
                         </span>
                         {work.status === "rejected" && work.rejectionReason && (
                           <span className="mt-1 block max-w-sm text-xs text-destructive">Reason: {work.rejectionReason}</span>
@@ -210,7 +210,8 @@ export default function MyWorks() {
                 ["Price", taka(open.price)],
                 ["You receive", taka(open.price * 0.88)],
                 ["Delivery fee", taka(open.deliveryFee)],
-                ["Type", open.kind === "print" ? `Fine-art print ${open.edition ?? ""}` : "One original"],
+                ["Type", typeLabel(open)],
+                ["Availability", availabilityLabel(open)],
                 ["Medium", open.medium],
                 ["Size", sizeLabel(open)],
                 ["Framed", open.framed ? "Yes" : "No"],

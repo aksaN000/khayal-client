@@ -20,7 +20,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { CONDITION_LABEL, type Listing, type ListingStatus, type Page, SORT_OPTIONS, sizeLabel, taka, thumbOf } from "@/lib/listing";
+import { CONDITION_LABEL, type Listing, type ListingStatus, type Page, SORT_OPTIONS, sizeLabel, taka, thumbOf, availabilityLabel, typeLabel } from "@/lib/listing";
 import { useApiData } from "@/lib/use-api-data";
 import { sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
@@ -267,7 +267,8 @@ export default function AdminWorks() {
                 ["Price", taka(open.price)],
                 ["Studio receives", taka(open.price * 0.88)],
                 ["Delivery fee", taka(open.deliveryFee)],
-                ["Type", open.kind === "print" ? `Fine-art print ${open.edition ?? ""}` : "One original"],
+                ["Type", typeLabel(open)],
+                ["Availability", availabilityLabel(open)],
                 ["Medium", open.medium],
                 ["Size", sizeLabel(open)],
                 ["Framed", open.framed ? "Yes" : "No"],

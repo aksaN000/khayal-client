@@ -79,7 +79,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ listi
                 {studio}
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
-                {listing.kind === "print" ? `Fine-art print ${listing.edition ?? ""}` : "One original"} · {sizeLabel(listing)} · {listing.framed ? "framed" : "unframed"}
+                {listing.kind === "print" ? `Fine-art print, edition of ${listing.editionSize}, numbered when you pay` : "One original"} · {sizeLabel(listing)} · {listing.framed ? "framed" : "unframed"}
               </p>
             </div>
             <dl className="flex flex-col gap-2 border-t pt-4 text-[15px]">

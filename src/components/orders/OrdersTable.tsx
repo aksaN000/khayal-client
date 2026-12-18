@@ -208,7 +208,7 @@ export default function OrdersTable({ side, fullPageBase }: { side: OrderSide; f
                             <span className="block max-w-[16rem] truncate font-display text-lg italic" title={order.listing.title}>
                               {order.listing.title}
                             </span>
-                            <span className="block truncate text-xs text-muted-foreground">{side === "buyer" ? order.seller.businessName ?? order.seller.name : order.listing.kind === "print" ? `Print ${order.listing.edition ?? ""}` : "Original"}</span>
+                            <span className="block truncate text-xs text-muted-foreground">{side === "buyer" ? order.seller.businessName ?? order.seller.name : order.listing.kind === "print" ? (order.listing.edition ? `Print no. ${order.listing.edition}` : "Print") : "Original"}</span>
                           </span>
                         </div>
                       </td>

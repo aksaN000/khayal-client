@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApiError } from "@/lib/api";
 import { taka } from "@/lib/listing";
-import { METHOD_LABEL, type Order, orderCode, type Payment, when } from "@/lib/order";
+import { METHOD_LABEL, type Order, orderCode, type Payment, when, orderPrintLabel } from "@/lib/order";
 import { currentUser } from "@/lib/require-role";
 import { serverFetch } from "@/lib/server-api";
 import PrintButton from "./PrintButton";
@@ -75,7 +75,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         <section className="py-8">
           <p className="font-display text-2xl italic">{order.listing.title}</p>
           <p className="text-sm text-muted-foreground">
-            {order.listing.kind === "print" ? `Fine-art print ${order.listing.edition ?? ""}` : "One original work"}
+            {orderPrintLabel(order.listing)}
             {order.listing.artist ? `, after an original by ${order.listing.artist}` : ""}
           </p>
           <dl className="mt-6 text-[15px]">

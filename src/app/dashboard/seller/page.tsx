@@ -60,11 +60,11 @@ export default async function SellerOverview({ searchParams }: { searchParams: P
         <KpiCard icon={Palette} label="Works added" value={String(data.kpis.works.current)} metric={data.kpis.works} range={data.range} info={`Works you sent for review in the ${period}.`} href="/dashboard/seller/listings" />
         <div className="flex flex-col gap-3 border bg-card p-5">
           <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            Views and sales <InfoTip text="All-time views of your live and sold works, and how many of those works found a home." />
+            Views and sales <InfoTip text="All-time views of your live and sold works, and how many prints were collected." />
           </span>
           <p className="font-display text-4xl leading-none">{data.totals.views.toLocaleString("en-IN")}</p>
           <p className="text-xs text-muted-foreground">
-            {data.totals.sold} collected · {conversion.toFixed(2)}% of views became sales · {data.totals.live} live works worth {taka(data.totals.liveValue)}
+            {data.totals.sold} prints collected · {conversion.toFixed(2)}% of views became sales · {data.totals.live} live works worth {taka(data.totals.liveValue)}
           </p>
         </div>
       </div>
@@ -97,7 +97,7 @@ export default async function SellerOverview({ searchParams }: { searchParams: P
                   </span>
                   <span className="shrink-0 text-right text-sm">
                     <span className="block font-medium">{work.views.toLocaleString("en-IN")} views</span>
-                    <span className="block text-muted-foreground">{work.status === "sold" ? "Collected" : taka(work.price)}</span>
+                    <span className="block text-muted-foreground">{work.status === "sold" ? "All collected" : taka(work.price)}</span>
                   </span>
                 </li>
               ))}

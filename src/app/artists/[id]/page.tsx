@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 const TABS = [
   { key: "works", label: "Works" },
   { key: "studio", label: "Studio" },
-  { key: "sold", label: "Collected" },
+  { key: "sold", label: "Sold out" },
   { key: "reviews", label: "Reviews" },
 ] as const;
 
@@ -95,8 +95,8 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
               <span className="block font-display text-3xl">{artist.availableCount}</span>
             </div>
             <div>
-              <span className="block text-sm text-muted-foreground">Collected</span>
-              <span className="block font-display text-3xl">{artist.soldCount}</span>
+              <span className="block text-sm text-muted-foreground">Prints collected</span>
+              <span className="block font-display text-3xl">{artist.collectedCount ?? artist.soldCount}</span>
             </div>
             {profile && (
               <FollowLists
@@ -211,7 +211,7 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
       <section className="py-12">
         {!works || works.items.length === 0 ? (
           <p className="bg-mat p-10 text-center text-muted-foreground">
-            {active === "sold" ? "No works from this studio have been collected yet." : "This studio has no works on offer right now."}
+            {active === "sold" ? "No edition from this studio has been fully collected yet." : "This studio has no works on offer right now."}
           </p>
         ) : (
           <div className="flex flex-col gap-12">

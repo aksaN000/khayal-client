@@ -16,7 +16,7 @@ export type Order = {
   listingId: string;
   buyer: { name: string; email: string };
   seller: { name: string; businessName: string | null };
-  listing: { title: string; image: string; kind: "original" | "print"; edition: string | null; artist: string | null };
+  listing: { title: string; image: string; kind: "original" | "print"; edition: string | null; editionSize?: number | null; artist: string | null };
   price: number;
   deliveryFee: number;
   amount: number;
@@ -115,4 +115,10 @@ export function problemWindowOpen(order: Order) {
 export function deadline(from: string | null, days: number) {
   if (!from) return null;
   return new Date(new Date(from).getTime() + days * 24 * 3600 * 1000).toISOString();
+}
+
+export function orderPrintLabel(listing: { kind: "original" | "print"; edition: string | null; editionSize?: number | null }) {
+  if (listing.kind !== "print") return "One original work";
+  if (listing.edition) return `Fine-art print no. ${listing.edition}`;
+  return `Fine-art print${listing.editionSize ? `, edition of ${listing.editionSize}` : ""}, numbered when paid`;
 }

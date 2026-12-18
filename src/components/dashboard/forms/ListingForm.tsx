@@ -48,14 +48,14 @@ const schema = z
     depthCm: z.number().positive().max(500).nullable(),
     year: z.number().int().min(1500, "Enter a real year").max(year, "The year cannot be in the future").nullable(),
     framed: z.boolean(),
-    edition: z.string().trim(),
+    editionSize: z.number().int("Use a whole number").min(2, "An edition has at least 2 prints").max(500, "Keep the edition to 500 prints or fewer").nullable(),
     price: num("Enter a price").int("Use a whole number of taka").min(100, "The price must be at least 100 taka").max(10_000_000),
     deliveryFee: num("Enter the delivery fee").int().min(0).max(5000),
     location: z.string().trim().min(2, "Enter where the work is").max(60),
   })
-  .refine((value) => value.kind === "original" || /^\d+\s*\/\s*\d+$/.test(value.edition), {
-    message: "Write the edition like 7/25",
-    path: ["edition"],
+  .refine((value) => value.kind === "original" || Boolean(value.editionSize), {
+    message: "Enter how many prints are in the edition",
+    path: ["editionSize"],
   })
   .superRefine((value, ctx) => {
     if (value.categoryId !== NEW_CATEGORY) return;
@@ -98,7 +98,7 @@ export default function ListingForm({ categories, listing, defaultLocation }: { 
       depthCm: listing?.depthCm ?? null,
       year: listing?.year ?? year,
       framed: listing?.framed ?? false,
-      edition: listing?.edition ?? "",
+      editionSize: listing?.editionSize ?? 25,
       price: listing?.price ?? (undefined as unknown as number),
       deliveryFee: listing?.deliveryFee ?? 150,
       location: listing?.location ?? defaultLocation ?? "",
@@ -122,14 +122,14 @@ export default function ListingForm({ categories, listing, defaultLocation }: { 
     const { newCategory: suggested, categoryId: chosen, ...rest } = values;
     const all: Record<string, unknown> = {
       ...rest,
-      edition: values.kind === "print" ? values.edition.replace(/\s/g, "") : null,
+      editionSize: values.kind === "print" ? values.editionSize : null,
       ...(chosen === NEW_CATEGORY ? { newCategory: suggested } : { categoryId: chosen }),
     };
     try {
       if (listing) {
         const dirty = form.formState.dirtyFields as Record<string, unknown>;
         const changed = Object.fromEntries(
-          Object.entries(all).filter(([key]) => dirty[key] || (key === "edition" && dirty.kind) || (key === "newCategory" && dirty.categoryId) || (key === "categoryId" && dirty.categoryId)),
+          Object.entries(all).filter(([key]) => dirty[key] || (key === "editionSize" && dirty.kind) || (key === "newCategory" && dirty.categoryId) || (key === "categoryId" && dirty.categoryId)),
         );
         if (Object.keys(changed).length === 0) {
           toast.info("Nothing was changed");
@@ -276,7 +276,20 @@ export default function ListingForm({ categories, listing, defaultLocation }: { 
               </Field>
             )}
           />
-          {kind === "print" && <TextField control={form.control} name="edition" label="Edition number" placeholder="7/25" />}
+          {kind === "print" && (
+            <TextField
+              control={form.control}
+              name="editionSize"
+              label="Prints in the edition"
+              type="number"
+              min={2}
+              description={
+                listing?.kind === "print" && listing.editionSize
+                  ? `${listing.editionSize - listing.stock} already collected. Each buyer gets the next number.`
+                  : "Each buyer gets the next number, like 1/25, 2/25."
+              }
+            />
+          )}
         </div>
 
         <FieldSeparator>Price and delivery</FieldSeparator>

@@ -6,19 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { StatusBadge } from "@/components/dashboard/ui";
 import { taka } from "@/lib/listing";
-import {
-  CONFIRM_WITHIN_DAYS,
-  deadline,
-  METHOD_LABEL,
-  ORDER_STATUS,
-  type Order,
-  orderCode,
-  type OrderSide,
-  PAYMENT_STATUS,
-  problemWindowOpen,
-  SHIP_WITHIN_DAYS,
-  when,
-} from "@/lib/order";
+import { CONFIRM_WITHIN_DAYS, deadline, METHOD_LABEL, ORDER_STATUS, type Order, orderCode, type OrderSide, PAYMENT_STATUS, problemWindowOpen, SHIP_WITHIN_DAYS, when, orderPrintLabel } from "@/lib/order";
 import { cn } from "@/lib/utils";
 import OrderActionDialog, { type ActionKind } from "./OrderActions";
 
@@ -187,7 +175,7 @@ export default function OrderView({ order, side, onChange, compact }: { order: O
                 {order.listing.artist ? `After ${order.listing.artist} · ` : ""}
                 {studio}
               </span>
-              <span className="block text-sm text-muted-foreground">{order.listing.kind === "print" ? `Fine-art print ${order.listing.edition ?? ""}` : "One original"}</span>
+              <span className="block text-sm text-muted-foreground">{orderPrintLabel(order.listing)}</span>
             </span>
           </Link>
         </Section>

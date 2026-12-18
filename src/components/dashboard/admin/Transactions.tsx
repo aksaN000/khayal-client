@@ -43,9 +43,9 @@ export default function Transactions() {
       {data && (
         <div className="grid gap-4 sm:grid-cols-3">
           {[
-            ["Collected", taka(data.sums.amount), "All payments matching these filters"],
+            ["Received", taka(data.sums.amount), "All payments matching these filters"],
             ["Refunded", taka(data.sums.refunded), "Sent back through the same gateway"],
-            ["Net", taka(data.sums.amount - data.sums.refunded), "Collected minus refunds"],
+            ["Net", taka(data.sums.amount - data.sums.refunded), "Received minus refunds"],
           ].map(([label, value, hint]) => (
             <div key={label} className="border bg-card p-5">
               <p className="text-sm text-muted-foreground">{label}</p>
