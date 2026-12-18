@@ -6,6 +6,7 @@ import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import ArtworkImagesField from "@/components/forms/ArtworkImagesField";
+import DraftWithRubai from "./DraftWithRubai";
 import TextField from "@/components/forms/TextField";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field";
@@ -35,7 +36,7 @@ const schema = z
     title: z.string().trim().min(3, "The title must be at least 3 characters").max(100),
     description: z.string().trim().min(20, "Describe the work in at least 20 characters").max(3000),
     images: z
-      .array(z.object({ url: z.string(), thumb: z.string().optional(), width: z.number().optional(), height: z.number().optional() }))
+      .array(z.object({ url: z.string(), thumb: z.string().optional(), zoom: z.string().optional(), width: z.number().optional(), height: z.number().optional(), alt: z.string().max(200).optional() }))
       .min(1, "Add at least one photo of the work"),
     categoryId: z.string().min(1, "Choose a category"),
     newCategory: z.string().trim(),
@@ -104,6 +105,9 @@ export default function ListingForm({ categories, listing, defaultLocation }: { 
     },
   });
   const kind = form.watch("kind");
+  const images = form.watch("images");
+  const title = form.watch("title");
+  const medium = form.watch("medium");
   const price = form.watch("price");
   const categoryId = form.watch("categoryId");
   const newCategory = form.watch("newCategory");
@@ -167,7 +171,24 @@ export default function ListingForm({ categories, listing, defaultLocation }: { 
           )}
         />
         <TextField control={form.control} name="title" label="Title" placeholder="Monsoon over the Buriganga" />
-        <TextField control={form.control} name="description" label="About this work" multiline placeholder="What inspired it, how you made it, anything a collector should know." />
+        <div className="flex flex-col gap-2">
+          <TextField control={form.control} name="description" label="About this work" multiline placeholder="What inspired it, how you made it, anything a collector should know." />
+          <DraftWithRubai
+            imageUrl={images[0]?.url ?? null}
+            title={title}
+            medium={medium}
+            onDraft={({ description, altText }) => {
+              const before = { description: form.getValues("description"), images: form.getValues("images") };
+              form.setValue("description", description, { shouldDirty: true, shouldValidate: true });
+              form.setValue("images", images.map((image, i) => (i === 0 ? { ...image, alt: altText } : image)), { shouldDirty: true });
+              return () => {
+                form.setValue("description", before.description, { shouldDirty: true, shouldValidate: true });
+                form.setValue("images", before.images, { shouldDirty: true });
+              };
+            }}
+          />
+          {images[0]?.alt && <p className="text-xs text-muted-foreground">Alt text for the first photo: {images[0].alt}</p>}
+        </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
           <Controller
