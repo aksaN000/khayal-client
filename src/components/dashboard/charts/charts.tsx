@@ -86,3 +86,59 @@ export function DonutChart({ data }: { data: { name: string; value: number }[] }
     </ChartContainer>
   );
 }
+
+function pointLabel(t: string, unit: string) {
+  const date = new Date(`${t}T00:00:00Z`);
+  if (unit === "month") return date.toLocaleString("en-GB", { month: "short", timeZone: "UTC" });
+  return date.toLocaleString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+}
+
+export function TrendChart({ data, unit, label, money = false, bars = false }: { data: { t: string; v: number }[]; unit: string; label: string; money?: boolean; bars?: boolean }) {
+  const config = { v: { label, color: "var(--chart-1)" } } satisfies ChartConfig;
+  const format = (value: number) => (money ? taka(value) : String(value));
+  const tooltip = (
+    <ChartTooltip
+      content={
+        <ChartTooltipContent
+          labelFormatter={(value) => (unit === "week" ? `Week of ${pointLabel(String(value), "day")}` : pointLabel(String(value), unit))}
+          formatter={(value) => (
+            <span className="flex w-full justify-between gap-4">
+              <span className="text-muted-foreground">{label}</span>
+              <span className="font-medium">{format(Number(value))}</span>
+            </span>
+          )}
+        />
+      }
+    />
+  );
+  const axes = (
+    <>
+      <CartesianGrid vertical={false} />
+      <XAxis dataKey="t" tickFormatter={(value: string) => pointLabel(value, unit)} tickLine={false} axisLine={false} tickMargin={8} minTickGap={24} />
+      <YAxis tickFormatter={money ? compact : undefined} allowDecimals={false} tickLine={false} axisLine={false} width={money ? 44 : 32} />
+    </>
+  );
+  return (
+    <ChartContainer config={config} className="h-64 w-full">
+      {bars ? (
+        <BarChart data={data} margin={{ left: 4, right: 8, top: 8 }}>
+          {axes}
+          {tooltip}
+          <Bar dataKey="v" fill="var(--color-v)" radius={[3, 3, 0, 0]} />
+        </BarChart>
+      ) : (
+        <AreaChart data={data} margin={{ left: 4, right: 8, top: 8 }}>
+          <defs>
+            <linearGradient id={`trend-${label.replace(/\W/g, "")}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor="var(--color-v)" stopOpacity={0.3} />
+              <stop offset="95%" stopColor="var(--color-v)" stopOpacity={0.02} />
+            </linearGradient>
+          </defs>
+          {axes}
+          {tooltip}
+          <Area type="monotone" dataKey="v" stroke="var(--color-v)" strokeWidth={2} fill={`url(#trend-${label.replace(/\W/g, "")})`} />
+        </AreaChart>
+      )}
+    </ChartContainer>
+  );
+}
