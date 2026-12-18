@@ -82,7 +82,7 @@ export default function Wishlist() {
               </button>
               {isSold && (
                 <Link href={`/artists/${work.sellerId}`} className="mt-1 block text-xs text-primary hover:underline">
-                  See more from this studio
+                  {work.seller.businessName ? "See more from this studio" : `See more from ${work.seller.name}`}
                 </Link>
               )}
             </li>

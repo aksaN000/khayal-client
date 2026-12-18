@@ -50,13 +50,14 @@ export function OrderTracker({ order }: { order: Order }) {
 }
 
 function nextStep(order: Order, side: OrderSide) {
+  const party = order.seller.businessName ? "studio" : "artist";
   const shipBy = deadline(order.paidAt, SHIP_WITHIN_DAYS);
   const autoDeliver = deadline(order.shippedAt, CONFIRM_WITHIN_DAYS);
   if (order.status === "pending") return side === "buyer" ? "Payment is not finished yet. The work stays held for you until the timer ends." : "Waiting for the buyer to pay.";
   if (order.status === "confirmed") {
     if (side === "seller") return `Pack and ship by ${when(shipBy!)}. If it is not marked shipped by then, the order is cancelled and the buyer refunded automatically.`;
-    if (side === "buyer") return `The studio ships by ${when(shipBy!)}. Until it ships you can cancel for a full refund.`;
-    return `The studio must ship by ${when(shipBy!)}.`;
+    if (side === "buyer") return `The ${party} ships by ${when(shipBy!)}. Until it ships you can cancel for a full refund.`;
+    return `The ${party} must ship by ${when(shipBy!)}.`;
   }
   if (order.status === "shipped") {
     if (side === "buyer") return `Confirm when it arrives. If you do nothing, it is marked delivered on ${when(autoDeliver!)}.`;
@@ -64,7 +65,7 @@ function nextStep(order: Order, side: OrderSide) {
   }
   if (order.status === "delivered") {
     if (order.problem && !order.problem.decision) return side === "admin" ? "A problem is open. Read both sides and decide." : "A problem is open. Our team will decide within 2 days.";
-    if (side === "buyer") return order.reviewed ? "All done. Thank you for collecting from a Khayal studio." : "All done. A short review helps the studio and other collectors.";
+    if (side === "buyer") return order.reviewed ? `All done. Thank you for collecting from a Khayal ${party}.` : `All done. A short review helps the ${party} and other collectors.`;
     return "Complete.";
   }
   if (order.status === "cancelled") return "This order was cancelled.";
@@ -97,13 +98,14 @@ const BY: Record<Order["timeline"][number]["by"], string> = { buyer: "Buyer", ar
 export default function OrderView({ order, side, onChange, compact }: { order: Order; side: OrderSide; onChange: () => void; compact?: boolean }) {
   const [action, setAction] = useState<ActionKind | null>(null);
   const studio = order.seller.businessName ?? order.seller.name;
+  const party = order.seller.businessName ? "studio" : "artist";
   const paid = Boolean(order.paidAt);
 
   const actions: { kind: ActionKind | "pay"; label: string; primary?: boolean; danger?: boolean }[] = [];
   if (side === "buyer") {
     if (order.status === "pending" && order.checkoutUrl) actions.push({ kind: "pay", label: "Finish payment", primary: true });
     if (order.status === "shipped") actions.push({ kind: "deliver", label: "It arrived", primary: true });
-    if (order.status === "delivered" && !order.reviewed) actions.push({ kind: "review", label: "Review the studio", primary: true });
+    if (order.status === "delivered" && !order.reviewed) actions.push({ kind: "review", label: `Review the ${party}`, primary: true });
     if (order.status === "confirmed") actions.push({ kind: "cancel", label: "Cancel and refund", danger: true });
     if (problemWindowOpen(order)) actions.push({ kind: "problem", label: "Report a problem", danger: true });
   }
@@ -280,7 +282,7 @@ export default function OrderView({ order, side, onChange, compact }: { order: O
               <span className="min-w-0">
                 <span className="block text-[15px]">{item.note}</span>
                 <span className="block text-xs text-muted-foreground">
-                  {when(item.at)} · {BY[item.by]}
+                  {when(item.at)} · {item.by === "artist" && party === "artist" ? "Artist" : BY[item.by]}
                 </span>
               </span>
             </li>

@@ -7,7 +7,7 @@ import Comments from "./Comments";
 import ReportDialog from "./ReportDialog";
 import { useLoginGate } from "./useLoginGate";
 
-export default function WorkConversation({ listingId, sellerId, appreciationCount }: { listingId: string; sellerId: string; appreciationCount: number }) {
+export default function WorkConversation({ listingId, sellerId, appreciationCount, sellerKind = "studio" }: { listingId: string; sellerId: string; appreciationCount: number; sellerKind?: "studio" | "artist" }) {
   const { session } = useLoginGate();
   const [mine, setMine] = useState<boolean | null>(null);
   const [count, setCount] = useState<number | null>(null);
@@ -29,15 +29,15 @@ export default function WorkConversation({ listingId, sellerId, appreciationCoun
         <h2 className="text-4xl">Questions and notes</h2>
         <p className="text-muted-foreground">
           {count === null || count === 0
-            ? "Public questions about this work, answered by the studio for everyone to see. Answers from the studio are marked."
-            : `${count} message${count === 1 ? "" : "s"} so far. Answers from the studio are marked.`}
+            ? `Public questions about this work, answered by the ${sellerKind} for everyone to see. Answers from the ${sellerKind} are marked.`
+            : `${count} message${count === 1 ? "" : "s"} so far. Answers from the ${sellerKind} are marked.`}
         </p>
         <div className="flex items-center gap-6">
           <AppreciateButton key={String(mine)} targetType="listing" targetId={listingId} count={appreciationCount} appreciated={Boolean(mine)} />
           <ReportDialog targetType="listing" targetId={listingId} ownerId={sellerId} label="Report this work" />
         </div>
       </div>
-      <Comments targetType="listing" targetId={listingId} onCount={setCount} ownerId={sellerId} ownerLabel="Studio" placeholder="Ask the studio a question, or share what this work makes you feel" />
+      <Comments targetType="listing" targetId={listingId} onCount={setCount} ownerId={sellerId} ownerLabel={sellerKind === "studio" ? "Studio" : "Artist"} placeholder={`Ask the ${sellerKind} a question, or share what this work makes you feel`} />
     </section>
   );
 }

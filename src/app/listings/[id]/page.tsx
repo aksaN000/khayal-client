@@ -9,7 +9,7 @@ import ArtworkViewer from "@/components/art/ArtworkViewer";
 import WorkConversation from "@/components/community/WorkConversation";
 import SaveButton from "@/components/art/SaveButton";
 import { ApiError, apiFetch } from "@/lib/api";
-import { artistOf, CONDITION_LABEL, type Listing, type Page, sizeLabel, taka, availabilityLabel } from "@/lib/listing";
+import { artistOf, CONDITION_LABEL, type Listing, type Page, sizeLabel, taka, availabilityLabel, sellerKind } from "@/lib/listing";
 import { getServerSession, serverFetch } from "@/lib/server-api";
 import { initials } from "@/lib/utils";
 
@@ -60,6 +60,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const sold = listing.status === "sold";
   const live = listing.status === "approved";
   const studio = listing.seller.businessName ?? listing.seller.name;
+  const kind = sellerKind(listing.seller);
   const original = listing.original;
   const sqInch = (listing.widthCm * listing.heightCm) / 6.4516;
 
@@ -99,7 +100,9 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
             </span>
             <span className="flex flex-col">
               <span className="font-semibold">{studio}</span>
-              <span className="text-sm text-muted-foreground">Verified studio · {listing.seller.city ?? listing.location}</span>
+              <span className="text-sm text-muted-foreground">
+                {kind === "studio" ? "Verified studio" : "Verified artist"} · {listing.seller.city ?? listing.location}
+              </span>
             </span>
           </Link>
 
@@ -201,7 +204,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
             </li>
             <li className="flex gap-3">
               <PackageCheck className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden />
-              Payment is held safely and confirmed with the payment gateway before the studio ships.
+              Payment is held safely and confirmed with the payment gateway before the {kind} ships.
             </li>
           </ul>
         </div>
@@ -212,14 +215,14 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
         <p className="max-w-2xl text-[17px] leading-relaxed text-muted-foreground">{listing.description}</p>
       </section>
 
-      <WorkConversation listingId={listing._id} sellerId={listing.sellerId} appreciationCount={listing.appreciationCount ?? 0} />
+      <WorkConversation listingId={listing._id} sellerId={listing.sellerId} sellerKind={kind} appreciationCount={listing.appreciationCount ?? 0} />
 
       {fromStudio && fromStudio.items.length > 0 && (
         <section className="border-t py-16">
           <div className="mb-10 flex flex-wrap items-baseline justify-between gap-4">
             <h2 className="text-4xl">More from {studio}</h2>
             <Link href={`/artists/${listing.sellerId}`} className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
-              Visit the studio
+              {kind === "studio" ? "Visit the studio" : `Visit ${studio}'s page`}
             </Link>
           </div>
           <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">

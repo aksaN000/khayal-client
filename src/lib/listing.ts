@@ -93,3 +93,5 @@ export function availabilityLabel(work: EditionInfo) {
   const left = work.stock ?? 0;
   return left <= 3 ? `Only ${left} left` : `${left} of ${work.editionSize} left`;
 }
+
+export const sellerKind = (seller: { businessName?: string | null }) => (seller.businessName ? "studio" : "artist");

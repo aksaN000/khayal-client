@@ -103,6 +103,7 @@ export default function OrderActionDialog({ order, kind, onClose, onDone }: { or
   };
 
   const base = `/orders/${order._id}`;
+  const party = order.seller.businessName ? "studio" : "artist";
   const textOk = (min: number) => text.trim().length >= min;
   const amountNumber = Number(amount);
   const amountOk = Number.isInteger(amountNumber) && amountNumber > 0 && amountNumber <= remaining;
@@ -150,11 +151,11 @@ export default function OrderActionDialog({ order, kind, onClose, onDone }: { or
         open
         onClose={close}
         title="Did the work arrive?"
-        description={`Confirm only once "${order.listing.title}" is in your hands. You will still have 48 hours to report a problem, and you can then review the studio.`}
+        description={`Confirm only once "${order.listing.title}" is in your hands. You will still have 48 hours to report a problem, and you can then review the ${party}.`}
         confirm="Yes, it arrived"
         busy={busy}
         valid
-        onConfirm={() => run(`${base}/deliver`, "PATCH", undefined, "Thank you for confirming. You can now review the studio.")}
+        onConfirm={() => run(`${base}/deliver`, "PATCH", undefined, `Thank you for confirming. You can now review the ${party}.`)}
       />
     );
   }
@@ -165,7 +166,7 @@ export default function OrderActionDialog({ order, kind, onClose, onDone }: { or
         open
         onClose={close}
         title="Cancel this order?"
-        description={`The studio has not shipped it yet, so you get the full ${taka(order.amount)} back through the same payment method, and the work becomes available to others.`}
+        description={`The ${party} has not shipped it yet, so you get the full ${taka(order.amount)} back through the same payment method, and the work becomes available to others.`}
         confirm="Cancel and refund"
         danger
         busy={busy}
@@ -181,11 +182,11 @@ export default function OrderActionDialog({ order, kind, onClose, onDone }: { or
         open
         onClose={close}
         title={`Review ${order.seller.businessName ?? order.seller.name}`}
-        description="Your review appears on the studio page and helps other collectors. One review per order."
+        description={`Your review appears on the ${party === "studio" ? "studio page" : "artist's profile"} and helps other collectors. One review per order.`}
         confirm="Post review"
         busy={busy}
         valid={rating > 0 && textOk(10)}
-        onConfirm={() => run("/reviews", "POST", { orderId: order._id, rating, comment: text.trim() }, "Thank you. Your review is on the studio page.")}
+        onConfirm={() => run("/reviews", "POST", { orderId: order._id, rating, comment: text.trim() }, `Thank you. Your review is on the ${party === "studio" ? "studio page" : "artist's profile"}.`)}
       >
         <div className="flex flex-col gap-2">
           <Label>Your rating</Label>
@@ -199,7 +200,7 @@ export default function OrderActionDialog({ order, kind, onClose, onDone }: { or
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="review">What was it like?</Label>
-          <Textarea id="review" rows={4} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} placeholder="How it looks in person, the packing, talking with the studio..." />
+          <Textarea id="review" rows={4} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} placeholder={`How it looks in person, the packing, talking with the ${party}...`} />
           <Hint error={text.length > 0 && !textOk(10)}>At least 10 characters.</Hint>
         </div>
       </Shell>
@@ -212,12 +213,12 @@ export default function OrderActionDialog({ order, kind, onClose, onDone }: { or
         open
         onClose={close}
         title="Report a problem"
-        description="Tell us what is wrong and add photos. The studio can reply, and our team decides on a full, partial or no refund within 2 days."
+        description={`Tell us what is wrong and add photos. The ${party} can reply, and our team decides on a full, partial or no refund within 2 days.`}
         confirm="Send report"
         danger
         busy={busy}
         valid={textOk(15) && photos.length > 0}
-        onConfirm={() => run(`${base}/problem`, "POST", { reason: text.trim(), photos: photos.map((p) => p.url) }, "Problem reported. The studio can reply, and our team will decide.")}
+        onConfirm={() => run(`${base}/problem`, "POST", { reason: text.trim(), photos: photos.map((p) => p.url) }, `Problem reported. The ${party} can reply, and our team will decide.`)}
       >
         <div className="flex flex-col gap-2">
           <Label htmlFor="reason">What is wrong?</Label>
@@ -282,7 +283,7 @@ export default function OrderActionDialog({ order, kind, onClose, onDone }: { or
         open
         onClose={close}
         title="Decide on the problem"
-        description="Read the buyer's report, the photos and the studio's reply. Your note is shown to both sides."
+        description={`Read the buyer's report, the photos and the ${party}'s reply. Your note is shown to both sides.`}
         confirm="Save decision"
         busy={busy}
         valid={textOk(10) && (outcome !== "partial" || amountOk)}

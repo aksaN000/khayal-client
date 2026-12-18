@@ -197,7 +197,7 @@ export default function PostCard({ post: initial, onDeleted, onPinned, expanded 
             )}
             <span className="min-w-0">
               <span className="block truncate font-display text-lg italic text-foreground">{post.linkedListing.title}</span>
-              {post.linkedListing.status === "sold" ? "All collected" : "Available from this studio"}
+              {post.linkedListing.status === "sold" ? "All collected" : author.type === "studio" ? "Available from this studio" : "Available from this artist"}
             </span>
           </span>
           <span className="shrink-0 font-semibold text-foreground">{post.linkedListing.status === "sold" ? "See the work →" : `${taka(post.linkedListing.price)} →`}</span>

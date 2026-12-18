@@ -45,7 +45,7 @@ export default function MyReviews() {
         ) : !reviews.data ? (
           <div className="h-40 animate-pulse bg-soft" />
         ) : reviews.data.items.length === 0 ? (
-          <EmptyState icon={Star} title="No reviews yet" text="After a work is delivered you can review the studio. One review per order, shown on the studio page." />
+          <EmptyState icon={Star} title="No reviews yet" text="After a work is delivered you can review the studio or artist. One review per order, shown on their page." />
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {reviews.data.items.map((review) => (
