@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import ArtworkCard from "@/components/art/ArtworkCard";
 import ArtworkViewer from "@/components/art/ArtworkViewer";
+import WorkConversation from "@/components/community/WorkConversation";
 import SaveButton from "@/components/art/SaveButton";
 import { ApiError, apiFetch } from "@/lib/api";
 import { artistOf, CONDITION_LABEL, type Listing, type Page, sizeLabel, taka } from "@/lib/listing";
@@ -203,6 +204,8 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
         <h2 className="text-4xl">About this work</h2>
         <p className="max-w-2xl text-[17px] leading-relaxed text-muted-foreground">{listing.description}</p>
       </section>
+
+      <WorkConversation listingId={listing._id} sellerId={listing.sellerId} appreciationCount={listing.appreciationCount ?? 0} />
 
       {fromStudio && fromStudio.items.length > 0 && (
         <section className="border-t py-16">

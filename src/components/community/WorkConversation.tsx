@@ -1,0 +1,41 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { authedFetch } from "@/lib/use-api";
+import AppreciateButton from "./AppreciateButton";
+import Comments from "./Comments";
+import ReportDialog from "./ReportDialog";
+import { useLoginGate } from "./useLoginGate";
+
+export default function WorkConversation({ listingId, sellerId, appreciationCount }: { listingId: string; sellerId: string; appreciationCount: number }) {
+  const { session } = useLoginGate();
+  const [mine, setMine] = useState<boolean | null>(null);
+  const [count, setCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!session) return;
+    let active = true;
+    authedFetch<string[]>(`/appreciations/mine?targetType=listing&ids=${listingId}`)
+      .then((ids) => active && setMine(ids.includes(listingId)))
+      .catch(() => null);
+    return () => {
+      active = false;
+    };
+  }, [session, listingId]);
+
+  return (
+    <section id="comments" className="grid scroll-mt-24 gap-10 border-t py-16 lg:grid-cols-[1fr_1.4fr]">
+      <div className="flex flex-col gap-4">
+        <h2 className="text-4xl">Conversation</h2>
+        <p className="text-muted-foreground">
+          {count === null ? "Ask the studio a question or share what this work makes you feel." : count === 0 ? "No comments yet. Ask the studio a question or share what this work makes you feel." : `${count} comment${count === 1 ? "" : "s"} so far.`}
+        </p>
+        <div className="flex items-center gap-6">
+          <AppreciateButton key={String(mine)} targetType="listing" targetId={listingId} count={appreciationCount} appreciated={Boolean(mine)} />
+          <ReportDialog targetType="listing" targetId={listingId} ownerId={sellerId} label="Report this work" />
+        </div>
+      </div>
+      <Comments targetType="listing" targetId={listingId} onCount={setCount} />
+    </section>
+  );
+}
