@@ -1,0 +1,195 @@
+"use client";
+
+import { BadgeCheck, CornerDownRight, Trash2 } from "lucide-react";
+import Image from "next/image";
+import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
+import { apiFetch } from "@/lib/api";
+import { ago, type Comment } from "@/lib/community";
+import { sendJson } from "@/lib/use-api";
+import { cn, initials } from "@/lib/utils";
+import ReportDialog from "./ReportDialog";
+import { useLoginGate } from "./useLoginGate";
+
+function Composer({ placeholder, onSend, autoFocus, onCancel }: { placeholder: string; onSend: (text: string) => Promise<boolean>; autoFocus?: boolean; onCancel?: () => void }) {
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const send = async () => {
+    if (!text.trim() || busy) return;
+    setBusy(true);
+    if (await onSend(text.trim())) setText("");
+    setBusy(false);
+  };
+  return (
+    <div className="flex items-end gap-2">
+      <textarea
+        value={text}
+        onChange={(event) => setText(event.target.value.slice(0, 1000))}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            send();
+          }
+          if (event.key === "Escape") onCancel?.();
+        }}
+        autoFocus={autoFocus}
+        rows={1}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        className="block max-h-32 min-h-11 flex-1 resize-none rounded-[22px] border bg-background px-4 py-2.5 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      />
+      {onCancel && (
+        <button type="button" onClick={onCancel} className="h-11 rounded-full px-3 text-sm text-muted-foreground hover:text-foreground">
+          Cancel
+        </button>
+      )}
+      <button type="button" onClick={send} disabled={!text.trim() || busy} className="h-11 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-40">
+        {busy ? "..." : "Send"}
+      </button>
+    </div>
+  );
+}
+
+function Avatar({ name, image }: { name: string; image: string | null }) {
+  return (
+    <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-soft text-xs font-semibold">
+      {image ? <Image src={image} alt="" fill sizes="36px" className="object-cover" /> : initials(name)}
+    </span>
+  );
+}
+
+function Row({
+  comment,
+  nested,
+  canDelete,
+  canReport,
+  onReply,
+  onRemove,
+}: {
+  comment: Comment;
+  nested?: boolean;
+  canDelete: boolean;
+  canReport: boolean;
+  onReply: () => void;
+  onRemove: () => void;
+}) {
+  return (
+    <li className={cn("flex gap-3", nested && "ml-12")}>
+      <Avatar name={comment.author.name} image={comment.author.image} />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm">
+          <span className="font-semibold">{comment.author.name}</span>
+          {comment.author.isArtist && <BadgeCheck className="ml-1 inline size-3.5 text-primary" aria-label="Verified artist" />}
+          <span className="ml-2 text-xs text-muted-foreground">{ago(comment.createdAt)}</span>
+        </p>
+        <p className="mt-0.5 whitespace-pre-line text-[15px] leading-relaxed">{comment.text}</p>
+        <div className="mt-1 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+          {!nested && (
+            <button type="button" onClick={onReply} className="flex items-center gap-1 hover:text-foreground">
+              <CornerDownRight className="size-3.5" aria-hidden /> Reply
+            </button>
+          )}
+          {canDelete && (
+            <button type="button" onClick={onRemove} className="flex items-center gap-1 hover:text-destructive">
+              <Trash2 className="size-3.5" aria-hidden /> Delete
+            </button>
+          )}
+          {canReport && <ReportDialog targetType="comment" targetId={comment._id} className="text-xs" />}
+        </div>
+      </div>
+    </li>
+  );
+}
+
+export default function Comments({ targetType, targetId, onCount }: { targetType: "post" | "listing"; targetId: string; onCount?: (count: number) => void }) {
+  const { requireLogin, userId, session } = useLoginGate();
+  const [items, setItems] = useState<Comment[] | null>(null);
+  const [replyTo, setReplyTo] = useState<string | null>(null);
+  const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin";
+
+  const load = useCallback(() => {
+    apiFetch<Comment[]>(`/comments?targetType=${targetType}&targetId=${targetId}`)
+      .then((rows) => {
+        setItems(rows);
+        onCount?.(rows.length);
+      })
+      .catch(() => setItems([]));
+  }, [targetType, targetId, onCount]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const send = async (text: string, parentId: string | null) => {
+    if (!requireLogin()) return false;
+    try {
+      await sendJson("/comments", "POST", { targetType, targetId, text, ...(parentId ? { parentId } : {}) });
+      setReplyTo(null);
+      load();
+      return true;
+    } catch (error) {
+      toast.error((error as Error).message);
+      return false;
+    }
+  };
+
+  const remove = async (comment: Comment) => {
+    try {
+      await sendJson(`/comments/${comment._id}`, "DELETE");
+      toast.success("Comment deleted");
+      load();
+    } catch (error) {
+      toast.error((error as Error).message);
+    }
+  };
+
+  const top = (items ?? []).filter((comment) => !comment.parentId);
+  const replies = (id: string) => (items ?? []).filter((comment) => comment.parentId === id);
+
+  return (
+    <section className="flex flex-col gap-5" aria-label="Comments">
+      <Composer placeholder="Add a kind comment" onSend={(text) => send(text, null)} />
+      {items === null ? (
+        <div className="h-16 animate-pulse rounded-lg bg-soft" />
+      ) : top.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No comments yet. Say something kind to start the conversation.</p>
+      ) : (
+        <ul className="flex flex-col gap-5">
+          {top.map((comment) => (
+            <li key={comment._id} className="flex flex-col gap-4">
+              <ul>
+                <Row
+                  comment={comment}
+                  canDelete={comment.authorId === userId || isAdmin}
+                  canReport={Boolean(userId) && comment.authorId !== userId}
+                  onReply={() => requireLogin() && setReplyTo(replyTo === comment._id ? null : comment._id)}
+                  onRemove={() => remove(comment)}
+                />
+              </ul>
+              {replies(comment._id).length > 0 && (
+                <ul className="flex flex-col gap-4">
+                  {replies(comment._id).map((reply) => (
+                    <Row
+                      key={reply._id}
+                      comment={reply}
+                      nested
+                      canDelete={reply.authorId === userId || isAdmin}
+                      canReport={Boolean(userId) && reply.authorId !== userId}
+                      onReply={() => undefined}
+                      onRemove={() => remove(reply)}
+                    />
+                  ))}
+                </ul>
+              )}
+              {replyTo === comment._id && (
+                <div className="ml-12">
+                  <Composer placeholder={`Reply to ${comment.author.name}`} autoFocus onSend={(text) => send(text, comment._id)} onCancel={() => setReplyTo(null)} />
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
