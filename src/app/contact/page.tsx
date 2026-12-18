@@ -1,0 +1,38 @@
+import type { Metadata } from "next";
+import ContactForm from "@/components/contact/ContactForm";
+
+export const metadata: Metadata = { title: "Contact", description: "Questions about a work, an order, or joining Khayal as an artist? Write to us." };
+
+const FAQ = [
+  { q: "Where is my order?", a: "Open My orders in your dashboard to see where your work is, with the studio's photo of the packed parcel." },
+  { q: "How do I join as an artist?", a: "Choose Become an artist in your dashboard and share your studio name, an ID and a few photos of work in progress." },
+  { q: "Is my payment safe?", a: "Payments are confirmed with the payment gateway on our server, and you can cancel for a full refund until a work ships." },
+  { q: "Are the sample studios real?", a: "No. The sample studios and their prints show how Khayal works. Every image is a public-domain museum work, credited on the Image credits page." },
+];
+
+export default function ContactPage() {
+  return (
+    <div className="mx-auto grid max-w-[1240px] gap-14 px-5 pb-16 pt-16 sm:px-8 lg:grid-cols-2">
+      <div className="flex flex-col gap-6">
+        <p className="eyebrow text-muted-foreground">Contact</p>
+        <h1 className="text-5xl leading-tight sm:text-6xl">Come say hello.</h1>
+        <p className="text-[17px] leading-relaxed text-muted-foreground">
+          Questions about a work, an order, or joining as an artist? Write to us and a person on the Khayal team will reply, usually within a day.
+        </p>
+        <p className="border-y py-5 text-[15px]">
+          <span className="font-semibold">Studio</span> <span className="text-muted-foreground">Dhaka, Bangladesh</span>
+        </p>
+        <h2 className="mt-2 text-3xl">Before you write</h2>
+        <dl className="flex flex-col gap-5">
+          {FAQ.map((item) => (
+            <div key={item.q}>
+              <dt className="font-semibold">{item.q}</dt>
+              <dd className="mt-1 text-[15px] leading-relaxed text-muted-foreground">{item.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <ContactForm />
+    </div>
+  );
+}
