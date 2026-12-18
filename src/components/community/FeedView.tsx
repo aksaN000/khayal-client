@@ -18,7 +18,7 @@ import { useKindSuggestions } from "./useKindSuggestions";
 import { useLoginGate } from "./useLoginGate";
 
 type Person = { _id: string; name: string; image: string | null; businessName: string | null; city?: string | null; followerCount?: number; works?: number; verified?: boolean; reason?: string };
-type FeedPage = { items: FeedItem[]; nextBefore?: string | null; nextPage?: number | null; followingCount?: number };
+type FeedPage = { items: FeedItem[]; nextBefore?: string | null; nextPage?: number | null; followingCount?: number; personal?: boolean };
 
 export default function FeedView() {
   const router = useRouter();
@@ -39,6 +39,7 @@ export default function FeedView() {
   const [following, setFollowing] = useState<Person[]>([]);
   const [suggested, setSuggested] = useState<Person[]>([]);
   const [composer, setComposer] = useState(false);
+  const [personal, setPersonal] = useState(false);
   const [ask, setAsk] = useState("");
 
   const activeTab = tab ?? (user ? "following" : "discover");
@@ -67,6 +68,7 @@ export default function FeedView() {
           return;
         }
         setItems(page.items);
+        setPersonal(Boolean(page.personal));
         setCursor({ before: page.nextBefore ?? null, page: page.nextPage ?? null });
       })
       .catch(() => active && setItems([]));
@@ -277,6 +279,14 @@ export default function FeedView() {
               )}
             </div>
           )}
+          {activeTab === "discover" && personal && items && (
+            <p className="text-xs text-muted-foreground">
+              Ordered by what you appreciate and save.{" "}
+              <Link href={user?.role === "seller" ? "/dashboard/seller/settings#privacy" : "/dashboard/user/settings#privacy"} className="underline-offset-4 hover:underline">
+                Change this in Settings
+              </Link>
+            </p>
+          )}
         </div>
 
         {items === null ? (
@@ -301,7 +311,14 @@ export default function FeedView() {
           <div className="flex flex-col gap-9">
             {items.map((item) =>
               item.type === "post" ? (
-                <PostCard key={`p-${item.post._id}`} post={item.post} onDeleted={() => setItems((current) => (current ?? []).filter((row) => row.type !== "post" || row.post._id !== item.post._id))} />
+                <div key={`p-${item.post._id}`} className="flex flex-col gap-2">
+                  {item.reason && (
+                    <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <Sparkles className="size-3.5 text-primary" aria-hidden /> {item.reason}
+                    </p>
+                  )}
+                  <PostCard post={item.post} onDeleted={() => setItems((current) => (current ?? []).filter((row) => row.type !== "post" || row.post._id !== item.post._id))} />
+                </div>
               ) : (
                 <WorkFeedCard key={`w-${item.work._id}`} work={item.work} />
               ),

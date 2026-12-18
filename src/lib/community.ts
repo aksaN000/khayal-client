@@ -73,7 +73,7 @@ export type FeedWork = {
   at: string;
 };
 
-export type FeedItem = { type: "post"; at: string; post: Post } | { type: "work"; at: string; work: FeedWork };
+export type FeedItem = { type: "post"; at: string; post: Post; reason?: string | null } | { type: "work"; at: string; work: FeedWork };
 
 export type Comment = {
   _id: string;
