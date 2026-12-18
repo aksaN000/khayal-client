@@ -73,7 +73,7 @@ export function taka(amount: number) {
   return `৳${Math.round(amount).toLocaleString("en-IN")}`;
 }
 
-export function artistOf(listing: Listing) {
+export function artistOf(listing: Pick<Listing, "original" | "seller">) {
   return listing.original?.artist ?? listing.seller.name;
 }
 

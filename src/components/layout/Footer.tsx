@@ -20,6 +20,8 @@ const COLUMNS = [
       { href: "/listings", label: "Browse art" },
       { href: "/categories", label: "Categories" },
       { href: "/feed", label: "Community feed" },
+      { href: "/artists", label: "Artists and studios" },
+      { href: "/shows", label: "Online shows" },
       { href: "/rubai", label: "Ask Rubai" },
     ],
   },

@@ -34,6 +34,7 @@ const LINKS = [
   { href: "/categories", label: "Categories" },
   { href: "/feed", label: "Feed" },
   { href: "/artists", label: "Artists" },
+  { href: "/shows", label: "Shows" },
   { href: "/about", label: "About Us" },
   { href: "/contact", label: "Contact" },
 ];

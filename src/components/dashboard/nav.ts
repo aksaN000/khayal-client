@@ -4,6 +4,7 @@ import {
   ChartColumn,
   Flag,
   FolderTree,
+  GalleryHorizontalEnd,
   Heart,
   ImagePlus,
   Inbox,
@@ -90,6 +91,7 @@ export const NAV: Record<Role, { title: string; groups: NavGroup[] }> = {
         items: [
           { href: "/dashboard/admin/listings", label: "Works", icon: Palette, description: "Review, feature or remove works." },
           { href: "/dashboard/admin/categories", label: "Categories", icon: FolderTree, description: "Create, edit and hide categories." },
+          { href: "/dashboard/admin/shows", label: "Shows", icon: GalleryHorizontalEnd, description: "Curate online shows of works from the collection." },
         ],
       },
       {

@@ -1,0 +1,93 @@
+"use client";
+
+import { ArrowLeft, ArrowRight, Footprints, X } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { artistOf, availabilityLabel, taka } from "@/lib/listing";
+import type { ShowWork } from "@/lib/show";
+import { cn } from "@/lib/utils";
+
+export default function WalkThrough({ works, title }: { works: ShowWork[]; title: string }) {
+  const [index, setIndex] = useState<number | null>(null);
+  const start = useRef<number | null>(null);
+  const open = index !== null;
+  const go = useCallback((step: number) => setIndex((current) => (current === null ? current : Math.min(works.length - 1, Math.max(0, current + step)))), [works.length]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "ArrowRight") go(1);
+      if (event.key === "ArrowLeft") go(-1);
+      if (event.key === "Escape") setIndex(null);
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open, go]);
+
+  if (works.length === 0) return null;
+  const work = index === null ? null : works[index];
+
+  return (
+    <>
+      <button type="button" onClick={() => setIndex(0)} className="flex h-12 w-fit items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground hover:opacity-90">
+        <Footprints className="size-4" aria-hidden /> Walk through
+      </button>
+      {work && index !== null && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${title}, work ${index + 1} of ${works.length}`}
+          className="fixed inset-0 z-50 flex flex-col bg-[#14110f] text-white"
+          onPointerDown={(event) => (start.current = event.clientX)}
+          onPointerUp={(event) => {
+            if (start.current === null) return;
+            const moved = event.clientX - start.current;
+            if (Math.abs(moved) > 60) go(moved < 0 ? 1 : -1);
+            start.current = null;
+          }}
+        >
+          <div className="flex items-center justify-between gap-4 px-5 py-4 text-sm text-white/70">
+            <span className="truncate">{title}</span>
+            <span className="tabular-nums">
+              {index + 1} / {works.length}
+            </span>
+            <button type="button" onClick={() => setIndex(null)} aria-label="Leave the walk-through" className="flex size-10 items-center justify-center rounded-full hover:bg-white/10">
+              <X className="size-5" />
+            </button>
+          </div>
+          <div className="h-0.5 bg-white/10">
+            <div className="h-full bg-white/60 transition-[width] duration-300" style={{ width: `${((index + 1) / works.length) * 100}%` }} />
+          </div>
+          <div className="relative flex-1">
+            <Image key={work._id} src={work.images[0].url} alt={work.images[0].alt ?? work.title} fill sizes="100vw" priority className="object-contain p-4 sm:p-10" />
+            {index + 1 < works.length && <link rel="preload" as="image" href={works[index + 1].images[0].url} />}
+          </div>
+          <div className="flex flex-wrap items-end justify-between gap-4 px-5 pb-6 sm:px-10">
+            <div className="min-w-0">
+              <p className="font-display text-2xl italic sm:text-3xl">{work.title}</p>
+              <p className="text-sm text-white/70">
+                After {artistOf(work)} · {work.seller.businessName ?? work.seller.name} · {work.status === "sold" ? availabilityLabel(work) : taka(work.price)}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={() => go(-1)} disabled={index === 0} aria-label="Previous work" className={cn("flex size-11 items-center justify-center rounded-full border border-white/25 hover:bg-white/10 disabled:opacity-30")}>
+                <ArrowLeft className="size-5" />
+              </button>
+              <button type="button" onClick={() => go(1)} disabled={index === works.length - 1} aria-label="Next work" className="flex size-11 items-center justify-center rounded-full border border-white/25 hover:bg-white/10 disabled:opacity-30">
+                <ArrowRight className="size-5" />
+              </button>
+              <Link href={`/listings/${work._id}`} className="ml-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#14110f]">
+                View work
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

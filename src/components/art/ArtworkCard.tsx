@@ -24,7 +24,7 @@ export default function ArtworkCard({ listing, priority = false }: { listing: Li
           )}
           {sold && (
             <span className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-background/90 px-2.5 py-1 text-xs">
-              <span className="size-2 rounded-full bg-sold" aria-hidden /> Sold
+              <span className="size-2 rounded-full bg-sold" aria-hidden /> {listing.kind === "print" ? "Sold out" : "Collected"}
             </span>
           )}
         </div>
