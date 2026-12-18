@@ -1,0 +1,106 @@
+import { betterAuth } from "better-auth";
+import { mongodbAdapter } from "better-auth/adapters/mongodb";
+import { APIError, createAuthMiddleware } from "better-auth/api";
+import { nextCookies } from "better-auth/next-js";
+import { jwt } from "better-auth/plugins";
+import { MongoClient, ObjectId } from "mongodb";
+
+const client = new MongoClient(process.env.MONGODB_URI ?? "mongodb://127.0.0.1:27017");
+const db = client.db(process.env.DB_NAME ?? "khayal_dev");
+const siteUrl = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
+
+export function connectAuthDb() {
+  return client.connect();
+}
+
+const googleReady = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+
+export const auth = betterAuth({
+  database: mongodbAdapter(db, { client }),
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 6,
+    autoSignIn: true,
+  },
+  socialProviders: googleReady
+    ? {
+        google: {
+          clientId: process.env.GOOGLE_CLIENT_ID!,
+          clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+          prompt: "select_account",
+        },
+      }
+    : {},
+  user: {
+    additionalFields: {
+      role: { type: "string", required: false, defaultValue: "user", input: false },
+      sellerStatus: { type: "string", required: false, input: false },
+      accountType: { type: "string", required: false, input: true },
+    },
+  },
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-up/email") return;
+      const password = String((ctx.body as { password?: unknown } | undefined)?.password ?? "");
+      if (password.length < 6 || !/[A-Z]/.test(password) || !/[a-z]/.test(password)) {
+        throw new APIError("BAD_REQUEST", { message: "Password must be at least 6 characters with an uppercase and a lowercase letter" });
+      }
+    }),
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user, context) => {
+          const wantsToSell = context?.path === "/sign-up/email" && user.accountType === "seller";
+          return {
+            data: {
+              ...user,
+              role: wantsToSell ? "seller" : "user",
+              sellerStatus: wantsToSell ? "pending" : null,
+              accountType: undefined,
+              isBanned: false,
+              wishlist: [],
+              followerCount: 0,
+              followingCount: 0,
+            },
+          };
+        },
+      },
+      update: {
+        before: async (user) => {
+          const { accountType, role, sellerStatus, ...rest } = user as Record<string, unknown>;
+          return { data: rest };
+        },
+      },
+    },
+    session: {
+      create: {
+        before: async (session) => {
+          const user = ObjectId.isValid(session.userId)
+            ? await db.collection("user").findOne({ _id: new ObjectId(session.userId) }, { projection: { isBanned: 1 } })
+            : null;
+          if (user?.isBanned) {
+            throw new APIError("FORBIDDEN", { message: "Your account has been suspended. Contact support for help." });
+          }
+        },
+      },
+    },
+  },
+  plugins: [
+    jwt({
+      jwt: {
+        issuer: siteUrl,
+        audience: siteUrl,
+        expirationTime: "15m",
+        definePayload: ({ user }) => ({
+          name: user.name,
+          image: user.image ?? null,
+          role: (user as { role?: string }).role ?? "user",
+        }),
+      },
+    }),
+    nextCookies(),
+  ],
+});
+
+export type Session = typeof auth.$Infer.Session;
