@@ -58,10 +58,6 @@ export const auth = betterAuth({
               role: wantsToSell ? "seller" : "user",
               sellerStatus: wantsToSell ? "pending" : null,
               accountType: undefined,
-              isBanned: false,
-              wishlist: [],
-              followerCount: 0,
-              followingCount: 0,
             },
           };
         },
