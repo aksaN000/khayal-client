@@ -1,12 +1,21 @@
-export type PostKind = "process" | "sketch" | "finished" | "visit" | "thought";
+export type PostKind = "post" | "process" | "sketch" | "finished" | "visit" | "thought" | "other";
 
 export const POST_KIND_LABEL: Record<PostKind, string> = {
+  post: "Post",
   process: "Process",
   sketch: "Sketch",
   finished: "Finished work",
   visit: "Exhibition visit",
   thought: "Thought",
+  other: "Other",
 };
+
+export const BUILT_IN_KINDS = ["process", "sketch", "finished", "visit", "thought"] as const;
+
+export const kindName = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+
+export const kindLabel = (post: { kind: PostKind; customKind?: string | null }) =>
+  post.kind === "post" ? null : post.kind === "other" ? (post.customKind ? kindName(post.customKind) : "Other") : POST_KIND_LABEL[post.kind];
 
 export type AuthorType = "artist" | "studio";
 
@@ -21,6 +30,7 @@ export type Post = {
   authorId: string;
   author: Author;
   kind: PostKind;
+  customKind?: string | null;
   caption: string;
   images: PostImage[];
   linkedListingId: string | null;

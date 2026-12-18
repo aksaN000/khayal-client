@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
-import { type FeedItem, POST_KIND_LABEL, type Post, type PostKind } from "@/lib/community";
+import { BUILT_IN_KINDS, type FeedItem, kindName, POST_KIND_LABEL, type Post, type PostKind } from "@/lib/community";
 import { useLiveVersion } from "@/lib/live-state";
 import { askRubai } from "@/lib/rubai";
 import { authedFetch } from "@/lib/use-api";
@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import FollowButton from "./FollowButton";
 import PostCard, { Face, WorkFeedCard } from "./PostCard";
 import ShareComposer from "./ShareComposer";
+import { useKindSuggestions } from "./useKindSuggestions";
 import { useLoginGate } from "./useLoginGate";
 
 type Person = { _id: string; name: string; image: string | null; businessName: string | null; city?: string | null; followerCount?: number; works?: number; verified?: boolean; reason?: string };
@@ -22,6 +23,7 @@ type FeedPage = { items: FeedItem[]; nextBefore?: string | null; nextPage?: numb
 export default function FeedView() {
   const router = useRouter();
   const [kind, setKind] = useState<PostKind | null>(null);
+  const [custom, setCustom] = useState<string | null>(null);
   const [from, setFrom] = useState<"artist" | "studio" | null>(null);
   const [panel, setPanel] = useState<"people" | "filters" | null>(null);
   const reduce = useReducedMotion();
@@ -45,13 +47,14 @@ export default function FeedView() {
     async (which: "following" | "discover", next?: { before?: string | null; page?: number | null }) => {
       const params = new URLSearchParams({ tab: which, limit: "8" });
       if (kind) params.set("kind", kind);
+      if (kind === "other" && custom) params.set("custom", custom);
       if (from) params.set("from", from);
       if (next?.before) params.set("before", next.before);
       if (next?.page) params.set("page", String(next.page));
       const path = `/posts/feed?${params}`;
       return user ? authedFetch<FeedPage>(path) : apiFetch<FeedPage>(path);
     },
-    [user, kind, from],
+    [user, kind, custom, from],
   );
 
   useEffect(() => {
@@ -70,7 +73,7 @@ export default function FeedView() {
     return () => {
       active = false;
     };
-  }, [activeTab, fetchPage, tab, kind, from]);
+  }, [activeTab, fetchPage, tab, kind, custom, from]);
 
   useEffect(() => {
     let active = true;
@@ -231,12 +234,22 @@ export default function FeedView() {
                     <ChipGroup
                       label="Kind"
                       value={kind}
-                      options={[[null, "Everything"], ...(Object.keys(POST_KIND_LABEL) as PostKind[]).map((value) => [value, POST_KIND_LABEL[value]] as const)]}
+                      options={[[null, "Everything"], ...([...BUILT_IN_KINDS, "other"] as PostKind[]).map((value) => [value, POST_KIND_LABEL[value]] as const)]}
                       onChange={(value) => {
                         setItems(null);
                         setKind(value);
+                        setCustom(null);
                       }}
                     />
+                    {kind === "other" && (
+                      <OtherKinds
+                        value={custom}
+                        onChange={(value) => {
+                          setItems(null);
+                          setCustom(value);
+                        }}
+                      />
+                    )}
                   </section>
                 )}
               </motion.div>
@@ -247,7 +260,7 @@ export default function FeedView() {
             <div className="flex flex-wrap items-center gap-2 text-[13px]">
               <span className="text-muted-foreground">Showing</span>
               {from && <Pill label={from === "studio" ? "Studios" : "Artists"} onClear={() => { setItems(null); setFrom(null); }} />}
-              {kind && <Pill label={POST_KIND_LABEL[kind]} onClear={() => { setItems(null); setKind(null); }} />}
+              {kind && <Pill label={kind === "other" && custom ? kindName(custom) : POST_KIND_LABEL[kind]} onClear={() => { setItems(null); setKind(null); setCustom(null); }} />}
               {activeCount > 1 && (
                 <button
                   type="button"
@@ -255,6 +268,7 @@ export default function FeedView() {
                     setItems(null);
                     setFrom(null);
                     setKind(null);
+                    setCustom(null);
                   }}
                   className="font-semibold text-primary hover:underline"
                 >
@@ -395,6 +409,49 @@ function ChipGroup<T extends string>({ label, value, options, onChange }: { labe
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+function OtherKinds({ value, onChange }: { value: string | null; onChange: (value: string | null) => void }) {
+  const [search, setSearch] = useState("");
+  const options = useKindSuggestions(search);
+  return (
+    <div className="flex flex-col gap-2 rounded-xl bg-soft/60 p-3">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          aria-pressed={value === null}
+          onClick={() => onChange(null)}
+          className={cn("rounded-full border px-3 py-1 text-[13px]", value === null ? "border-foreground bg-foreground text-background" : "bg-card text-muted-foreground hover:text-foreground")}
+        >
+          All other kinds
+        </button>
+        {value && !options.some((item) => item.label === value) && (
+          <button type="button" aria-pressed className="rounded-full border border-foreground bg-foreground px-3 py-1 text-[13px] text-background">
+            {kindName(value)}
+          </button>
+        )}
+        {options.map((item) => (
+          <button
+            key={item.label}
+            type="button"
+            aria-pressed={value === item.label}
+            onClick={() => onChange(value === item.label ? null : item.label)}
+            className={cn("rounded-full border px-3 py-1 text-[13px]", value === item.label ? "border-foreground bg-foreground text-background" : "bg-card text-muted-foreground hover:text-foreground")}
+          >
+            {kindName(item.label)} <span className="opacity-60">{item.n}</span>
+          </button>
+        ))}
+      </div>
+      <input
+        value={search}
+        onChange={(event) => setSearch(event.target.value.slice(0, 24))}
+        placeholder="Find another kind"
+        aria-label="Find another kind of post"
+        className="h-9 w-full max-w-xs rounded-full border bg-card px-3.5 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      />
+      {search.trim() && options.length === 0 && <p className="text-xs text-muted-foreground">No posts use that kind yet.</p>}
     </div>
   );
 }

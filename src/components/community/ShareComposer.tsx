@@ -10,15 +10,16 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { POST_KIND_LABEL, type Post, type PostKind } from "@/lib/community";
+import { BUILT_IN_KINDS, kindName, POST_KIND_LABEL, type Post, type PostKind } from "@/lib/community";
 import type { Listing, ListingImage, Page } from "@/lib/listing";
 import { authedFetch, sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 import PostCard from "./PostCard";
+import { useKindSuggestions } from "./useKindSuggestions";
 import { useLoginGate } from "./useLoginGate";
 
 const DRAFT_KEY = "khayal-post-draft";
-type Draft = { kind: PostKind; images: ListingImage[]; labels: string[]; alts: string[]; caption: string; linked: string };
+type Draft = { kind: PostKind; customKind?: string; images: ListingImage[]; labels: string[]; alts: string[]; caption: string; linked: string };
 
 function readDraft(): Draft | null {
   if (typeof window === "undefined") return null;
@@ -51,7 +52,10 @@ export default function ShareComposer({ open, onOpenChange, isArtist, verified, 
   const [labels, setLabels] = useState<string[]>(initial?.labels ?? []);
   const [caption, setCaption] = useState(initial?.caption ?? "");
   const [linked, setLinked] = useState(initial?.linked ?? "");
-  const [kind, setKind] = useState<PostKind>(initial?.kind ?? "thought");
+  const [kind, setKind] = useState<PostKind>(initial?.kind ?? "post");
+  const [customKind, setCustomKind] = useState(initial?.customKind ?? "");
+  const kindSuggestions = useKindSuggestions(customKind, kind === "other");
+  const cleanKind = customKind.trim().replace(/\s+/g, " ").toLowerCase();
   const [works, setWorks] = useState<Listing[]>([]);
   const [busy, setBusy] = useState(false);
   const [chosenAs, setPostAs] = useState<"self" | "studio" | null>(null);
@@ -70,10 +74,10 @@ export default function ShareComposer({ open, onOpenChange, isArtist, verified, 
   }, [open, isArtist, canPost]);
 
   useEffect(() => {
-    const draft: Draft = { kind, images, labels, alts, caption, linked };
+    const draft: Draft = { kind, customKind, images, labels, alts, caption, linked };
     if (caption || images.length) localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
     else localStorage.removeItem(DRAFT_KEY);
-  }, [kind, images, labels, alts, caption, linked]);
+  }, [kind, customKind, images, labels, alts, caption, linked]);
 
   const describe = async (index: number) => {
     setDescribing(index);
@@ -92,7 +96,8 @@ export default function ShareComposer({ open, onOpenChange, isArtist, verified, 
     setLabels([]);
     setCaption("");
     setLinked("");
-    setKind("thought");
+    setKind("post");
+    setCustomKind("");
     setAlts([]);
     setPreview(false);
     setRestoredNote(false);
@@ -104,6 +109,7 @@ export default function ShareComposer({ open, onOpenChange, isArtist, verified, 
     try {
       const post = await sendJson<Post>("/posts", "POST", {
         kind,
+        ...(kind === "other" ? { customKind: cleanKind } : {}),
         caption: caption.trim(),
         images: images.map((image, i) => ({
           url: image.url,
@@ -127,7 +133,7 @@ export default function ShareComposer({ open, onOpenChange, isArtist, verified, 
     }
   };
 
-  const valid = images.length > 0 ? caption.trim().length >= 2 : caption.trim().length >= 10;
+  const valid = (images.length > 0 ? caption.trim().length >= 2 : caption.trim().length >= 10) && (kind !== "other" || cleanKind.length >= 2);
 
   return (
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
@@ -195,19 +201,48 @@ export default function ShareComposer({ open, onOpenChange, isArtist, verified, 
               </p>
             )}
             <div className="flex flex-col gap-5">
-              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="What are you sharing?">
-                {(Object.keys(POST_KIND_LABEL) as PostKind[]).map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    role="radio"
-                    aria-checked={kind === value}
-                    onClick={() => setKind(value)}
-                    className={cn("rounded-full border px-3.5 py-1.5 text-sm", kind === value ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}
-                  >
-                    {POST_KIND_LABEL[value]}
-                  </button>
-                ))}
+              <div className="flex flex-col gap-2">
+                <p className="text-sm text-muted-foreground">What kind of post is it? Optional.</p>
+                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="What are you sharing?">
+                  {([...BUILT_IN_KINDS, "other"] as PostKind[]).map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      role="radio"
+                      aria-checked={kind === value}
+                      onClick={() => setKind(kind === value ? "post" : value)}
+                      className={cn("rounded-full border px-3.5 py-1.5 text-sm", kind === value ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}
+                    >
+                      {POST_KIND_LABEL[value]}
+                    </button>
+                  ))}
+                </div>
+                {kind === "other" && (
+                  <div className="flex flex-col gap-2 rounded-xl border p-3">
+                    <Label htmlFor="custom-kind">Name it</Label>
+                    <Input
+                      id="custom-kind"
+                      value={customKind}
+                      onChange={(event) => setCustomKind(event.target.value.slice(0, 24))}
+                      placeholder="Studio tour, material test, a commission..."
+                      aria-invalid={customKind.length > 0 && cleanKind.length < 2}
+                    />
+                    {kindSuggestions.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                        <span>{cleanKind ? "Used before:" : "Popular:"}</span>
+                        {kindSuggestions
+                          .filter((item) => item.label !== cleanKind)
+                          .slice(0, 6)
+                          .map((item) => (
+                            <button key={item.label} type="button" onClick={() => setCustomKind(item.label)} className="rounded-full border px-2.5 py-0.5 hover:border-foreground/40 hover:text-foreground">
+                              {kindName(item.label)}
+                            </button>
+                          ))}
+                      </div>
+                    )}
+                    <p className="text-xs text-muted-foreground">Up to 24 characters. Using a name others already use helps people find your post.</p>
+                  </div>
+                )}
               </div>
               <div className="flex flex-col gap-2">
                 <Label>Photos (optional)</Label>
@@ -286,6 +321,7 @@ export default function ShareComposer({ open, onOpenChange, isArtist, verified, 
                     authorId: session.user.id,
                     author: { id: session.user.id, name: asStudio && studioName ? studioName : session.user.name, image: session.user.image ?? null, businessName: asStudio ? studioName : null, isArtist: verified, type: asStudio ? "studio" : "artist", city: null },
                     kind,
+                    customKind: kind === "other" ? cleanKind : null,
                     caption: caption.trim(),
                     images: images.map((image, i) => ({ ...image, label: labels[i], alt: alts[i] })),
                     linkedListingId: null,

@@ -7,7 +7,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import ArtworkInspector, { type Tab as InspectorTab } from "@/components/art/inspector/ArtworkInspector";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { ago, authorLabel, type FeedWork, POST_KIND_LABEL, type Post, profileHref } from "@/lib/community";
+import { ago, authorLabel, type FeedWork, kindLabel, type Post, profileHref } from "@/lib/community";
 import { taka, availabilityLabel, typeLabel } from "@/lib/listing";
 import { sendJson } from "@/lib/use-api";
 import { cn, initials } from "@/lib/utils";
@@ -21,7 +21,7 @@ import { useLoginGate } from "./useLoginGate";
 
 function Face({ name, image, size = 44 }: { name: string; image: string | null; size?: number }) {
   return (
-    <span className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-soft font-semibold" style={{ width: size, height: size, fontSize: Math.max(9, Math.min(14, Math.round(size * 0.34))) }}>
+    <span className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-soft font-semibold" style={{ width: size, height: size, fontSize: Math.max(8, Math.min(14, Math.round(size * 0.3))) }}>
       {image ? <Image src={image} alt="" fill sizes={`${size}px`} className="object-cover" /> : initials(name)}
     </span>
   );
@@ -141,7 +141,7 @@ export default function PostCard({ post: initial, onDeleted, onPinned, expanded 
             <Pin className="size-3" aria-hidden /> Pinned
           </span>
         )}
-        <span className="hidden text-xs uppercase tracking-widest text-muted-foreground sm:inline">{POST_KIND_LABEL[post.kind]}</span>
+        {kindLabel(post) && <span className="hidden max-w-40 truncate text-xs uppercase tracking-widest text-muted-foreground sm:inline">{kindLabel(post)}</span>}
         <DropdownMenu>
           <DropdownMenuTrigger className="flex size-9 items-center justify-center rounded-full hover:bg-soft" aria-label="More">
             <MoreHorizontal className="size-5" />
