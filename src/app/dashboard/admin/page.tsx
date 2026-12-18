@@ -1,65 +1,103 @@
-import { BadgeCheck, Clock, Palette, ReceiptText, Users, WalletCards } from "lucide-react";
+import { Palette, ReceiptText, Users, WalletCards } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChartCard, DonutChart, HorizontalBars, MoneyAreaChart, MonthlyCountChart } from "@/components/dashboard/charts/charts";
-import { PageTitle, StatCard } from "@/components/dashboard/ui";
+import { Suspense } from "react";
+import { ChartCard, DonutChart, HorizontalBars, TrendChart } from "@/components/dashboard/charts/charts";
+import { type ActivityEvent, ActivityFeed, AttentionList, KpiCard, type Metric, RANGE_LABEL, RangeTabs } from "@/components/dashboard/insights";
+import { PageTitle } from "@/components/dashboard/ui";
 import { taka } from "@/lib/listing";
-import { fillMonths } from "@/lib/months";
 import { serverFetch } from "@/lib/server-api";
 
 export const metadata: Metadata = { title: "Admin overview" };
 
 type Overview = {
-  users: { role: string; sellerStatus: string | null; n: number; banned: number }[];
+  range: string;
+  unit: string;
+  kpis: { people: Metric; works: Metric; orders: Metric; revenue: Metric };
+  attention: { pendingWorks: number; oldestPendingSince: string | null; pendingApplications: number; newMessages: number; openReports: number; lateShipments: number };
   listingStatus: { status: string; n: number }[];
-  pendingApplications: number;
-  orders: { orders: number; paid: number; revenue: number; platformFee: number };
-  monthlyListings: { month: string; n: number }[];
-  monthlyOrders: { month: string; orders: number; revenue: number }[];
   topCategories: { name: string; slug: string; n: number; views: number }[];
+  activity: ActivityEvent[];
 };
 
 const STATUS_LABEL: Record<string, string> = { approved: "Live", pending: "Waiting", rejected: "Needs changes", sold: "Sold", active: "Live" };
 
-export default async function AdminOverview() {
-  const data = await serverFetch<Overview>("/analytics/admin");
-  const sum = (filter: (row: Overview["users"][number]) => boolean) => data.users.filter(filter).reduce((total, row) => total + row.n, 0);
-  const listing = (status: string) => data.listingStatus.find((row) => row.status === status)?.n ?? 0;
-  const totalUsers = sum(() => true);
-  const artists = sum((row) => row.role === "seller" && row.sellerStatus === "approved");
-  const waitingArtists = sum((row) => row.role === "seller" && row.sellerStatus === "pending");
+function waitingFor(since: string | null) {
+  if (!since) return "";
+  const days = Math.max(1, Math.round((Date.now() - new Date(since).getTime()) / 86400000));
+  return ` The oldest has waited ${days} day${days === 1 ? "" : "s"}.`;
+}
+
+export default async function AdminOverview({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
+  const { range = "30d" } = await searchParams;
+  const data = await serverFetch<Overview>(`/analytics/admin?range=${encodeURIComponent(range)}`);
+  const period = RANGE_LABEL[data.range];
+  const { attention } = data;
 
   return (
     <div className="flex flex-col gap-8">
-      <PageTitle title="Platform overview" description="Everything below is calculated on the server from live data." />
+      <PageTitle title="Platform overview" description={`Calculated on the server from live data, for the ${period}.`}>
+        <Suspense>
+          <RangeTabs />
+        </Suspense>
+      </PageTitle>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <StatCard icon={Users} label="People on Khayal" value={String(totalUsers)} hint={`${artists} verified artists`} href="/dashboard/admin/users" />
-        <StatCard icon={BadgeCheck} label="Artist applications" value={String(data.pendingApplications)} hint={`${waitingArtists} artist accounts waiting`} href="/dashboard/admin/sellers" />
-        <StatCard icon={Clock} label="Works waiting for review" value={String(listing("pending"))} hint="Review now" href="/dashboard/admin/listings?status=pending" />
-        <StatCard icon={Palette} label="Live works" value={String(listing("approved"))} hint={`${listing("sold")} sold`} href="/dashboard/admin/listings" />
-        <StatCard icon={ReceiptText} label="Orders" value={String(data.orders.orders)} hint={`${data.orders.paid} paid`} href="/dashboard/admin/orders" />
-        <StatCard icon={WalletCards} label="Sales value" value={taka(data.orders.revenue)} hint={`Khayal fee ${taka(data.orders.platformFee)}`} href="/dashboard/admin/transactions" />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiCard icon={Users} label="People who joined" value={String(data.kpis.people.current)} metric={data.kpis.people} range={data.range} info={`New accounts of any role created in the ${period}.`} href="/dashboard/admin/users" />
+        <KpiCard icon={Palette} label="Works added" value={String(data.kpis.works.current)} metric={data.kpis.works} range={data.range} info={`Works submitted by artists and studios in the ${period}, whatever their review status.`} href="/dashboard/admin/listings?status=" />
+        <KpiCard icon={ReceiptText} label="Paid orders" value={String(data.kpis.orders.current)} metric={data.kpis.orders} range={data.range} info={`Orders whose payment was confirmed by the gateway in the ${period}, including ones later refunded.`} href="/dashboard/admin/orders" />
+        <KpiCard
+          icon={WalletCards}
+          label="Sales value"
+          value={taka(data.kpis.revenue.current)}
+          metric={data.kpis.revenue}
+          range={data.range}
+          info={`Total of paid orders in the ${period}, not counting refunds. Khayal keeps 12%: ${taka(Math.round(data.kpis.revenue.current * 0.12))}.`}
+          href="/dashboard/admin/transactions"
+        />
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <ChartCard title="Sales value" description={`Paid orders, ${period}`}>
+            <TrendChart data={data.kpis.revenue.series} unit={data.unit} label="Sales value" money />
+          </ChartCard>
+          <ChartCard title="Works added" description={`New works sent for review, ${period}`}>
+            <TrendChart data={data.kpis.works.series} unit={data.unit} label="Works added" bars />
+          </ChartCard>
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <AttentionList
+            items={[
+              { count: attention.pendingWorks, title: "Works waiting for review", text: `Approve or reject them so artists are not left waiting.${waitingFor(attention.oldestPendingSince)}`, href: "/dashboard/admin/listings?status=pending" },
+              { count: attention.pendingApplications, title: "Artist applications", text: "Check the ID and proof of work, then approve or reject.", href: "/dashboard/admin/sellers" },
+              { count: attention.lateShipments, title: "Orders not shipped after 3 days", text: "Remind the studio, or cancel and refund after 5 days.", href: "/dashboard/admin/orders", tone: "urgent" },
+              { count: attention.openReports, title: "Open reports", text: "Content people flagged for a closer look.", href: "/dashboard/admin/reports", tone: "urgent" },
+              { count: attention.newMessages, title: "Unread messages", text: "Questions sent through the contact page.", href: "/dashboard/admin/messages" },
+            ]}
+          />
+          <ActivityFeed events={data.activity} />
+        </div>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <ChartCard title="Sales value by month" description="Paid and refunded orders, last 6 months">
-          <MoneyAreaChart data={fillMonths(data.monthlyOrders, ["revenue"])} dataKey="revenue" label="Sales" />
-        </ChartCard>
-        <ChartCard title="New works by month" description="Works added by artists and studios, last 6 months">
-          <MonthlyCountChart data={fillMonths(data.monthlyListings, ["n"])} dataKey="n" label="New works" />
-        </ChartCard>
-        <ChartCard title="Works by status">
+        <ChartCard title="Works by status" description="Every work on the platform right now">
           <DonutChart data={data.listingStatus.map((row) => ({ name: STATUS_LABEL[row.status] ?? row.status, value: row.n }))} />
         </ChartCard>
-        <ChartCard title="Largest categories" description="Live and sold works per category">
+        <ChartCard title="Largest categories" description="Live and sold works per category, with total views">
           <HorizontalBars data={data.topCategories} dataKey="n" nameKey="name" label="Works" />
+          <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-1 border-t pt-3 text-sm">
+            {data.topCategories.map((category) => (
+              <li key={category.slug} className="flex justify-between gap-2">
+                <Link href={`/categories/${category.slug}`} className="truncate text-muted-foreground hover:text-foreground">
+                  {category.name}
+                </Link>
+                <span className="shrink-0">{category.views.toLocaleString("en-IN")} views</span>
+              </li>
+            ))}
+          </ul>
         </ChartCard>
       </div>
-
-      <p className="text-sm text-muted-foreground">
-        Sample studios and their prints make up the demo data. <Link href="/credits" className="text-primary hover:underline">See image credits</Link>.
-      </p>
     </div>
   );
 }
