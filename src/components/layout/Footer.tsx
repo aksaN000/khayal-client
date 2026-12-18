@@ -1,0 +1,92 @@
+import { Mail, MapPin } from "lucide-react";
+import Link from "next/link";
+import Logo from "./Logo";
+import NewsletterForm from "./NewsletterForm";
+import { FacebookLogo, InstagramLogo, XLogo } from "./SocialIcons";
+
+const COLUMNS = [
+  {
+    title: "Khayal",
+    links: [
+      { href: "/about", label: "About us" },
+      { href: "/contact", label: "Contact" },
+      { href: "/terms", label: "Terms" },
+      { href: "/credits", label: "Image credits" },
+    ],
+  },
+  {
+    title: "Explore",
+    links: [
+      { href: "/listings", label: "Browse art" },
+      { href: "/categories", label: "Categories" },
+      { href: "/feed", label: "Community feed" },
+      { href: "/shows", label: "Online shows" },
+      { href: "/rubai", label: "Ask Rubai" },
+    ],
+  },
+];
+
+const SOCIALS = [
+  { href: "https://x.com", label: "Khayal on X", Icon: XLogo },
+  { href: "https://www.facebook.com", label: "Khayal on Facebook", Icon: FacebookLogo },
+  { href: "https://www.instagram.com", label: "Khayal on Instagram", Icon: InstagramLogo },
+];
+
+export default function Footer() {
+  return (
+    <footer className="mt-24 border-t print:hidden">
+      <div className="mx-auto grid max-w-[1240px] grid-cols-2 gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
+        <div className="col-span-2 flex max-w-sm flex-col gap-3 lg:col-span-1">
+          <Logo />
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Where imagination finds a home. A quiet place where Bangladeshi artists show, meet and sell their work.
+          </p>
+          <ul className="mt-1 space-y-1.5 text-sm text-muted-foreground">
+            <li className="flex items-center gap-2">
+              <MapPin className="size-4" aria-hidden /> Dhaka, Bangladesh
+            </li>
+            <li className="flex items-center gap-2">
+              <Mail className="size-4" aria-hidden />
+              <Link href="/contact" className="hover:text-foreground">
+                Write to us
+              </Link>
+            </li>
+          </ul>
+          <div className="mt-2 flex gap-2.5">
+            {SOCIALS.map(({ href, label, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={label}
+                className="flex size-10 items-center justify-center rounded-full border transition-colors hover:bg-soft"
+              >
+                <Icon className="size-4" />
+              </a>
+            ))}
+          </div>
+        </div>
+
+        {COLUMNS.map((column) => (
+          <nav key={column.title} aria-label={column.title} className="flex flex-col gap-2.5 text-sm text-muted-foreground">
+            <span className="font-semibold text-foreground">{column.title}</span>
+            {column.links.map((link) => (
+              <Link key={link.href} href={link.href} className="w-fit transition-colors hover:text-foreground">
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+        ))}
+
+        <div className="col-span-2 lg:col-span-1">
+          <NewsletterForm />
+        </div>
+
+        <p className="border-t pt-6 text-[13px] text-muted-foreground col-span-2 lg:col-span-4">
+          © {new Date().getFullYear()} Khayal. Sample studios and prints for demonstration. Payments run in test mode (Stripe and SSLCommerz sandbox); no real money moves.
+        </p>
+      </div>
+    </footer>
+  );
+}

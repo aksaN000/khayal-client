@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Courier_Prime, Manrope, Noto_Serif_Bengali, Old_Standard_TT } from "next/font/google";
+import Footer from "@/components/layout/Footer";
+import HideOnDashboard from "@/components/layout/HideOnDashboard";
+import Navbar from "@/components/layout/Navbar";
 import Providers from "@/components/Providers";
 import "./globals.css";
 
@@ -26,7 +29,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" suppressHydrationWarning className={`${fonts} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <Providers>
+          <Navbar />
           <main className="flex-1">{children}</main>
+          <HideOnDashboard>
+            <Footer />
+          </HideOnDashboard>
         </Providers>
       </body>
     </html>
