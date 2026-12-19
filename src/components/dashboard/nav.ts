@@ -148,7 +148,7 @@ export function studioNav(studio: Pick<MyStudio, "_id" | "name" | "permissions">
   const base = `/dashboard/studio/${studio._id}`;
   const can = (permission: MyStudio["permissions"][number]) => studio.permissions.includes(permission);
   const groups: NavGroup[] = [
-    { label: "Home", items: [{ href: base, label: "Overview", icon: ChartColumn, description: "Sales, views, reviews and what needs attention." }] },
+    { label: "Home", items: [{ href: base, label: "Overview", icon: ChartColumn, description: can("orders") ? "Sales, views, reviews and what needs attention." : "What your role covers in the studio." }] },
     {
       label: "Works",
       items: can("works")

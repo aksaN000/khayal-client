@@ -1,5 +1,7 @@
 "use client";
 
+import { clearClientSession } from "@/lib/client-session";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Compass, Palette, Store } from "lucide-react";
 import Link from "next/link";
@@ -14,7 +16,7 @@ import { FieldGroup, FieldSeparator } from "@/components/ui/field";
 import { signIn } from "@/lib/auth-client";
 import { authErrorMessage, DEMO_ACCOUNTS } from "@/lib/auth-errors";
 import { loginSchema } from "@/lib/schemas";
-import { authedFetch, clearApiToken } from "@/lib/use-api";
+import { authedFetch } from "@/lib/use-api";
 import { withWelcome } from "@/lib/welcome";
 import GoogleButton, { GOOGLE_ENABLED } from "./GoogleButton";
 
@@ -48,7 +50,8 @@ export default function LoginForm({ demos = true }: { demos?: boolean }) {
       toast.error(authErrorMessage(error, "Login failed. Please try again."));
       return false;
     }
-    clearApiToken();
+    // nothing from a previous account (studio choice, chat windows) carries over
+    clearClientSession();
     const target = (!redirect && landing ? await landing().catch(() => null) : null) ?? destination;
     window.location.assign(withWelcome(target, "back"));
     return true;
