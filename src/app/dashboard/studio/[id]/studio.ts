@@ -9,6 +9,7 @@ export type StudioProfile = {
   description: string | null;
   city: string | null;
   coverImage: string | null;
+  messagesFrom?: "everyone" | "following" | "nobody";
   me: { owner: boolean; roleName: string; permissions: StudioPermission[] };
 };
 

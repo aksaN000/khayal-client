@@ -3,7 +3,7 @@
 import { AlertCircle, ArrowLeft, BadgeCheck, Loader2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import BlockButton from "@/components/community/BlockButton";
@@ -27,6 +27,7 @@ import { apiFetch } from "@/lib/api";
 import { isLive, useLiveEvent } from "@/lib/realtime";
 import type { Listing } from "@/lib/listing";
 import { authedFetch, sendJson } from "@/lib/use-api";
+import { inboxBase } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
 import Composer from "./Composer";
 
@@ -39,9 +40,10 @@ const mergeBySeq = (current: Message[], incoming: Message[]) => {
 };
 
 export function ThreadHeader({ person, blocked, onBlockChange }: { person: MessagePerson; blocked: boolean; onBlockChange: (blocked: boolean) => void }) {
+  const pathname = usePathname();
   return (
     <div className="flex items-center gap-3 border-b px-3 py-3 sm:px-5">
-      <Link href="/messages" className="flex size-9 items-center justify-center rounded-full hover:bg-soft md:hidden" aria-label="All conversations">
+      <Link href={inboxBase(pathname)} className="flex size-9 items-center justify-center rounded-full hover:bg-soft md:hidden" aria-label="All conversations">
         <ArrowLeft className="size-5" />
       </Link>
       <Link href={personHref(person)} className="flex min-w-0 items-center gap-3">
@@ -74,14 +76,19 @@ function WorkCard({ work, mine }: { work: MessageWork; mine: boolean }) {
   );
 }
 
-function Bubble({ mine, text, work, time, state }: { mine: boolean; text: string; work: MessageWork | null; time?: string; state?: React.ReactNode }) {
+function Bubble({ mine, text, work, time, state, signature }: { mine: boolean; text: string; work: MessageWork | null; time?: string; state?: React.ReactNode; signature?: string | null }) {
   return (
     <div className={cn("flex flex-col", mine ? "items-end" : "items-start")}>
       <div className={cn("max-w-[85%] rounded-2xl px-3.5 py-2 text-[15px] leading-relaxed sm:max-w-[70%]", mine ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md bg-soft")}>
         {work && <WorkCard work={work} mine={mine} />}
         {text && <p className="whitespace-pre-wrap break-words">{text}</p>}
       </div>
-      {(time || state) && <span className="mt-0.5 px-1 text-[11px] text-muted-foreground">{state ?? time}</span>}
+      {(time || state || signature) && (
+        <span className="mt-0.5 px-1 text-[11px] text-muted-foreground">
+          {signature && <span className="font-semibold">{signature} · </span>}
+          {state ?? time}
+        </span>
+      )}
     </div>
   );
 }
@@ -235,7 +242,14 @@ export default function ThreadView({ conversationId, workId, onActivity }: { con
           return (
             <Fragment key={message._id}>
               {newDay && <p className="my-2 text-center text-xs text-muted-foreground">{dayLabel(message.createdAt)}</p>}
-              <Bubble mine={message.mine} text={message.text} work={message.work} time={messageTime(message.createdAt)} state={seen ? `Seen · ${messageTime(message.createdAt)}` : undefined} />
+              <Bubble
+                mine={message.mine}
+                text={message.text}
+                work={message.work}
+                time={messageTime(message.createdAt)}
+                state={seen ? `Seen · ${messageTime(message.createdAt)}` : undefined}
+                signature={!message.mine && message.by ? `${message.by} · ${thread.person.name}` : message.mine && message.by && !message.byYou ? message.by : null}
+              />
             </Fragment>
           );
         })}
@@ -275,6 +289,7 @@ export default function ThreadView({ conversationId, workId, onActivity }: { con
 
 export function NewThread({ personId, workId, onActivity }: { personId: string; workId: string | null; onActivity: () => void }) {
   const router = useRouter();
+  const base = inboxBase(usePathname());
   const [opening, setOpening] = useState<Opening | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [work, setWork] = useState<MessageWork | null>(null);
@@ -286,7 +301,7 @@ export function NewThread({ personId, workId, onActivity }: { personId: string; 
       .then((data) => {
         if (!alive) return;
         if (data.conversationId) {
-          router.replace(messagesPath({ conversation: data.conversationId, work: workId ?? undefined }));
+          router.replace(messagesPath({ conversation: data.conversationId, work: workId ?? undefined }, base));
           return;
         }
         setOpening(data);
@@ -296,7 +311,7 @@ export function NewThread({ personId, workId, onActivity }: { personId: string; 
     return () => {
       alive = false;
     };
-  }, [personId, workId, router]);
+  }, [personId, workId, router, base]);
 
   const send = async (text: string, attached: MessageWork | null) => {
     const item = { clientId: newClientId(), text, work: attached, failed: false };
@@ -304,7 +319,7 @@ export function NewThread({ personId, workId, onActivity }: { personId: string; 
     try {
       const result = await sendJson<{ conversationId: string }>(`/messages/with/${personId}`, "POST", { text, clientId: item.clientId, workId: attached?._id });
       onActivity();
-      router.replace(messagesPath({ conversation: result.conversationId }));
+      router.replace(messagesPath({ conversation: result.conversationId }, base));
     } catch (err) {
       setSending(null);
       toast.error((err as Error).message);

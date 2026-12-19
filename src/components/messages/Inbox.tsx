@@ -2,13 +2,16 @@
 
 import { BadgeCheck, Search } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { inboxBase } from "@/lib/workspace";
 import { Face } from "@/components/community/PostCard";
 import { ago, personLabel } from "@/lib/community";
 import { type Conversation, messagesPath } from "@/lib/messages";
 import { cn } from "@/lib/utils";
 
-export default function Inbox({ items, activeId }: { items: Conversation[] | null; activeId: string | null }) {
+export default function Inbox({ items, activeId, title = "Messages" }: { items: Conversation[] | null; activeId: string | null; title?: string }) {
+  const base = inboxBase(usePathname());
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
   const shown = (items ?? []).filter((item) => !q || item.person.name.toLowerCase().includes(q) || item.person.businessName?.toLowerCase().includes(q));
@@ -16,7 +19,7 @@ export default function Inbox({ items, activeId }: { items: Conversation[] | nul
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="border-b p-4">
-        <h1 className="text-3xl">Messages</h1>
+        <h1 className="text-3xl">{title}</h1>
         {items && items.length > 4 && (
           <div className="relative mt-3">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -58,7 +61,7 @@ export default function Inbox({ items, activeId }: { items: Conversation[] | nul
               return (
                 <li key={item._id}>
                   <Link
-                    href={messagesPath({ conversation: item._id })}
+                    href={messagesPath({ conversation: item._id }, base)}
                     aria-current={active ? "page" : undefined}
                     className={cn("flex items-center gap-3 border-b px-4 py-3 transition-colors", active ? "bg-soft" : "hover:bg-soft/60")}
                   >

@@ -153,6 +153,7 @@ export function studioNav(studio: Pick<MyStudio, "_id" | "name" | "permissions">
         : [],
     },
     { label: "Money", items: can("orders") ? [{ href: `${base}/sales`, label: "Orders", icon: WalletCards, description: "Orders for the studio's works: ship them and follow each one." }] : [] },
+    { label: "People", items: can("messages") ? [{ href: `${base}/inbox`, label: "Inbox", icon: Inbox, description: "Messages to the studio, shared with everyone who answers them." }] : [] },
     {
       label: "Studio",
       items: [

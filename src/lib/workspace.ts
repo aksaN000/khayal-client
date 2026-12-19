@@ -11,3 +11,8 @@ export const sellerHref = (href: string, base: string) =>
   base === "/dashboard/seller" ? href : href.replace(/^\/dashboard\/seller\/(profile|studio)/, `${base}/settings`).replace(/^\/dashboard\/seller/, base);
 
 export const actAsHeader = (studioId: string) => ({ "x-act-as": studioId });
+
+export const inboxBase = (pathname: string) => {
+  const id = studioIdFrom(pathname);
+  return id ? `/dashboard/studio/${id}/inbox` : "/messages";
+};

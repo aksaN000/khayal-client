@@ -6,7 +6,7 @@ import { authedFetch } from "./use-api";
 
 export type MessagePerson = Omit<PersonCard, "isYou">;
 export type MessageWork = { _id: string; title: string; image: string };
-export type Message = { _id: string; seq: number; mine: boolean; text: string; work: MessageWork | null; createdAt: string };
+export type Message = { _id: string; seq: number; mine: boolean; by: string | null; byYou: boolean; text: string; work: MessageWork | null; createdAt: string };
 export type Conversation = { _id: string; person: MessagePerson; lastMessage: { text: string; mine: boolean; at: string } | null; unread: number };
 export type Thread = { _id: string; person: MessagePerson; canReply: boolean; reason: string | null; blockedByYou: boolean; theirReadSeq: number; hasMore: boolean; messages: Message[] };
 export type Opening = { person: MessagePerson; conversationId: string | null; canMessage: boolean; reason: string | null; blockedByYou: boolean; work: MessageWork | null };
@@ -43,13 +43,13 @@ export function useUnreadMessages() {
 
 export const newClientId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
 
-export const messagesPath = (to: { conversation?: string; person?: string; work?: string }) => {
+export const messagesPath = (to: { conversation?: string; person?: string; work?: string }, base = "/messages") => {
   const params = new URLSearchParams();
   if (to.conversation) params.set("c", to.conversation);
   if (to.person) params.set("to", to.person);
   if (to.work) params.set("work", to.work);
   const query = params.toString();
-  return query ? `/messages?${query}` : "/messages";
+  return query ? `${base}?${query}` : base;
 };
 
 export const personHref = (person: Pick<MessagePerson, "_id" | "hasShop" | "businessName">) => (person.hasShop && person.businessName ? `/artists/${person._id}` : `/people/${person._id}`);
