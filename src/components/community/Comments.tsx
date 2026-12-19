@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
 import { ago, type Comment } from "@/lib/community";
+import RoleNote from "@/components/layout/RoleNote";
 import { useVoice } from "@/lib/identity";
 import { canIn, useMyStudios } from "@/lib/studio";
 import { sendJson } from "@/lib/use-api";
@@ -180,6 +181,7 @@ export default function Comments({
 
   return (
     <section className="flex flex-col gap-5" aria-label="Comments">
+      {!studio && <RoleNote permission="posts" className="-mb-2 rounded-lg" />}
       {studio && (
         <div className="-mb-2 flex items-center gap-2 text-xs text-muted-foreground" role="group" aria-label="Comment as">
           <span>Comment as</span>

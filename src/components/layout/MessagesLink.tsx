@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 import { ConversationRow } from "@/components/messages/Inbox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { openChat } from "@/lib/chat-dock";
-import { useVoice } from "@/lib/identity";
+import { useMessagingAs } from "@/lib/identity";
+import RoleNote from "./RoleNote";
 import { type Conversation, POLL_BADGE_MS, refreshUnread, unreadFor, useUnreadCounts } from "@/lib/messages";
 import { isLive, useLiveEvent } from "@/lib/realtime";
 import { actAsInit, authedFetch } from "@/lib/use-api";
@@ -26,7 +27,7 @@ function Count({ unread }: { unread: number }) {
 }
 
 export default function MessagesLink() {
-  const voice = useVoice("messages");
+  const voice = useMessagingAs().studio;
   const as = voice?._id ?? null;
   const unread = unreadFor(useUnreadCounts(), as);
   const inbox = inboxFor(as);
@@ -75,6 +76,7 @@ export default function MessagesLink() {
               See all
             </Link>
           </div>
+          <RoleNote permission="messages" className="mx-1 mb-2 rounded-lg" />
           {items === null ? (
             <div className="flex flex-col gap-2 p-2">
               {[0, 1, 2].map((i) => (

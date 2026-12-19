@@ -6,23 +6,25 @@ import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect } from "react";
 import { MenuFace } from "@/components/ui/menu-parts";
 import { type ChatWindow, closeChat, describeChat, settleChat, toggleChat, useChats } from "@/lib/chat-dock";
-import { useVoice } from "@/lib/identity";
+import { useMessagingAs } from "@/lib/identity";
 import { messagesPath, refreshUnread } from "@/lib/messages";
 import { inboxFor } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
 import ThreadView, { type HeaderProps, NewThread } from "./ThreadView";
+import RoleNote from "@/components/layout/RoleNote";
 
 const HIDDEN = [/^\/messages/, /^\/dashboard\/studio\/[^/]+\/inbox/, /^\/checkout/, /^\/receipt/, /^\/login/, /^\/register/, /^\/rubai/];
 
 function WindowBar({ chat, face, href }: { chat: ChatWindow; face: { name: string; image: string | null } | null; href: string }) {
-  const studio = useVoice("messages");
+  const { studio, held } = useMessagingAs();
+  const writingAs = studio ? `as ${studio.name}` : held ? "as yourself" : null;
   return (
     <div className={cn("flex items-center gap-2 border-b px-2 py-1.5", chat.minimized && "border-b-0")}>
       <button type="button" onClick={() => toggleChat(chat.key)} className="flex min-w-0 flex-1 items-center gap-2 rounded-lg p-1 text-left hover:bg-soft" aria-expanded={!chat.minimized}>
         <MenuFace name={face?.name ?? "..."} image={face?.image ?? null} size={30} />
         <span className="min-w-0">
           <span className="block truncate text-sm font-semibold">{face?.name ?? "Opening..."}</span>
-          {studio && <span className="block truncate text-[11px] text-muted-foreground">as {studio.name}</span>}
+          {writingAs && <span className="block truncate text-[11px] text-muted-foreground">{writingAs}</span>}
         </span>
       </button>
       <button
@@ -56,7 +58,12 @@ function WindowHeader({ person }: HeaderProps) {
   useEffect(() => {
     describeChat(chat.key, face);
   }, [chat.key, face.name, face.image]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <WindowBar chat={chat} face={face} href={href} />;
+  return (
+    <>
+      <WindowBar chat={chat} face={face} href={href} />
+      <RoleNote permission="messages" />
+    </>
+  );
 }
 
 function Window({ chat }: { chat: ChatWindow }) {
@@ -90,7 +97,7 @@ function Window({ chat }: { chat: ChatWindow }) {
 // Small chat windows that stay open while you move around Khayal, as whoever you are using it as.
 export default function ChatDock() {
   const pathname = usePathname();
-  const voice = useVoice("messages")?._id ?? null;
+  const voice = useMessagingAs().studio?._id ?? null;
   const chats = useChats().filter((chat) => chat.as === voice);
   if (chats.length === 0 || HIDDEN.some((pattern) => pattern.test(pathname))) return null;
   return (
@@ -105,6 +112,6 @@ export default function ChatDock() {
 }
 
 export function useDockOpen() {
-  const voice = useVoice("messages")?._id ?? null;
+  const voice = useMessagingAs().studio?._id ?? null;
   return useChats().some((chat) => chat.as === voice);
 }

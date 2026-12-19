@@ -47,3 +47,14 @@ export function useVoice(permission: StudioPermission) {
   const studio = useIdentity();
   return canIn(studio, permission) ? studio : null;
 }
+
+// The chosen studio when your role there does not cover this kind of action, so you act as yourself.
+export function useHeldBack(permission: StudioPermission) {
+  const studio = useIdentity();
+  return studio && !canIn(studio, permission) ? studio : null;
+}
+
+// Who your messages go out as: the chosen studio when your role answers its messages, otherwise yourself.
+export function useMessagingAs() {
+  return { studio: useVoice("messages"), held: useHeldBack("messages") };
+}

@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { BUILT_IN_KINDS, kindName, POST_KIND_LABEL, type Post, type PostKind } from "@/lib/community";
 import type { Listing, ListingImage, Page } from "@/lib/listing";
+import RoleNote from "@/components/layout/RoleNote";
 import { useVoice } from "@/lib/identity";
 import { canIn, useMyStudios } from "@/lib/studio";
 import { authedFetch, sendJson } from "@/lib/use-api";
@@ -173,6 +174,7 @@ export default function ShareComposer({ open, onOpenChange, isArtist, verified, 
               <DialogTitle>Share with Khayal</DialogTitle>
               <DialogDescription>A thought, work in progress, a sketch, a finished piece or an exhibition you visited. Sharing needs no approval and nothing is for sale.</DialogDescription>
             </DialogHeader>
+            <RoleNote permission="posts" className="rounded-lg" />
             {postable.length > 0 && session && (
               <div className="grid min-w-0 grid-cols-2 gap-2" role="radiogroup" aria-label="Post as">
                 {[
