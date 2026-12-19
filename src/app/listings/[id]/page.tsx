@@ -8,11 +8,10 @@ import ArtworkCard from "@/components/art/ArtworkCard";
 import ArtworkViewer from "@/components/art/ArtworkViewer";
 import ViewBeacon from "@/components/art/ViewBeacon";
 import WorkConversation from "@/components/community/WorkConversation";
-import MessageButton from "@/components/messages/MessageButton";
-import SaveButton from "@/components/art/SaveButton";
+import WorkActions from "@/components/art/WorkActions";
 import { ApiError, apiFetch } from "@/lib/api";
 import { artistOf, CONDITION_LABEL, type Listing, type Page, sizeLabel, taka, availabilityLabel, sellerKind } from "@/lib/listing";
-import { getServerSession, serverFetch } from "@/lib/server-api";
+import { serverFetch } from "@/lib/server-api";
 import { initials } from "@/lib/utils";
 
 const PLATFORM_FEE = 0.12;
@@ -54,7 +53,7 @@ function Detail({ label, value }: { label: string; value: React.ReactNode }) {
 
 export default async function ListingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [listing, session] = await Promise.all([getListing(id), getServerSession().catch(() => null)]);
+  const listing = await getListing(id);
   if (!listing) notFound();
 
   const [fromStudio, alike] = await Promise.all([
@@ -65,7 +64,6 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const studioIds = new Set(fromStudio?.items.map((item) => item._id));
   const alikeItems = (alike?.items ?? []).filter((item) => !studioIds.has(item._id)).slice(0, 4);
   const capital = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
-  const isOwner = session?.user.id === listing.sellerId;
   const sold = listing.status === "sold";
   const live = listing.status === "approved";
   const studio = listing.seller.businessName ?? listing.seller.name;
@@ -143,25 +141,15 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
                 : `One original · ${CONDITION_LABEL[listing.condition]} · ready to ship`}
           </p>
 
-          <div className="flex flex-wrap gap-3">
-            {isOwner ? (
-              <Link
-                href={`/dashboard/seller/listings/${listing._id}/edit`}
-                className="flex h-12 flex-1 items-center justify-center rounded-full bg-primary px-8 font-semibold text-primary-foreground sm:flex-none"
-              >
-                Edit this work
-              </Link>
-            ) : live ? (
-              <Link
-                href={`/checkout/${listing._id}`}
-                className="flex h-12 flex-1 items-center justify-center rounded-full bg-primary px-8 font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:flex-none"
-              >
-                {listing.kind === "print" ? "Collect a print" : "Collect this work"}
-              </Link>
-            ) : null}
-            {!isOwner && (live || sold) && <SaveButton listingId={listing._id} />}
-            {!isOwner && <MessageButton userId={listing.sellerId} workId={listing._id} label={kind === "studio" ? "Ask the studio" : "Ask the artist"} className="h-12" />}
-          </div>
+          <WorkActions
+            listingId={listing._id}
+            sellerId={listing.sellerId}
+            kind={listing.kind}
+            live={live}
+            sold={sold}
+            sampleOnly={Boolean(listing.sampleOnly)}
+            askLabel={kind === "studio" ? "Ask the studio" : "Ask the artist"}
+          />
 
           <dl>
             <Detail label="Medium" value={listing.medium} />

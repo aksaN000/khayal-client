@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { Post } from "@/lib/community";
 import { sendJson } from "@/lib/use-api";
 
-export default function EditPostDialog({ post, open, onOpenChange, onSaved }: { post: Post; open: boolean; onOpenChange: (open: boolean) => void; onSaved: (post: Post) => void }) {
+export default function EditPostDialog({ post, actAs = null, open, onOpenChange, onSaved }: { post: Post; actAs?: string | null; open: boolean; onOpenChange: (open: boolean) => void; onSaved: (post: Post) => void }) {
   const [caption, setCaption] = useState(post.caption);
   const [busy, setBusy] = useState(false);
   const min = post.images.length ? 2 : 10;
@@ -17,7 +17,7 @@ export default function EditPostDialog({ post, open, onOpenChange, onSaved }: { 
   const save = async () => {
     setBusy(true);
     try {
-      const updated = await sendJson<Post>(`/posts/${post._id}`, "PATCH", { caption: caption.trim() });
+      const updated = await sendJson<Post>(`/posts/${post._id}`, "PATCH", { caption: caption.trim() }, actAs);
       toast.success("Post updated");
       onSaved(updated);
       onOpenChange(false);

@@ -12,6 +12,7 @@ export type Listing = {
   title: string;
   description: string;
   images: ListingImage[];
+  sampleOnly?: boolean;
   price: number;
   categoryId: string;
   category: { name: string; slug: string };

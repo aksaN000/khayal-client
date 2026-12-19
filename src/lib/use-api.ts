@@ -21,6 +21,6 @@ export async function authedFetch<T>(path: string, init: RequestInit = {}) {
   return apiFetch<T>(path, { ...init, token: await getApiToken() });
 }
 
-export function sendJson<T>(path: string, method: "POST" | "PATCH" | "PUT" | "DELETE", body?: unknown) {
-  return authedFetch<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
+export function sendJson<T>(path: string, method: "POST" | "PATCH" | "PUT" | "DELETE", body?: unknown, actAs?: string | null) {
+  return authedFetch<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body), headers: actAs ? { "x-act-as": actAs } : undefined });
 }

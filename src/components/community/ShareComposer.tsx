@@ -109,7 +109,7 @@ export default function ShareComposer({ open, onOpenChange, isArtist, verified, 
   const submit = async () => {
     setBusy(true);
     try {
-      const post = await authedFetch<Post>("/posts", { method: "POST", headers: studio ? actAsHeader(studio._id) : {}, body: JSON.stringify({
+      const post = await sendJson<Post>("/posts", "POST", {
         kind,
         ...(kind === "other" ? { customKind: cleanKind } : {}),
         caption: caption.trim(),
@@ -123,7 +123,7 @@ export default function ShareComposer({ open, onOpenChange, isArtist, verified, 
         })),
         postAs: asStudio ? "studio" : "self",
         ...(linked ? { linkedListingId: linked } : {}),
-      }) });
+      }, studio?._id);
       toast.success("Shared with your followers");
       onPosted(post);
       reset();

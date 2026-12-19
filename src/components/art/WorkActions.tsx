@@ -1,0 +1,51 @@
+"use client";
+
+import { Info } from "lucide-react";
+import Link from "next/link";
+import SaveButton from "@/components/art/SaveButton";
+import { useLoginGate } from "@/components/community/useLoginGate";
+import MessageButton from "@/components/messages/MessageButton";
+import { canIn, useMyStudios } from "@/lib/studio";
+
+type Props = { listingId: string; sellerId: string; kind: "print" | "original"; live: boolean; sold: boolean; sampleOnly: boolean; askLabel: string };
+
+const primary = "flex h-12 flex-1 items-center justify-center rounded-full bg-primary px-8 font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:flex-none";
+
+export default function WorkActions({ listingId, sellerId, kind, live, sold, sampleOnly, askLabel }: Props) {
+  const { userId } = useLoginGate();
+  const studios = useMyStudios(Boolean(userId));
+  const studio = studios?.find((item) => item._id === sellerId);
+  const manageHref = userId === sellerId ? `/dashboard/seller/listings/${listingId}/edit` : canIn(studio, "works") ? `/dashboard/studio/${sellerId}/listings/${listingId}/edit` : null;
+  const inside = userId === sellerId || Boolean(studio);
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap gap-3">
+        {manageHref ? (
+          <Link href={manageHref} className={primary}>
+            Edit this work
+          </Link>
+        ) : live && !inside && !sampleOnly ? (
+          <Link href={`/checkout/${listingId}`} className={primary}>
+            {kind === "print" ? "Collect a print" : "Collect this work"}
+          </Link>
+        ) : null}
+        {!inside && (live || sold) && <SaveButton listingId={listingId} />}
+        {!inside && <MessageButton userId={sellerId} workId={listingId} label={askLabel} className="h-12" />}
+      </div>
+      {live && sampleOnly && !inside && (
+        <p className="flex max-w-md gap-2 text-sm text-muted-foreground">
+          <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+          <span>
+            A sample shop run by one of the shared demo accounts, so it can&apos;t take orders. Works from{" "}
+            <Link href="/listings" className="font-semibold text-primary underline-offset-4 hover:underline">
+              the other studios
+            </Link>{" "}
+            can be collected in test mode.
+          </span>
+        </p>
+      )}
+      {inside && !manageHref && <p className="text-sm text-muted-foreground">This work belongs to a studio you are part of.</p>}
+    </div>
+  );
+}

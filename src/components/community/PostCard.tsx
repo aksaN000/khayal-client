@@ -9,6 +9,7 @@ import ArtworkInspector, { type Tab as InspectorTab } from "@/components/art/ins
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ago, authorLabel, type FeedWork, kindLabel, type Post, profileHref } from "@/lib/community";
 import { taka, availabilityLabel, typeLabel } from "@/lib/listing";
+import { canIn, useMyStudios } from "@/lib/studio";
 import { sendJson } from "@/lib/use-api";
 import { cn, initials } from "@/lib/utils";
 import AppreciateButton from "./AppreciateButton";
@@ -85,12 +86,14 @@ export default function PostCard({ post: initial, onDeleted, onPinned, expanded 
   const [editing, setEditing] = useState(false);
   const [showComments, setShowComments] = useState(expanded);
   const [count, setCount] = useState(post.commentCount);
-  const mine = userId === post.authorId;
+  const studio = useMyStudios(Boolean(userId))?.find((item) => item._id === post.authorId && canIn(item, "posts"));
+  const actAs = studio?._id ?? null;
+  const mine = userId === post.authorId || Boolean(studio);
   const author = post.author;
 
   const togglePin = async () => {
     try {
-      await sendJson(`/posts/${post._id}/pin`, "PATCH", { pinned: !post.pinned });
+      await sendJson(`/posts/${post._id}/pin`, "PATCH", { pinned: !post.pinned }, actAs);
       setPost({ ...post, pinned: !post.pinned });
       onPinned?.();
       toast.success(post.pinned ? "Unpinned" : "Pinned to the top of your profile");
@@ -101,7 +104,7 @@ export default function PostCard({ post: initial, onDeleted, onPinned, expanded 
 
   const remove = async () => {
     try {
-      await sendJson(`/posts/${post._id}`, "DELETE");
+      await sendJson(`/posts/${post._id}`, "DELETE", undefined, actAs);
       toast.success("The post was deleted");
       onDeleted?.();
     } catch (error) {
@@ -229,7 +232,7 @@ export default function PostCard({ post: initial, onDeleted, onPinned, expanded 
       )}
       {showComments && <Comments targetType="post" targetId={post._id} onCount={setCount} ownerId={post.authorId} />}
       {viewer !== null && post.images.length > 0 && <PostViewer post={post} open index={viewer} onIndexChange={setViewer} onOpenChange={(open) => !open && setViewer(null)} />}
-      {mine && editing && <EditPostDialog post={post} open onOpenChange={setEditing} onSaved={(updated) => setPost({ ...post, ...updated })} />}
+      {mine && editing && <EditPostDialog post={post} actAs={actAs} open onOpenChange={setEditing} onSaved={(updated) => setPost({ ...post, ...updated })} />}
     </article>
   );
 }
