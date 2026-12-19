@@ -12,7 +12,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import {
   BUILT_IN_KINDS,
@@ -25,6 +25,7 @@ import {
 import { useLiveVersion } from "@/lib/live-state";
 import { canIn, useMyStudios } from "@/lib/studio";
 import { authedFetch } from "@/lib/use-api";
+import { setStoredFlag, useStoredFlag } from "@/lib/stored-flag";
 import { cn } from "@/lib/utils";
 import { FeedLinks, FeedShow, JustAdded } from "./FeedExtras";
 import FollowButton from "./FollowButton";
@@ -53,23 +54,8 @@ export type FeedPage = {
 };
 
 const RAIL_KEY = "khayal-feed-panel";
-const railListeners = new Set<() => void>();
-
-function useRailHidden() {
-  return useSyncExternalStore(
-    (listener) => {
-      railListeners.add(listener);
-      return () => railListeners.delete(listener);
-    },
-    () => localStorage.getItem(RAIL_KEY) === "hidden",
-    () => false,
-  );
-}
-
-function setRailHidden(hidden: boolean) {
-  localStorage.setItem(RAIL_KEY, hidden ? "hidden" : "shown");
-  for (const listener of railListeners) listener();
-}
+const useRailHidden = () => useStoredFlag(RAIL_KEY);
+const setRailHidden = (hidden: boolean) => setStoredFlag(RAIL_KEY, hidden);
 
 // first: the opening page of Discover, rendered on the server for signed-out visitors so its images load at once
 export default function FeedView({ first = null }: { first?: FeedPage | null }) {

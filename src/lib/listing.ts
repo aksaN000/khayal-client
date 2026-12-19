@@ -27,6 +27,7 @@ export type Listing = {
   // a custom piece: who it was made for (only they and the artist's side can see it)
   madeFor?: { _id: string; name: string; you: boolean } | null;
   isFeatured: boolean;
+  featuredAt?: string | null;
   views: number;
   kind: "original" | "print";
   medium: string;

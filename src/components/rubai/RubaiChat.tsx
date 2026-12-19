@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowUp, ImagePlus, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowUp, ChevronUp, ImagePlus, Lightbulb, RotateCcw, Sparkles } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { taka } from "@/lib/listing";
 import { askRubai, askRubaiWithPhoto, clearRubai, type RubaiCard, retryRubai, useRubai } from "@/lib/rubai";
+import { setStoredFlag, useStoredFlag } from "@/lib/stored-flag";
 import { cn } from "@/lib/utils";
 
 export const STARTERS = [
@@ -14,6 +15,9 @@ export const STARTERS = [
   "I paint for fun. Can I get the verified tick without selling?",
   "How do delivery and refunds work?",
 ];
+
+// folding the ideas away is remembered in this browser, like the feed's side panel
+const IDEAS_KEY = "khayal-rubai-ideas";
 
 const SITE_PATH = "\\/(?:shows|artists|people|listings|feed|categories|credits|contact|about|rubai|messages|dashboard)(?:\\/[\\w-]+)*(?:#[\\w-]+)?";
 const TOKEN = new RegExp(`\\[([^\\]]+)\\]\\((${SITE_PATH})\\)|(${SITE_PATH})`, "g");
@@ -99,30 +103,53 @@ export default function RubaiChat({ contextId, variant = "page" }: { contextId?:
 
   const last = messages.at(-1);
   const photoRef = useRef<HTMLInputElement>(null);
+  const ideasHidden = useStoredFlag(IDEAS_KEY);
   const pickPhoto = () => photoRef.current?.click();
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-5">
       <div className={cn("flex flex-col gap-5", compact && "min-h-0 flex-1 overflow-y-auto pr-1")} aria-live="polite">
-        {messages.length === 0 && (
-          <div className="flex flex-col gap-3">
-            <p className="text-sm text-muted-foreground">Try one of these, or write your own:</p>
-            <div className="flex flex-col gap-2">
-              {STARTERS.map((starter) => (
-                <button key={starter} type="button" onClick={() => send(starter)} className="rounded-2xl border bg-card px-4 py-3 text-left text-[15px] transition-colors hover:border-primary/50">
-                  {starter}
+        {messages.length === 0 &&
+          (ideasHidden ? (
+            <button
+              type="button"
+              onClick={() => setStoredFlag(IDEAS_KEY, false)}
+              className="flex w-fit items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <Lightbulb className="size-4" aria-hidden /> Show ideas to start
+            </button>
+          ) : (
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm text-muted-foreground">Try one of these, or write your own:</p>
+                <button
+                  type="button"
+                  onClick={() => setStoredFlag(IDEAS_KEY, true)}
+                  className="flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-soft hover:text-foreground"
+                >
+                  <ChevronUp className="size-3.5" aria-hidden /> Hide ideas
                 </button>
-              ))}
-              <button type="button" onClick={pickPhoto} className="flex items-center gap-3 rounded-2xl border border-dashed bg-card px-4 py-3 text-left text-[15px] transition-colors hover:border-primary/50">
-                <ImagePlus className="size-5 shrink-0 text-primary" aria-hidden />
-                <span>
-                  Show Rubai a photo, of your room, a sunset or a fabric, and see works that feel like it.
-                  <span className="block text-xs text-muted-foreground">The photo is only used for this search and is not saved.</span>
-                </span>
-              </button>
+              </div>
+              <div className={cn("grid gap-2", !compact && "sm:grid-cols-2")}>
+                {STARTERS.map((starter) => (
+                  <button key={starter} type="button" onClick={() => send(starter)} className="rounded-2xl border bg-card px-4 py-2.5 text-left text-sm leading-snug transition-colors hover:border-primary/50">
+                    {starter}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={pickPhoto}
+                  className={cn("flex items-center gap-3 rounded-2xl border border-dashed bg-card px-4 py-2.5 text-left text-sm leading-snug transition-colors hover:border-primary/50", !compact && "sm:col-span-2")}
+                >
+                  <ImagePlus className="size-5 shrink-0 text-primary" aria-hidden />
+                  <span>
+                    Show Rubai a photo, of your room, a sunset or a fabric, and see works that feel like it.
+                    <span className="block text-xs text-muted-foreground">The photo is only used for this search and is not saved.</span>
+                  </span>
+                </button>
+              </div>
             </div>
-          </div>
-        )}
+          ))}
 
         {messages.map((message, index) =>
           message.role === "user" ? (

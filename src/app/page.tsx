@@ -2,6 +2,7 @@ import Hero from "@/components/home/Hero";
 import { ArtistInvite, type ArtistSummary, CategoryStrip, ColourStrip, FeaturedArtists, HowItWorks, Quote, WhyKhayal, WorksGrid } from "@/components/home/Sections";
 import { apiFetch } from "@/lib/api";
 import type { Category, Listing, Page } from "@/lib/listing";
+import { getSite } from "@/lib/site";
 
 const empty: Page<Listing> = { items: [], meta: { page: 1, limit: 0, total: 0, totalPages: 1 } };
 
@@ -10,13 +11,14 @@ function fetchWorks(query: string) {
 }
 
 export default async function HomePage() {
-  const [featured, week, latest, trending, categories, artists] = await Promise.all([
+  const [featured, week, latest, trending, categories, artists, site] = await Promise.all([
     fetchWorks("featured=true&sort=popular&limit=5"),
     apiFetch<{ work: Listing; chosen: boolean } | null>("/listings/week").catch(() => null),
     fetchWorks("sort=newest&limit=4"),
     fetchWorks("sort=popular&limit=4"),
     apiFetch<Category[]>("/categories").catch(() => [] as Category[]),
     apiFetch<ArtistSummary[]>("/artists?limit=4").catch(() => [] as ArtistSummary[]),
+    getSite(),
   ]);
 
   const workOfTheWeek = week?.work ?? featured.items[0] ?? null;
@@ -33,7 +35,7 @@ export default async function HomePage() {
       />
       <WorksGrid
         title="Featured works"
-        text="Chosen by our team this week, from miniatures to woodblocks."
+        text={site.featuredFor === "week" ? "Chosen by our team this week, from miniatures to woodblocks." : "Chosen by our team, from miniatures to woodblocks."}
         href="/listings"
         linkLabel="See the whole collection"
         works={featuredRest.length ? featuredRest : latest.items}

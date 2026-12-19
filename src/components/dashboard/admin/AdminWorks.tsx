@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import FeaturedSetting from "@/components/dashboard/admin/FeaturedSetting";
 import ReasonDialog from "@/components/dashboard/ReasonDialog";
 import { DetailList, DetailSheet, downloadCsv, rowProps, SortHeader, TableToolbar } from "@/components/dashboard/table";
 import { EmptyState, StatusBadge, type Tone } from "@/components/dashboard/ui";
@@ -21,6 +22,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { CONDITION_LABEL, type Listing, type ListingStatus, type Page, SORT_OPTIONS, sizeLabel, taka, thumbOf, availabilityLabel, typeLabel } from "@/lib/listing";
+import type { SiteState } from "@/lib/site";
 import { useApiData } from "@/lib/use-api-data";
 import { sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
@@ -42,6 +44,13 @@ const TABS = [
   { value: "", label: "All" },
 ];
 
+// with the one-week setting, when a featured work leaves the home page
+function featuredUntil(at: string) {
+  const end = new Date(new Date(at).getTime() + 7 * 24 * 60 * 60 * 1000);
+  const day = end.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  return end.getTime() > Date.now() ? `Featured until ${day}` : `Featured week ended ${day}`;
+}
+
 export default function AdminWorks() {
   const params = useSearchParams();
   const router = useRouter();
@@ -55,6 +64,9 @@ export default function AdminWorks() {
   const { data, error, reload } = useApiData<Page<Listing>>(`/listings/admin/all?${query}`);
   const week = useApiData<{ work: Listing; chosen: boolean } | null>("/listings/week");
   const weekId = week.data?.chosen ? week.data.work._id : null;
+  const site = useApiData<SiteState>("/site");
+  const [featuredChoice, setFeaturedChoice] = useState<SiteState["featuredFor"] | null>(null);
+  const featuredFor = featuredChoice ?? site.data?.featuredFor ?? "always";
   const [rejecting, setRejecting] = useState<Listing | null>(null);
   const [removing, setRemoving] = useState<Listing | null>(null);
   const [open, setOpen] = useState<Listing | null>(null);
@@ -88,6 +100,7 @@ export default function AdminWorks() {
 
   return (
     <div className="flex flex-col gap-5">
+      {site.data && <FeaturedSetting value={featuredFor} onChange={setFeaturedChoice} />}
       <div className="flex flex-wrap gap-2">
         {TABS.map((tab) => (
           <button
@@ -252,7 +265,11 @@ export default function AdminWorks() {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge tone={STATUS[open.status].tone}>{STATUS[open.status].label}</StatusBadge>
-              {open._id === weekId ? <StatusBadge tone="info">Work of the week</StatusBadge> : open.isFeatured && <StatusBadge tone="info">Featured on the home page</StatusBadge>}
+              {open._id === weekId ? (
+                <StatusBadge tone="info">Work of the week</StatusBadge>
+              ) : (
+                open.isFeatured && <StatusBadge tone="info">{featuredFor === "week" && open.featuredAt ? featuredUntil(open.featuredAt) : "Featured on the home page"}</StatusBadge>
+              )}
               <span className="text-sm text-muted-foreground">{open.images.length} photo{open.images.length === 1 ? "" : "s"}</span>
             </div>
             {open.rejectionReason && <p className="border border-destructive/40 bg-destructive/5 p-3 text-sm">Rejected: {open.rejectionReason}</p>}
