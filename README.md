@@ -8,6 +8,24 @@ Live: https://khayal-art.vercel.app · API repository: [khayal-server](https://g
 
 The login page has three one-click demo accounts: Nusrat, an explorer who collects; Nadia, an artist who sells under her own name and prints for Nodi Print Studio; and Tahmina, who runs Rong Atelier with a team. They are shared by every visitor, so whatever a visitor changes with them goes back to the sample state every night.
 
+## Screens
+
+| | |
+|---|---|
+| ![Home](docs/screens/home.webp) | ![A work](docs/screens/work.webp) |
+| Home: the work of the week, hung in a mat | A work: edition, studio, and what the studio receives |
+| ![Rubai](docs/screens/rubai.webp) | ![A show](docs/screens/show.webp) |
+| Rubai answers from a few lines with real works and prices | A show on view, with a statement and a walk-through |
+| ![Feed](docs/screens/feed.webp) | ![Messages](docs/screens/messages.webp) |
+| The feed: process, sketches and new works | Messages about a work, with replies and reactions |
+| ![Studio dashboard](docs/screens/studio-dashboard.webp) | ![The collection](docs/screens/collection.webp) |
+| A studio's dashboard, run by a team with roles | The collection with filters |
+
+<p>
+  <img src="docs/screens/phone-home.webp" alt="Home on a phone" width="240" />
+  <img src="docs/screens/phone-work.webp" alt="A work on a phone" width="240" />
+</p>
+
 ## What you can do
 
 **Explore and share**
@@ -58,6 +76,22 @@ Next.js 16 (App Router, React 19, React Compiler), TypeScript, Tailwind CSS 4, s
 
 ## How it fits together
 
+```mermaid
+flowchart LR
+  B[Browser] --> C["Next.js app on Vercel (Mumbai)<br/>pages, Better Auth, link previews"]
+  C -- "JWT + x-act-as" --> A["Express API on Vercel (Mumbai)"]
+  B -- "15-minute JWT" --> A
+  C --> M[(MongoDB Atlas, Mumbai<br/>sessions)]
+  A --> M2[(MongoDB Atlas<br/>data + Vector Search)]
+  A --> G["Gemini<br/>Rubai, embeddings, drafts"]
+  A --> P["Stripe / SSLCommerz<br/>test mode"]
+  A -- "publish ping" --> Y[Ably]
+  Y -- "user channel" --> B
+  B --> I["GitHub Pages media<br/>(public-domain art)"]
+  B --> U[imgbb uploads]
+  K[Daily cron] --> A
+```
+
 - **Auth.** Better Auth runs inside this app and stores sessions in MongoDB. The browser exchanges its session for a 15-minute JWT that the API verifies with this app's public keys (`/api/auth/jwks`). Closing an account runs Better Auth's `deleteUser`, whose `beforeDelete` hook asks the API to erase the person's data first, using a secret only the two servers know.
 - **Data fetching.** Public pages are server-rendered and revalidated every 60 seconds. Signed-in data is fetched in the browser with the JWT.
 - **Live updates.** After sign-in the browser opens one Ably connection (`@ably/pubsub-device`) with a short-lived token from the API that can only listen to the person's own channel. The API sends a small ping when a message, read receipt or notification is for them, and the page fetches the change through the normal API, so new messages, the unread badge and the bell update in under a second. Polling stays as a fallback: an open thread checks every 4 seconds while active (easing to 10 and 20 when quiet, and 20 or more while the live connection is up), the inbox every 15 and the badge every 30, only while the tab is visible.
@@ -65,7 +99,9 @@ Next.js 16 (App Router, React 19, React Compiler), TypeScript, Tailwind CSS 4, s
 - **Demo and Live.** `getSite()` reads the mode and whether payments use test keys from the API, cached under the `site` and `public` tags. The admin switch calls a server action that expires both, so every page shows the new state on its next request. Live removes the demo logins and all sample wording (footer, Contact, Terms, Image credits), and empty home sections explain what will appear.
 - **Chat windows** are a small store in `src/lib/chat-dock.ts` (kept for the browser session) rendered by `ChatDock`, which reuses the same thread view as the Messages page. Only the windows that fit are mounted (none on phones, two on laptops, three on wide screens), so a window you cannot see never marks a conversation as read, and nothing renders until the "Use Khayal as" choice has loaded. Opening a conversation that is already in another window brings that one forward instead.
 - **Thread polling** runs one request at a time (a live ping that arrives mid-request runs straight after it) and keeps `after` at the last message number it has without a gap, so a message saved a moment late is still fetched. A hidden tab polls with `seen=0`, so nothing counts as read until it is on screen. The custom piece dialog keeps one `clientId` until the offer goes through, so a retry after a lost reply never makes a second piece.
-- **Images.** Sample artworks are public-domain and CC0 images served from GitHub Pages in two sizes, chosen by a custom `next/image` loader. Uploads go to imgbb. *Production path:* one object store with an image CDN for both. Every sample image is credited on the Image credits page.
+- **Images.** Sample artworks are public-domain and CC0 images served from GitHub Pages in two sizes; the custom `next/image` loader (`src/lib/image-loader.ts`) picks the 640px copy for small widths and the 1600px one above. Uploads go to imgbb. *Production path:* one object store with an image CDN for both. Every sample image is credited on the Image credits page.
+- **Link previews.** `opengraph-image.tsx` files draw a card for the site, each show and each artist in the paper theme with `next/og`. Fonts are fetched from Google Fonts with only the letters used; the Bangla wordmark is a small image drawn by a browser (`src/lib/og-bangla.ts`), because the preview renderer cannot shape Bangla.
+- **First paint.** Only the fonts the first screen needs are preloaded (theme-only and Bangla fonts load when used), and the feed's first Discover page comes with the HTML for signed-out visitors.
 - **Rubai's knowledge** of the site lives in the API (`src/module/rubai/knowledge.ts`). When a feature changes, update it along with the About, Terms and Contact pages.
 
 ## Project structure
