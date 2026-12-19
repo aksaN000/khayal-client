@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { COLOURS } from "@/lib/colours";
 import { type Category, CONDITION_LABEL, type Condition } from "@/lib/listing";
 import { cn } from "@/lib/utils";
 
@@ -37,7 +38,7 @@ function Heading({ children }: { children: React.ReactNode }) {
 
 export function MobileFilters({ categories, fixedCategory }: { categories: Category[]; fixedCategory?: string }) {
   const params = useSearchParams();
-  const count = ["category", "condition", "kind", "minPrice", "maxPrice"].filter((key) => params.get(key)).length;
+  const count = ["category", "colour", "condition", "kind", "minPrice", "maxPrice"].filter((key) => params.get(key)).length;
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -65,7 +66,8 @@ export default function BrowseFilters({ categories, fixedCategory }: { categorie
   const active = params.get("category") ?? "";
   const condition = params.get("condition") ?? "";
   const kind = params.get("kind") ?? "";
-  const hasFilters = [fixedCategory ? "" : "category", "condition", "kind", "minPrice", "maxPrice", "search", "location"].some((key) => params.get(key));
+  const colour = params.get("colour") ?? "";
+  const hasFilters = [fixedCategory ? "" : "category", "colour", "condition", "kind", "minPrice", "maxPrice", "search", "location"].some((key) => params.get(key));
 
   const urlPrices = `${params.get("minPrice") ?? ""}|${params.get("maxPrice") ?? ""}`;
   const [syncedPrices, setSyncedPrices] = useState(urlPrices);
@@ -95,6 +97,32 @@ export default function BrowseFilters({ categories, fixedCategory }: { categorie
             </button>
           ))}
         </div>
+      </div>
+
+      <div>
+        <Heading>Colour</Heading>
+        <div className="flex flex-wrap gap-2.5">
+          {COLOURS.map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              onClick={() => update({ colour: colour === item.value ? null : item.value })}
+              aria-pressed={colour === item.value}
+              aria-label={item.label}
+              title={item.label}
+              className={cn(
+                "size-8 rounded-full border border-foreground/15 ring-offset-2 ring-offset-background transition-transform hover:scale-110",
+                colour === item.value && "ring-2 ring-foreground",
+              )}
+              style={{ background: item.swatch }}
+            />
+          ))}
+        </div>
+        {colour && (
+          <button type="button" onClick={() => update({ colour: null })} className="mt-2.5 w-fit text-sm text-primary underline-offset-4 hover:underline">
+            Any colour
+          </button>
+        )}
       </div>
 
       {fixedCategory ? (

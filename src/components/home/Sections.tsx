@@ -1,6 +1,7 @@
 import { BadgeCheck, Eye, MessageSquareHeart, ShieldCheck, Sparkles } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { COLOURS } from "@/lib/colours";
 import ArtworkCard from "@/components/art/ArtworkCard";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
 import type { Category, Listing } from "@/lib/listing";
@@ -98,6 +99,29 @@ export function CategoryStrip({ categories: all }: { categories: Category[] }) {
               </div>
               <span className="block font-display text-xl leading-tight group-hover:underline">{category.name}</span>
               <span className="text-sm text-muted-foreground">{category.availableCount} works</span>
+            </Link>
+          </StaggerItem>
+        ))}
+      </Stagger>
+    </section>
+  );
+}
+
+// A row of painted colours, each a way into the collection.
+export function ColourStrip() {
+  return (
+    <section className="pb-20">
+      <SectionHeading title="Browse by colour" text="Find a work by the colour you want to live with." href="/listings" linkLabel="The whole collection" />
+      <Stagger className="flex flex-wrap justify-between gap-x-4 gap-y-8">
+        {COLOURS.map((colour) => (
+          <StaggerItem key={colour.value}>
+            <Link href={`/listings?colour=${colour.value}`} className="group flex w-20 flex-col items-center gap-3 text-center sm:w-24">
+              <span
+                className="block size-16 rounded-full shadow-[inset_0_-6px_14px_rgb(0_0_0/0.18),0_10px_24px_rgb(0_0_0/0.10)] transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-105 sm:size-20"
+                style={{ background: colour.swatch }}
+                aria-hidden
+              />
+              <span className="text-sm leading-tight group-hover:underline">{colour.label}</span>
             </Link>
           </StaggerItem>
         ))}

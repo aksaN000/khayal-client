@@ -5,9 +5,10 @@ import BrowseFilters, { MobileFilters } from "@/components/browse/BrowseFilters"
 import BrowseToolbar from "@/components/browse/BrowseToolbar";
 import Pagination from "@/components/Pagination";
 import { apiFetch } from "@/lib/api";
+import { colourOf } from "@/lib/colours";
 import type { Category, Listing, Page } from "@/lib/listing";
 
-const KEYS = ["search", "category", "kind", "condition", "location", "medium", "minPrice", "maxPrice", "sort", "page"] as const;
+const KEYS = ["search", "category", "colour", "kind", "condition", "location", "medium", "minPrice", "maxPrice", "sort", "page"] as const;
 
 export type Search = Partial<Record<(typeof KEYS)[number], string | string[]>>;
 
@@ -29,6 +30,7 @@ export default async function CollectionView({ params, fixedCategory, basePath }
   ]);
 
   const activeCategory = categories.find((category) => category.slug === (fixedCategory ?? params.category));
+  const activeColour = colourOf(typeof params.colour === "string" ? params.colour : null);
   const hrefFor = (page: number) => {
     const next = toQuery(params);
     if (page > 1) next.set("page", String(page));
@@ -41,7 +43,10 @@ export default async function CollectionView({ params, fixedCategory, basePath }
     <div className="mx-auto page-width px-5 sm:px-8">
       <section className="flex flex-wrap items-end justify-between gap-6 pb-6 pt-14">
         <div>
-          <h1 className="text-5xl leading-none sm:text-6xl">{activeCategory ? activeCategory.name : "The collection"}</h1>
+          <h1 className="text-5xl leading-none sm:text-6xl">
+            {activeCategory ? activeCategory.name : "The collection"}
+            {activeColour && <span className="text-muted-foreground"> in {activeColour.label.toLowerCase()}</span>}
+          </h1>
           <p className="mt-3 max-w-xl text-muted-foreground">
             {activeCategory
               ? activeCategory.description

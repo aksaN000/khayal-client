@@ -1,5 +1,5 @@
 import Hero from "@/components/home/Hero";
-import { ArtistInvite, type ArtistSummary, CategoryStrip, FeaturedArtists, HowItWorks, Quote, WhyKhayal, WorksGrid } from "@/components/home/Sections";
+import { ArtistInvite, type ArtistSummary, CategoryStrip, ColourStrip, FeaturedArtists, HowItWorks, Quote, WhyKhayal, WorksGrid } from "@/components/home/Sections";
 import { apiFetch } from "@/lib/api";
 import type { Category, Listing, Page } from "@/lib/listing";
 
@@ -39,6 +39,7 @@ export default async function HomePage() {
       />
       <HowItWorks />
       <CategoryStrip categories={categories.filter((category) => category.availableCount > 0).slice(0, 6)} />
+      <ColourStrip />
       <WorksGrid
         title="Just listed"
         text="The newest works to arrive on Khayal."
