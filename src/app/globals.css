@@ -379,3 +379,16 @@
     animation: none;
   }
 }
+
+/* the slow look's progress for the current question; its length is set inline */
+@keyframes slow-look-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@utility slow-look-fill {
+  animation: slow-look-fill 16s linear both;
+}

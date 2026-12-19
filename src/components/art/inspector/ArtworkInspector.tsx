@@ -11,6 +11,7 @@ import DetailView from "./DetailView";
 import { LIGHTS, type LightKey } from "./light";
 import { mix } from "./palette";
 import PaletteView, { usePalette } from "./PaletteView";
+import SlowLook from "./SlowLook";
 import WallView, { WALLS } from "./WallView";
 
 export type InspectorWork = {
@@ -22,12 +23,13 @@ export type InspectorWork = {
   medium: string;
 };
 
-export type Tab = "detail" | "wall" | "colours";
+export type Tab = "detail" | "wall" | "colours" | "slow";
 
 const TABS: { key: Tab; label: string }[] = [
   { key: "detail", label: "Detail" },
   { key: "wall", label: "On a wall" },
   { key: "colours", label: "Colours" },
+  { key: "slow", label: "Slow look" },
 ];
 
 const SHORTCUTS = [
@@ -38,6 +40,7 @@ const SHORTCUTS = [
   ["0", "Fit the whole work"],
   ["Arrow keys", "Move, or change photo at fit"],
   ["L", "Magnifier on or off"],
+  ["Space", "Pause a slow look"],
   ["F", "Full screen"],
   ["Esc", "Close"],
 ];
@@ -102,8 +105,6 @@ export default function ArtworkInspector({
   }, [open]);
 
   const extraWalls = (swatches ?? []).slice(0, 2).map((swatch, i) => ({ label: `From the work ${i + 1}`, hex: mix(swatch.hex, "#F4EFE6", 0.55) }));
-
-
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -223,6 +224,8 @@ export default function ArtworkInspector({
                 extraWalls={extraWalls}
               />
             )}
+
+            {tab === "slow" && <SlowLook key={image.url} src={image.zoom ?? image.url} alt={image.alt ?? work.title} light={light} />}
 
             {tab === "colours" && (
               <PaletteView
