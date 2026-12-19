@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Shows" };
 export default function AdminShowsPage() {
   return (
     <div className="flex flex-col gap-8">
-      <PageTitle title="Shows" description="Curate online shows: pick works, write a statement, set the dates and publish." />
+      <PageTitle title="Shows" description="Curate shows, and read the shows studios and verified artists propose before they open." />
       <AdminShows />
     </div>
   );

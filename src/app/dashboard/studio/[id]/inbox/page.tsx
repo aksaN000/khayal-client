@@ -11,5 +11,5 @@ export default async function StudioInboxPage({ params, searchParams }: PageProp
   const [{ id: studioId }, query] = await Promise.all([params, searchParams]);
   const studio = await studioProfile(studioId);
   if (!studio.me.permissions.includes("messages")) notFound();
-  return <MessagesView embedded title={`${studio.name} inbox`} conversationId={id(query.c)} personId={null} workId={id(query.work)} />;
+  return <MessagesView embedded title={`${studio.name} inbox`} conversationId={id(query.c)} personId={id(query.to)} workId={id(query.work)} />;
 }

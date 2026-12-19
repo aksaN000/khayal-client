@@ -58,6 +58,7 @@ export const NAV: Record<Role, { title: string; groups: NavGroup[] }> = {
         items: [
           { href: "/dashboard/seller/listings", label: "My works", icon: Palette, description: "Everything you offer, with review status and views." },
           { href: "/dashboard/seller/listings/create", label: "Add a work", icon: ImagePlus, description: "Send a new work for review." },
+          { href: "/dashboard/seller/shows", label: "Shows", icon: GalleryHorizontalEnd, description: "Curate a show of works from the collection, online or in person." },
         ],
       },
       {
@@ -94,7 +95,7 @@ export const NAV: Record<Role, { title: string; groups: NavGroup[] }> = {
         items: [
           { href: "/dashboard/admin/listings", label: "Works", icon: Palette, description: "Review, feature or remove works." },
           { href: "/dashboard/admin/categories", label: "Categories", icon: FolderTree, description: "Create, edit and hide categories." },
-          { href: "/dashboard/admin/shows", label: "Shows", icon: GalleryHorizontalEnd, description: "Curate online shows of works from the collection." },
+          { href: "/dashboard/admin/shows", label: "Shows", icon: GalleryHorizontalEnd, description: "Curate shows, and review shows proposed by studios and artists." },
         ],
       },
       {
@@ -120,14 +121,15 @@ export type ArtistState = { makesArt: boolean; verified: boolean };
 
 const VERIFY_ITEM: NavItem = { href: "/dashboard/user/become-seller", label: "Get verified", icon: Brush, description: "Get the verified artist tick, and open a shop if you want to sell." };
 const SELL_ITEM: NavItem = { href: "/dashboard/user/become-seller", label: "Sell your work", icon: Store, description: "Open a shop under your own name and offer your work to collectors." };
+const SHOWS_ITEM: NavItem = { href: "/dashboard/user/shows", label: "Shows", icon: GalleryHorizontalEnd, description: "Curate a show of works from the collection, online or in person." };
 const APPLICATION_ITEM: NavItem = { href: "/dashboard/user/become-seller", label: "Your application", icon: Brush, description: "Where your verification or shop application stands." };
 
 export function navFor(role: Role, pendingSeller: boolean, artist: ArtistState = { makesArt: false, verified: false }) {
   if (role !== "user" && !pendingSeller) return NAV[role];
-  const extra = pendingSeller ? APPLICATION_ITEM : artist.makesArt ? (artist.verified ? SELL_ITEM : VERIFY_ITEM) : null;
+  const extra = pendingSeller ? [APPLICATION_ITEM] : artist.makesArt ? (artist.verified ? [SHOWS_ITEM, SELL_ITEM] : [VERIFY_ITEM]) : [];
   const title = artist.makesArt || pendingSeller ? "Artist" : NAV.user.title;
-  if (!extra) return { ...NAV.user, title };
-  return { ...NAV.user, title, groups: NAV.user.groups.map((group) => (group.label === "You" ? { ...group, items: [...group.items, extra] } : group)) };
+  if (!extra.length) return { ...NAV.user, title };
+  return { ...NAV.user, title, groups: NAV.user.groups.map((group) => (group.label === "You" ? { ...group, items: [...group.items, ...extra] } : group)) };
 }
 
 export function personalLabel(role: Role, pendingSeller: boolean, artist: ArtistState) {
@@ -152,6 +154,7 @@ export function studioNav(studio: Pick<MyStudio, "_id" | "name" | "permissions">
           ]
         : [],
     },
+    { label: "Shows", items: can("shows") ? [{ href: `${base}/shows`, label: "Shows", icon: GalleryHorizontalEnd, description: "Shows the studio curates, online or at its own space." }] : [] },
     { label: "Money", items: can("orders") ? [{ href: `${base}/sales`, label: "Orders", icon: WalletCards, description: "Orders for the studio's works: ship them and follow each one." }] : [] },
     { label: "People", items: can("messages") ? [{ href: `${base}/inbox`, label: "Inbox", icon: Inbox, description: "Messages to the studio, shared with everyone who answers them." }] : [] },
     {
