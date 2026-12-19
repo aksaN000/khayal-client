@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { studioNav } from "@/components/dashboard/nav";
 import { PageTitle } from "@/components/dashboard/ui";
