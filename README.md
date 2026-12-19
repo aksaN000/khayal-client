@@ -32,6 +32,7 @@ The login page has three one-click demo accounts: Nusrat, an explorer who collec
 - A feed with two tabs. Following shows the people you follow, plus their new works. Discover is ordered by your taste and gives a short reason for each suggestion.
 - Post kinds (process, sketch, finished work, exhibition visit, thought, or your own kind), with filters for artists, studios and kinds.
 - "About the original": many sample works carry the holding museum's own note about the original (Art Institute of Chicago, CC BY 4.0; Cleveland Museum of Art, CC0), kept apart from the studio's words about the print.
+- How it was made: when an artist or studio links posts to a work (process, sketches, proofs), the work's page tells that story, oldest first.
 - Browse by colour: nine painted swatches on the home page and in the collection filters (red, earth, gold, green, teal, blue, violet, rose, ink and paper). Each work's families come from the main colours of its first photo, read in the browser when it is added.
 - A closer look at every work and post image: zoom into detail, see it on a wall at its real size, and read its colour palette.
 - Shows online or in person, curated by the Khayal team, verified artists and studios. On view: a closing countdown and a Walk through mode, one work at a time. Coming soon: a first look and a Remind me button that notifies on opening day. Past: kept in the archive as they were hung. In-person shows give the venue, a map link, the opening reception and calendar links.
