@@ -22,7 +22,7 @@ export default async function HomePage() {
   const latestIds = new Set(latest.items.map((item) => item._id));
 
   return (
-    <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
+    <div className="mx-auto page-width px-5 sm:px-8">
       <Hero work={workOfTheWeek ?? latest.items[0] ?? null} />
       <Quote
         bordered

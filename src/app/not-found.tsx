@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div className="mx-auto grid max-w-[1240px] items-center gap-14 px-5 py-20 sm:px-8 lg:grid-cols-2">
+    <div className="mx-auto grid page-width items-center gap-14 px-5 py-20 sm:px-8 lg:grid-cols-2">
       <div className="art-mat mx-auto flex aspect-[4/5] w-full max-w-sm items-center justify-center p-10" aria-hidden>
         <div className="flex size-full items-center justify-center border border-dashed border-muted-foreground/40">
           <span className="font-display text-7xl text-muted-foreground">404</span>

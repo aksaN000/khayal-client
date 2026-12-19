@@ -52,7 +52,7 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
   const joined = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" }).format(new Date(artist.createdAt));
 
   return (
-    <div className="mx-auto max-w-[1240px] px-5 pb-10 sm:px-8">
+    <div className="mx-auto page-width px-5 pb-10 sm:px-8">
       <section className="relative mt-8 h-56 overflow-hidden bg-mat sm:h-72">
         {cover && <Image src={cover} alt="" fill priority sizes="100vw" className="object-cover opacity-80 blur-[2px] saturate-75" />}
         <div className="absolute inset-0 bg-gradient-to-t from-background/70 to-transparent" />

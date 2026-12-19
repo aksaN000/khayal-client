@@ -35,7 +35,7 @@ export default function MessagesView({ conversationId, personId, workId, embedde
   }, [loadInbox]);
 
   return (
-    <div className={embedded ? "w-full" : "mx-auto w-full max-w-6xl md:px-8 md:py-8"}>
+    <div className={embedded ? "w-full" : "mx-auto w-full max-w-6xl md:px-8 md:py-8 2xl:max-w-[88rem]"}>
       <div className={cn("grid grid-cols-1 border bg-card md:grid-cols-[340px_1fr]", embedded ? "h-[calc(100dvh-14rem)] min-h-[28rem]" : "h-[calc(100dvh-5rem)] border-x-0 md:h-[calc(100dvh-9rem)] md:border-x")}>
         <aside className={cn("min-h-0 min-w-0 flex-col md:flex md:border-r", open ? "hidden" : "flex")} aria-label="Conversations">
           <Inbox items={items} activeId={conversationId} title={title} />

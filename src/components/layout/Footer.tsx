@@ -37,7 +37,7 @@ const SOCIALS = [
 export default function Footer() {
   return (
     <footer className="mt-24 border-t print:hidden">
-      <div className="mx-auto grid max-w-[1240px] grid-cols-2 gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
+      <div className="mx-auto grid page-width grid-cols-2 gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
         <div className="col-span-2 flex max-w-sm flex-col gap-3 lg:col-span-1">
           <Logo />
           <p className="text-sm leading-relaxed text-muted-foreground">

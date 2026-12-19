@@ -14,7 +14,7 @@ const FAQ = [
 
 export default function ContactPage() {
   return (
-    <div className="mx-auto grid max-w-[1240px] gap-14 px-5 pb-16 pt-16 sm:px-8 lg:grid-cols-2">
+    <div className="mx-auto grid page-width gap-14 px-5 pb-16 pt-16 sm:px-8 lg:grid-cols-2">
       <div className="flex flex-col gap-6">
         <p className="eyebrow text-muted-foreground">Contact</p>
         <h1 className="text-5xl leading-tight sm:text-6xl">Come say hello.</h1>

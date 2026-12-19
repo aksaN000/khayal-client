@@ -23,7 +23,7 @@ export default async function AboutPage() {
   const work = featured?.items[1] ?? featured?.items[0];
 
   return (
-    <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
+    <div className="mx-auto page-width px-5 sm:px-8">
       <section className="grid items-center gap-14 pb-24 pt-16 lg:grid-cols-[1.1fr_1fr]">
         <Reveal className="flex flex-col gap-6">
           <p className="eyebrow text-muted-foreground">About Khayal</p>

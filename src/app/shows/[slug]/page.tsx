@@ -75,7 +75,7 @@ function WorkFacts({ work }: { work: ShowWork }) {
 // On view: every work, large, one after another.
 function Hanging({ show }: { show: Show }) {
   return (
-    <ol className="mx-auto flex max-w-[1240px] flex-col gap-20 px-5 sm:px-8">
+    <ol className="mx-auto flex page-width flex-col gap-20 px-5 sm:px-8">
       {show.works.map((work, index) => (
         <li key={work._id} className={cn("grid items-center gap-8 lg:grid-cols-[1.5fr_1fr]", index % 2 === 1 && "lg:[&>*:first-child]:order-2")}>
           <Link href={`/listings/${work._id}`} className="relative flex aspect-[4/3] items-center justify-center bg-mat p-6 sm:p-12">
@@ -114,7 +114,7 @@ function FirstLook({ show }: { show: Show }) {
   const shown = show.works.slice(0, 3);
   const rest = show.works.length - shown.length;
   return (
-    <section aria-label="A first look" className="mx-auto flex max-w-[1240px] flex-col gap-6 px-5 sm:px-8">
+    <section aria-label="A first look" className="mx-auto flex page-width flex-col gap-6 px-5 sm:px-8">
       <div className="flex flex-col gap-1">
         <h2 className="font-sans text-lg font-semibold">A first look</h2>
         <p className="text-sm text-muted-foreground">
@@ -141,12 +141,12 @@ function FirstLook({ show }: { show: Show }) {
 // Past: the room as it was hung, as a quiet grid.
 function TheArchive({ show }: { show: Show }) {
   return (
-    <section aria-label="The room as it was hung" className="mx-auto flex max-w-[1240px] flex-col gap-6 px-5 sm:px-8">
+    <section aria-label="The room as it was hung" className="mx-auto flex page-width flex-col gap-6 px-5 sm:px-8">
       <div className="flex flex-col gap-1">
         <h2 className="font-sans text-lg font-semibold">The room as it was hung</h2>
         <p className="text-sm text-muted-foreground">The show has closed. Most works are still with their studios, and each one can be opened from here.</p>
       </div>
-      <ol className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
+      <ol className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 3xl:grid-cols-5">
         {show.works.map((work, index) => (
           <li key={work._id}>
             <Link href={`/listings/${work._id}`} className="group flex flex-col gap-2">
@@ -180,7 +180,7 @@ export default async function ShowPage({ params }: { params: Promise<{ slug: str
       <section className="relative flex min-h-[56vh] items-end overflow-hidden bg-[#14110f] text-white">
         {cover && <Image src={cover} alt="" fill priority sizes="100vw" className={cn("object-cover", show.state === "past" ? "opacity-40 grayscale" : show.state === "upcoming" ? "opacity-45 blur-[2px]" : "opacity-55")} />}
         <div className="absolute inset-0 bg-gradient-to-t from-[#14110f] via-[#14110f]/40 to-transparent" />
-        <div className="relative mx-auto flex w-full max-w-[1240px] flex-col gap-3 px-5 pb-12 pt-24 sm:px-8">
+        <div className="relative mx-auto flex w-full page-width flex-col gap-3 px-5 pb-12 pt-24 sm:px-8">
           <Link href="/shows" className="w-fit text-sm text-white/70 hover:text-white">
             ← All shows
           </Link>
@@ -211,7 +211,7 @@ export default async function ShowPage({ params }: { params: Promise<{ slug: str
         </div>
       </section>
 
-      <section className="mx-auto grid w-full max-w-[1240px] gap-10 px-5 sm:px-8 lg:grid-cols-[1.4fr_1fr]">
+      <section className="mx-auto grid w-full page-width gap-10 px-5 sm:px-8 lg:grid-cols-[1.4fr_1fr]">
         <div className="flex flex-col gap-4">
           <p className="eyebrow text-xs font-semibold text-muted-foreground">About the show</p>
           <p className="whitespace-pre-line font-display text-2xl leading-relaxed">{show.statement}</p>

@@ -42,7 +42,7 @@ export function WorksGrid({ title, text, href, linkLabel, works, empty }: { titl
       {works.length === 0 ? (
         <p className="bg-mat p-10 text-center text-muted-foreground">{empty}</p>
       ) : (
-        <Stagger className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
+        <Stagger className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4 3xl:grid-cols-5">
           {works.map((work) => (
             <StaggerItem key={work._id} className="h-full">
               <ArtworkCard listing={work} />

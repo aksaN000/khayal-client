@@ -38,7 +38,7 @@ export default async function CollectionView({ params, fixedCategory, basePath }
   };
 
   return (
-    <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
+    <div className="mx-auto page-width px-5 sm:px-8">
       <section className="flex flex-wrap items-end justify-between gap-6 pb-6 pt-14">
         <div>
           <h1 className="text-5xl leading-none sm:text-6xl">{activeCategory ? activeCategory.name : "The collection"}</h1>
@@ -83,7 +83,7 @@ export default async function CollectionView({ params, fixedCategory, basePath }
                 {result.meta.total} {result.meta.total === 1 ? "work" : "works"}
                 {params.search ? ` for "${params.search}"` : ""}
               </p>
-              <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4">
                 {result.items.map((listing, index) => (
                   <ArtworkCard key={listing._id} listing={listing} priority={index < 3} />
                 ))}

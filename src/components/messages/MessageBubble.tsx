@@ -23,7 +23,7 @@ function WorkCard({ work, mine }: { work: MessageWork; mine: boolean }) {
 
 function Photos({ images }: { images: MessagePhoto[] }) {
   return (
-    <div className={cn("mb-1.5 grid gap-1", images.length > 1 && "grid-cols-2")}>
+    <div className={cn("mb-1.5 grid max-w-full gap-1", images.length > 1 ? "w-64 grid-cols-2 sm:w-72" : "w-56 sm:w-64")}>
       {images.map((photo) => (
         <a key={photo.url} href={photo.url} target="_blank" rel="noreferrer" className="relative block aspect-square min-w-24 overflow-hidden rounded-lg bg-background/40">
           <Image src={photo.thumb} alt="Photo" fill sizes="220px" className="object-cover" />

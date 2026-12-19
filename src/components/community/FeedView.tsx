@@ -212,11 +212,11 @@ export default function FeedView() {
     activeTab === "following" ? Boolean(cursor.before) : Boolean(cursor.page);
 
   return (
-    <div className="mx-auto flex max-w-[1120px] justify-center gap-12 px-5 pb-24 pt-10 sm:px-8">
+    <div className="mx-auto flex max-w-[1120px] justify-center gap-12 2xl:max-w-[1320px] px-5 pb-24 pt-10 sm:px-8">
       <main
         className={cn(
           "flex w-full min-w-0 flex-col gap-8 transition-[max-width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]",
-          railHidden ? "lg:max-w-[860px]" : "lg:max-w-[680px]",
+          railHidden ? "lg:max-w-[860px] 2xl:max-w-[960px]" : "lg:max-w-[680px] 2xl:max-w-[740px]",
         )}
       >
         <section className="flex flex-col gap-3">

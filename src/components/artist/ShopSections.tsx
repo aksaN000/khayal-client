@@ -87,7 +87,7 @@ export default async function ShopSections({
           </p>
         ) : (
           <div className="flex flex-col gap-12">
-            <div className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4 3xl:grid-cols-5">
               {works.items.map((work) => (
                 <ArtworkCard key={work._id} listing={work} />
               ))}

@@ -154,7 +154,7 @@ export default function DashboardShell({
             <Search className="size-4" />
           </button>
         </div>
-        <div className="w-full max-w-[1320px] px-4 py-8 sm:px-6 xl:px-10">{children}</div>
+        <div className="w-full max-w-[1320px] px-4 py-8 sm:px-6 xl:px-10 2xl:max-w-none">{children}</div>
       </SidebarInset>
       <CommandPalette groups={nav.groups} open={paletteOpen} onOpenChange={setPaletteOpen} />
     </SidebarProvider>

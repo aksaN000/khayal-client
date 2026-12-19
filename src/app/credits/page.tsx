@@ -18,7 +18,7 @@ export default async function CreditsPage() {
   const holders = [...new Set(credits.map((credit) => credit.original.holder))];
 
   return (
-    <div className="mx-auto max-w-[1240px] px-5 pb-16 pt-16 sm:px-8">
+    <div className="mx-auto page-width px-5 pb-16 pt-16 sm:px-8">
       <h1 className="text-5xl leading-tight sm:text-6xl">Image credits</h1>
       <p className="mt-4 max-w-3xl text-[17px] leading-relaxed text-muted-foreground">
         The sample studios on Khayal sell fine-art prints of public-domain works. Each image below was released into the public domain by the museum

@@ -75,7 +75,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
 
   if (!profile.makesArt) {
     return (
-      <div className="mx-auto flex max-w-[1000px] flex-col gap-10 px-5 pb-24 pt-12 sm:px-8">
+      <div className="mx-auto flex max-w-[1000px] flex-col gap-10 2xl:max-w-[1120px] px-5 pb-24 pt-12 sm:px-8">
         {hiddenNote}
         <header className="flex flex-wrap items-center gap-6">
           <Avatar name={profile.name} image={profile.image} size={96} />
@@ -132,7 +132,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
       ];
 
   return (
-    <div className="mx-auto max-w-[1240px] px-5 pb-16 sm:px-8">
+    <div className="mx-auto page-width px-5 pb-16 sm:px-8">
       {hiddenNote && <div className="mt-6">{hiddenNote}</div>}
       {profile.coverImage ? (
         <section className="relative mt-8 h-44 overflow-hidden bg-mat sm:h-60">
@@ -247,7 +247,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
         ) : (
           <div className="flex flex-col gap-10">
             <p className="-mt-4 text-sm text-muted-foreground">Offered by {profile.businessName}. Each listing says who made the original.</p>
-            <div className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4 3xl:grid-cols-5">
               {works.items.map((work) => (
                 <ArtworkCard key={work._id} listing={work} />
               ))}

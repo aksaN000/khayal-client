@@ -5,6 +5,8 @@
 @custom-variant dark (&:where([data-theme="godhuli"], [data-theme="museum"], [data-theme="oxblood"], [data-theme="indigo"], [data-theme="cyanotype"], [data-theme="night"], :is([data-theme="godhuli"], [data-theme="museum"], [data-theme="oxblood"], [data-theme="indigo"], [data-theme="cyanotype"], [data-theme="night"]) *));
 
 @theme inline {
+  /* very wide monitors (1920 px and up) */
+  --breakpoint-3xl: 120rem;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -336,5 +338,28 @@
   }
   body {
     transition: none;
+  }
+}
+
+/* Page widths, defined once. Content grows in steps on large monitors (1240, then 1408 and 1664 px),
+   so it never sits in a narrow strip on a wide screen; reading columns stay narrow on purpose. */
+@utility page-width {
+  max-width: 1240px;
+  @media (width >= 96rem) {
+    max-width: 88rem;
+  }
+  @media (width >= 120rem) {
+    max-width: 104rem;
+  }
+}
+
+/* The header runs a little wider than the page so its ends frame the content. */
+@utility bar-width {
+  max-width: 1400px;
+  @media (width >= 96rem) {
+    max-width: 96rem;
+  }
+  @media (width >= 120rem) {
+    max-width: 112rem;
   }
 }

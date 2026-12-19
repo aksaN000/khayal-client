@@ -72,7 +72,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const sqInch = (listing.widthCm * listing.heightCm) / 6.4516;
 
   return (
-    <div className="mx-auto max-w-[1240px] px-5 pb-10 sm:px-8">
+    <div className="mx-auto page-width px-5 pb-10 sm:px-8">
       <nav aria-label="Breadcrumb" className="flex flex-wrap gap-2 pb-8 pt-10 text-sm text-muted-foreground">
         <Link href="/listings" className="hover:text-foreground">
           The collection
@@ -271,7 +271,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
               {kind === "studio" ? "Visit the studio" : `Visit ${studio}'s page`}
             </Link>
           </div>
-          <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4 3xl:grid-cols-5">
             {fromStudio.items.map((item) => (
               <ArtworkCard key={item._id} listing={item} />
             ))}
@@ -293,7 +293,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
               All of {listing.category.name}
             </Link>
           </div>
-          <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4 3xl:grid-cols-5">
             {alikeItems.map((item) => (
               <ArtworkCard key={item._id} listing={item} />
             ))}

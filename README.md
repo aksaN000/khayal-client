@@ -50,6 +50,8 @@ The login page has three one-click demo accounts: Nusrat, an explorer who collec
 
 **Roles:** explorer, artist (an explorer with "I make art" on), shop owner (an artist with an approved shop under their own name), studio member (with the rights of their role) and admin. Admins review works, applications, show proposals, reports and reviews, and curate shows.
 
+**Screens.** Responsive from phones to very wide monitors: pages widen in steps (1240, 1408 and 1664 px, the `page-width` utility), grids gain a column on the widest screens, reading columns such as the feed stay narrow on purpose, and dashboards use the full width.
+
 ## Stack
 
 Next.js 16 (App Router, React 19, React Compiler), TypeScript, Tailwind CSS 4, shadcn/ui, Framer Motion, Better Auth (email and Google), MongoDB.

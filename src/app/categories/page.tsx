@@ -13,7 +13,7 @@ export default async function CategoriesPage() {
   const categories = (await apiFetch<Category[]>("/categories").catch(() => [] as Category[])).filter((category) => category.availableCount > 0);
 
   return (
-    <div className="mx-auto max-w-[1240px] px-5 pb-10 sm:px-8">
+    <div className="mx-auto page-width px-5 pb-10 sm:px-8">
       <section className="max-w-2xl pb-12 pt-14">
         <h1 className="text-5xl leading-none sm:text-6xl">Ways into the collection</h1>
         <p className="mt-4 text-muted-foreground">
@@ -23,7 +23,7 @@ export default async function CategoriesPage() {
       {categories.length === 0 ? (
         <p className="bg-mat p-10 text-center text-muted-foreground">Categories will appear here as soon as works are added.</p>
       ) : (
-        <div className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4">
           {categories.map((category, index) => (
             <Link key={category._id} href={`/categories/${category.slug}`} className="group block">
               <div className="relative mb-4 aspect-[4/3] w-full bg-mat">

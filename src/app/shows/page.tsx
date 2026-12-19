@@ -41,7 +41,7 @@ export default async function ShowsPage({ searchParams }: { searchParams: Promis
   const empty = !featured && upcoming.length === 0 && past.length === 0;
 
   return (
-    <div className="mx-auto flex max-w-[1240px] flex-col gap-14 px-5 pb-24 pt-12 sm:px-8">
+    <div className="mx-auto flex page-width flex-col gap-14 px-5 pb-24 pt-12 sm:px-8">
       <header className="flex flex-col gap-6">
         <div className="flex max-w-2xl flex-col gap-3">
           <p className="eyebrow text-xs font-semibold text-muted-foreground">Online and in person</p>
@@ -70,7 +70,7 @@ export default async function ShowsPage({ searchParams }: { searchParams: Promis
         <Section title="On view now" text="Open to walk through today. Every work can be collected while the show is on.">
           <ShowCard show={featured} featured />
           {others.length > 0 && (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4">
               {others.map((show) => (
                 <ShowCard key={show._id} show={show} />
               ))}

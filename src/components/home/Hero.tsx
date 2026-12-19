@@ -10,7 +10,7 @@ export default function Hero({ work }: { work: Listing | null }) {
     <section className="grid items-center gap-14 pb-24 pt-14 lg:grid-cols-2 lg:gap-20 lg:pb-28 lg:pt-16">
       <Reveal className="flex flex-col gap-7">
         <p className="eyebrow text-muted-foreground">A quiet home for Bangladeshi art</p>
-        <h1 className="text-[3.2rem] font-normal leading-[1.08] tracking-[0.01em] sm:text-[4.1rem]">
+        <h1 className="text-[3.2rem] font-normal leading-[1.08] tracking-[0.01em] sm:text-[4.1rem] 3xl:text-[5rem]">
           Where imagination
           <br />
           <em className="font-light">finds a home.</em>
@@ -18,7 +18,7 @@ export default function Hero({ work }: { work: Listing | null }) {
         <p lang="bn" className="-mt-2 text-xl font-light tracking-wide text-muted-foreground">
           শিল্পের আবেশ, সৃষ্টির নিবাস।
         </p>
-        <p className="max-w-md text-lg leading-relaxed text-muted-foreground">
+        <p className="max-w-md text-lg leading-relaxed text-muted-foreground 3xl:max-w-lg 3xl:text-xl">
           Meet artists, follow their work as it grows, share your own, and bring home a piece when one speaks to you. Every shop is verified
           and every work is reviewed with care.
         </p>
@@ -38,7 +38,7 @@ export default function Hero({ work }: { work: Listing | null }) {
       {work && image ? (
         <Reveal delay={0.15}>
           <Link href={`/listings/${work._id}`} className="group flex flex-col gap-5">
-            <div className="art-mat relative aspect-[4/5] p-10 sm:p-14">
+            <div className="art-mat relative aspect-[4/5] p-10 sm:p-14 lg:max-h-[min(80svh,52rem)] lg:w-full">
               <span className="relative block size-full">
                 <Image src={image.url} alt={image.alt ?? work.title} fill priority sizes="(min-width: 1024px) 45vw, 90vw" className="object-contain drop-shadow-[0_24px_30px_rgb(0_0_0/0.25)]" />
               </span>

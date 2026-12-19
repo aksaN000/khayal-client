@@ -50,7 +50,7 @@ export default function Wishlist() {
         {data.length} saved · {available.length} still available, together {taka(available.reduce((sum, work) => sum + work.price, 0))}
         {sold > 0 ? ` · ${sold} found a home with someone else` : ""}
       </p>
-      <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 xl:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 xl:grid-cols-4 3xl:grid-cols-5">
         {data.map((work) => {
           const isSold = work.status === "sold";
           return (
