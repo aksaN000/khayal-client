@@ -134,7 +134,7 @@ export default function PostCard({ post: initial, onDeleted, onPinned, expanded 
               </>
             )}
           </span>
-          <Link href={profileHref(author)} className="block truncate">
+          <Link href={profileHref(author)} className="-my-0.5 block truncate py-0.5">
             {authorLabel(author)}
             {author.city ? ` · ${author.city}` : ""} · {ago(post.createdAt)}
             {post.editedAt ? " · edited" : ""}

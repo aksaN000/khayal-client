@@ -35,7 +35,8 @@ export default function AppreciateButton({ targetType, targetId, count, apprecia
       type="button"
       onClick={toggle}
       aria-pressed={state.on}
-      aria-label={state.on ? "Remove appreciation" : "Appreciate"}
+      // the name keeps the visible count, so voice control matches what is on screen
+      aria-label={`${state.on ? "Remove appreciation" : "Appreciate"}${state.count > 0 ? `, ${state.count}` : ""}`}
       className={cn("group flex items-center gap-1.5 text-sm transition-colors", state.on ? "text-primary" : "text-muted-foreground hover:text-foreground", className)}
     >
       <Sparkle className={cn("size-5 transition-transform group-active:scale-125", state.on && "fill-primary")} aria-hidden />
