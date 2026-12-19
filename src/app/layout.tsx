@@ -24,6 +24,8 @@ const oldStandard = Old_Standard_TT({ variable: "--font-old-standard", subsets: 
 const courier = Courier_Prime({ variable: "--font-courier", subsets: ["latin"], weight: ["400", "700"], preload: false });
 
 export const metadata: Metadata = {
+  // link previews need absolute addresses
+  metadataBase: new URL(process.env.BETTER_AUTH_URL ?? "https://khayal-art.vercel.app"),
   title: { default: "Khayal | Where imagination finds a home", template: "%s | Khayal" },
   description:
     "Khayal is a quiet home for Bangladeshi art: discover verified artists, follow their studios, and buy original work and fine-art prints with secure payment.",
