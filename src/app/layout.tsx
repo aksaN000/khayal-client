@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Cormorant_Garamond, Courier_Prime, Manrope, Noto_Serif_Bengali, Old_Standard_TT } from "next/font/google";
+import { Cormorant_Garamond, Courier_Prime, Galada, Manrope, Noto_Serif_Bengali, Old_Standard_TT } from "next/font/google";
 import WelcomeToast from "@/components/auth/WelcomeToast";
 import Footer from "@/components/layout/Footer";
 import RubaiPanel from "@/components/rubai/RubaiPanel";
@@ -17,6 +17,7 @@ const cormorant = Cormorant_Garamond({
 });
 const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"] });
 const bengali = Noto_Serif_Bengali({ variable: "--font-noto-bengali", subsets: ["bengali"], weight: ["300", "400", "500"] });
+const signature = Galada({ variable: "--font-galada", subsets: ["bengali"], weight: "400" });
 const oldStandard = Old_Standard_TT({ variable: "--font-old-standard", subsets: ["latin"], weight: ["400", "700"], style: ["normal", "italic"] });
 const courier = Courier_Prime({ variable: "--font-courier", subsets: ["latin"], weight: ["400", "700"] });
 
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  const fonts = [cormorant, manrope, bengali, oldStandard, courier].map((font) => font.variable).join(" ");
+  const fonts = [cormorant, manrope, bengali, signature, oldStandard, courier].map((font) => font.variable).join(" ");
   return (
     <html lang="en" suppressHydrationWarning className={`${fonts} h-full antialiased`}>
       <body className="flex min-h-full flex-col">

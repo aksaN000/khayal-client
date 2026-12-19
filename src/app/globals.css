@@ -43,6 +43,7 @@
   --font-sans: var(--font-manrope), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--theme-display), var(--font-bengali), serif;
   --font-bengali: var(--font-noto-bengali);
+  --font-signature: var(--font-galada), var(--font-noto-bengali), serif;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
