@@ -37,11 +37,12 @@ export default function WorkActions({ listingId, sellerId, kind, live, sold, sam
         <p className="flex max-w-md gap-2 text-sm text-muted-foreground">
           <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
           <span>
-            A sample shop run by one of the shared demo accounts, so it can&apos;t take orders. Works from{" "}
+            A sample shop run by one of the shared demo accounts, so it can&apos;t take orders from your account: every visitor can see its orders. Sign in as the
+            demo explorer to try buying from it, or collect from{" "}
             <Link href="/listings" className="font-semibold text-primary underline-offset-4 hover:underline">
               the other studios
             </Link>{" "}
-            can be collected in test mode.
+            in test mode.
           </span>
         </p>
       )}
