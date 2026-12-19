@@ -6,12 +6,15 @@ import { useCallback, useEffect, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ago } from "@/lib/community";
 import { isLive, useLiveEvent } from "@/lib/realtime";
+import { useStudioUpkeep } from "@/lib/studio";
 import { authedFetch, sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
 type Note = { _id: string; type: string; message: string; link: string; read: boolean; createdAt: string };
 
 export default function NotificationBell() {
+  // the bell is there for every signed-in person, so it also keeps their studio rights fresh
+  useStudioUpkeep();
   const [data, setData] = useState<{ items: Note[]; unread: number } | null>(null);
   const [open, setOpen] = useState(false);
 

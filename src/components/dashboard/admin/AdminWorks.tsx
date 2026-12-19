@@ -65,7 +65,7 @@ export default function AdminWorks() {
     downloadCsv(
       `khayal-works-${status || "all"}-page-${page}.csv`,
       ["Title", "Studio", "Category", "Status", "Price (BDT)", "Views", "Featured", "Added"],
-      data.items.map((w) => [w.title, w.seller.businessName ?? w.seller.name, w.category.name, STATUS[w.status].label, w.price, w.views, w.isFeatured ? "yes" : "no", w.createdAt.slice(0, 10)]),
+      data.items.map((w) => [w.title, w.seller.businessName ?? w.seller.name, w.category.name, STATUS[w.status].label, w.price, w.views, w.featuredNow ? "yes" : "no", w.createdAt.slice(0, 10)]),
     );
 
   const go = (next: Record<string, string>) => {
@@ -171,7 +171,7 @@ export default function AdminWorks() {
                         </span>
                         <span className="block text-xs text-muted-foreground">
                           {work.category.name}
-                          {work._id === weekId ? " · work of the week" : work.isFeatured ? " · featured" : ""}
+                          {work._id === weekId ? " · work of the week" : work.featuredNow ? " · featured" : ""}
                         </span>
                         {work.categoryPending && <span className="mt-1 inline-block rounded-full bg-primary/12 px-2 py-0.5 text-[11px] font-medium text-primary">New category suggested</span>}
                       </span>
@@ -212,18 +212,18 @@ export default function AdminWorks() {
                       {work.status === "approved" && (
                         <button
                           type="button"
-                          aria-label={work.isFeatured ? `Stop featuring ${work.title}` : `Feature ${work.title}`}
-                          aria-pressed={work.isFeatured}
+                          aria-label={work.featuredNow ? `Stop featuring ${work.title}` : `Feature ${work.title}`}
+                          aria-pressed={Boolean(work.featuredNow)}
                           onClick={() =>
                             act(
                               work,
-                              sendJson(`/listings/${work._id}/feature`, "PATCH", { isFeatured: !work.isFeatured }),
-                              work.isFeatured ? "No longer featured" : "Featured on the home page",
+                              sendJson(`/listings/${work._id}/feature`, "PATCH", { isFeatured: !work.featuredNow }),
+                              work.featuredNow ? "No longer featured" : "Featured on the home page",
                             )
                           }
                           className="flex size-9 items-center justify-center rounded-full hover:bg-soft"
                         >
-                          <Star className={cn("size-4", work.isFeatured && "fill-primary text-primary")} />
+                          <Star className={cn("size-4", work.featuredNow && "fill-primary text-primary")} />
                         </button>
                       )}
                       {/* taking a live work down is a rejection with a reason: the artist is told and can fix it */}
@@ -261,7 +261,7 @@ export default function AdminWorks() {
               {open._id === weekId ? (
                 <StatusBadge tone="info">Work of the week</StatusBadge>
               ) : (
-                open.isFeatured && <StatusBadge tone="info">{featuredFor === "week" && open.featuredAt ? featuredUntil(open.featuredAt) : "Featured on the home page"}</StatusBadge>
+                open.featuredNow && <StatusBadge tone="info">{featuredFor === "week" && open.featuredAt ? featuredUntil(open.featuredAt) : "Featured on the home page"}</StatusBadge>
               )}
               <span className="text-sm text-muted-foreground">{open.images.length} photo{open.images.length === 1 ? "" : "s"}</span>
             </div>
@@ -324,11 +324,11 @@ export default function AdminWorks() {
                   type="button"
                   className="rounded-full border px-4 py-2 text-sm hover:bg-soft"
                   onClick={async () => {
-                    await act(open, sendJson(`/listings/${open._id}/feature`, "PATCH", { isFeatured: !open.isFeatured }), open.isFeatured ? "No longer featured" : "Featured on the home page");
+                    await act(open, sendJson(`/listings/${open._id}/feature`, "PATCH", { isFeatured: !open.featuredNow }), open.featuredNow ? "No longer featured" : "Featured on the home page");
                     setOpen(null);
                   }}
                 >
-                  {open.isFeatured ? "Stop featuring" : "Feature on home page"}
+                  {open.featuredNow ? "Stop featuring" : "Feature on home page"}
                 </button>
               )}
               {open.status === "approved" && open._id !== weekId && (

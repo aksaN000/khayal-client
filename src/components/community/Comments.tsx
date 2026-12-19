@@ -11,6 +11,16 @@ import { useVoice } from "@/lib/identity";
 import { canIn, useMyStudios } from "@/lib/studio";
 import { sendJson, viewerFetch } from "@/lib/use-api";
 import { cn, initials } from "@/lib/utils";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import ReportDialog from "./ReportDialog";
 import { useLoginGate } from "./useLoginGate";
 
@@ -92,6 +102,8 @@ function Row({
           {comment.author.isArtist && <BadgeCheck className="ml-1 inline size-3.5 text-primary" aria-label="Verified artist" />}
           {ownerLabel && <span className="ml-2 rounded-full bg-primary/12 px-2 py-0.5 text-[11px] font-semibold text-primary">{ownerLabel}</span>}
           <span className="ml-2 text-xs text-muted-foreground">{ago(comment.createdAt)}</span>
+          {/* only the team sees hidden comments, so they are marked */}
+          {comment.isHidden && <span className="ml-2 rounded-full bg-destructive/10 px-2 py-0.5 text-[11px] font-semibold text-destructive">Hidden</span>}
         </p>
         <p className="mt-0.5 whitespace-pre-line text-[15px] leading-relaxed">{comment.text}</p>
         <div className="mt-1 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
@@ -166,6 +178,7 @@ export default function Comments({
     }
   };
 
+  const [deleting, setDeleting] = useState<Comment | null>(null);
   const remove = async (comment: Comment) => {
     try {
       await sendJson(`/comments/${comment._id}`, "DELETE", undefined, speaksFor(comment.authorId) ? comment.authorId : "");
@@ -217,7 +230,7 @@ export default function Comments({
                   canDelete={mine(comment.authorId) || isAdmin}
                   canReport={Boolean(userId)}
                   onReply={() => requireLogin() && setReplyTo(replyTo === comment._id ? null : comment._id)}
-                  onRemove={() => remove(comment)}
+                  onRemove={() => setDeleting(comment)}
                 />
               </ul>
               {replies(comment._id).length > 0 && (
@@ -231,7 +244,7 @@ export default function Comments({
                       canDelete={mine(reply.authorId) || isAdmin}
                       canReport={Boolean(userId)}
                       onReply={() => undefined}
-                      onRemove={() => remove(reply)}
+                      onRemove={() => setDeleting(reply)}
                     />
                   ))}
                 </ul>
@@ -245,6 +258,30 @@ export default function Comments({
           ))}
         </ul>
       )}
+      <AlertDialog open={Boolean(deleting)} onOpenChange={(open) => !open && setDeleting(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this comment?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {deleting && !deleting.parentId && replies(deleting._id).length > 0
+                ? `Its ${replies(deleting._id).length === 1 ? "reply is" : `${replies(deleting._id).length} replies are`} deleted with it. This cannot be undone.`
+                : "This cannot be undone."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-white hover:bg-destructive/90"
+              onClick={() => {
+                if (deleting) remove(deleting);
+                setDeleting(null);
+              }}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   );
 }

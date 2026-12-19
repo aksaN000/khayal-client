@@ -201,7 +201,7 @@ export default function MyWorks() {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge tone={STATUS[open.status].tone}>{STATUS[open.status].label}</StatusBadge>
-              {open.isFeatured && <StatusBadge tone="info">Featured on the home page</StatusBadge>}
+              {open.featuredNow && <StatusBadge tone="info">Featured on the home page</StatusBadge>}
               <span className="text-sm text-muted-foreground">{open.images.length} photo{open.images.length === 1 ? "" : "s"}</span>
             </div>
             {open.status === "pending" && <p className="border bg-soft p-3 text-sm">Our team reviews new and edited works, usually within two days. You will see the result here.</p>}

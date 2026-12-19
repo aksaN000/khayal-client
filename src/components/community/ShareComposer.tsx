@@ -16,11 +16,11 @@ import RoleNote from "@/components/layout/RoleNote";
 import { useVoice } from "@/lib/identity";
 import { canIn, useMyStudios } from "@/lib/studio";
 import { authedFetch, sendJson } from "@/lib/use-api";
-import { actAsHeader } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
 import PostCard from "./PostCard";
 import { useKindSuggestions } from "./useKindSuggestions";
 import { useLoginGate } from "./useLoginGate";
+import { apiFetch } from "@/lib/api";
 
 const DRAFT_KEY = "khayal-post-draft";
 type Draft = { kind: PostKind; customKind?: string; images: ListingImage[]; labels: string[]; alts: string[]; caption: string; linked: string };
@@ -72,7 +72,8 @@ export default function ShareComposer({ open, onOpenChange, isArtist, verified, 
   useEffect(() => {
     if (!open || (!isArtist && !studio) || !canPost) return;
     let active = true;
-    authedFetch<Page<Listing>>("/listings/mine?status=approved&limit=48", studio ? { headers: actAsHeader(studio._id) } : {})
+    // a studio's works on public view need no works right to link a post to, so any role that posts can pick them
+    (studio ? apiFetch<Page<Listing>>(`/listings?seller=${studio._id}&limit=48`) : authedFetch<Page<Listing>>("/listings/mine?status=approved&limit=48"))
       .then((page) => active && setWorks(page.items))
       .catch(() => active && setWorks([]));
     return () => {
