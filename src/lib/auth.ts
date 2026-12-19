@@ -6,7 +6,8 @@ import { jwt } from "better-auth/plugins";
 import { MongoClient, ObjectId } from "mongodb";
 import { DEMO_ACCOUNTS } from "./auth-errors";
 
-const client = new MongoClient(process.env.MONGODB_URI ?? "mongodb://127.0.0.1:27017");
+const cache = globalThis as typeof globalThis & { khayalAuthMongo?: MongoClient };
+const client = (cache.khayalAuthMongo ??= new MongoClient(process.env.MONGODB_URI ?? "mongodb://127.0.0.1:27017", { maxPoolSize: 5, minPoolSize: 0, maxIdleTimeMS: 30_000 }));
 const db = client.db(process.env.DB_NAME ?? "khayal_dev");
 const siteUrl = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
 
