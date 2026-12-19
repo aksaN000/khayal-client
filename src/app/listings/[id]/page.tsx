@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import MakingOf from "@/components/art/MakingOf";
+import type { Post } from "@/lib/community";
 import { cache } from "react";
 import ArtworkCard from "@/components/art/ArtworkCard";
 import ArtworkViewer from "@/components/art/ArtworkViewer";
@@ -56,9 +58,10 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const listing = await getListing(id);
   if (!listing) notFound();
 
-  const [fromStudio, alike] = await Promise.all([
+  const [fromStudio, alike, story] = await Promise.all([
     apiFetch<Page<Listing>>(`/listings?seller=${listing.sellerId}&exclude=${listing._id}&limit=4`).catch(() => null),
     apiFetch<{ items: Listing[]; basis: "look" | "category" }>(`/listings/${listing._id}/similar`).catch(() => null),
+    apiFetch<Post[]>(`/posts/about/${listing._id}`).catch(() => [] as Post[]),
   ]);
 
   const studioIds = new Set(fromStudio?.items.map((item) => item._id));
@@ -259,6 +262,8 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           </>
         )}
       </section>
+
+      <MakingOf posts={story} by={studio} />
 
       <ViewBeacon listingId={listing._id} />
       <WorkConversation listingId={listing._id} sellerId={listing.sellerId} sellerKind={kind} appreciationCount={listing.appreciationCount ?? 0} />
