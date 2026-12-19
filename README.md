@@ -72,7 +72,7 @@ The login page has three one-click demo accounts: Nusrat, an explorer who collec
 - The artist ships with a photo of the packed parcel. An order that is not shipped within 5 days is cancelled and refunded automatically. Problems can be reported with photos within 48 hours of delivery, and the team decides after hearing both sides.
 - Reviews come only from people who received the work.
 
-**Rubai**, the assistant, finds works by mood, room, light and budget (text and image embeddings), and answers questions about how the site works, with links to the right page.
+**Rubai**, the assistant, finds works by mood, room, light and budget (text and image embeddings), or by a photo you show it (a room, a sunset, a fabric; made small in the browser and never saved), and answers questions about how the site works, with links to the right page.
 
 **Roles:** explorer, artist (an explorer with "I make art" on), shop owner (an artist with an approved shop under their own name), studio member (with the rights of their role) and admin. Admins review works, applications, show proposals, reports and reviews, and curate shows.
 

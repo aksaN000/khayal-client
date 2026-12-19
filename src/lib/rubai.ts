@@ -1,11 +1,13 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { extractPalette } from "@/components/art/inspector/palette";
 import { apiFetch } from "./api";
+import { COLOURS } from "./colours";
 
 export type RubaiCard = { id: string; title: string; artist: string; studio: string; image: string; price: number; size: string; framed: boolean; type: string; why: string; available: boolean };
 
-export type RubaiMessage = { role: "user" | "model"; text: string; cards?: RubaiCard[]; next?: string[]; error?: boolean };
+export type RubaiMessage = { role: "user" | "model"; text: string; cards?: RubaiCard[]; next?: string[]; error?: boolean; photo?: string };
 
 type State = { messages: RubaiMessage[]; pending: boolean };
 
@@ -77,7 +79,62 @@ export function retryRubai(contextId?: string | null) {
   const last = messages.at(-1);
   if (!last || last.role !== "user") return;
   state = { messages: messages.slice(0, -1), pending: false };
+  if (last.photo) return lastPhoto ? sendPhoto(lastPhoto) : set({ ...state });
   return askRubai(last.text, contextId);
+}
+
+type PreparedPhoto = { data: string; preview: string; palette: { hex: string; share: number }[] };
+
+// kept in memory only, so "Try again" works without asking for the photo twice
+let lastPhoto: PreparedPhoto | null = null;
+
+function shrink(bitmap: ImageBitmap, longest: number, quality: number) {
+  const ratio = Math.min(1, longest / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * ratio));
+  canvas.height = Math.max(1, Math.round(bitmap.height * ratio));
+  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", quality);
+}
+
+// The photo is made small in the browser and read once for this search; Khayal does not keep it.
+export async function askRubaiWithPhoto(file: File) {
+  if (state.pending) return;
+  let prepared: PreparedPhoto;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const full = shrink(bitmap, 448, 0.82);
+    const preview = shrink(bitmap, 220, 0.7);
+    bitmap.close();
+    const palette = (await extractPalette(full).catch(() => [])).map(({ hex, share }) => ({ hex, share }));
+    prepared = { data: full.slice(full.indexOf(",") + 1), preview, palette };
+  } catch {
+    set({ messages: [...state.messages.filter((m) => !m.error), { role: "model", text: "That photo could not be opened. Please try a JPEG or PNG.", error: true }], pending: false });
+    return;
+  }
+  lastPhoto = prepared;
+  return sendPhoto(prepared);
+}
+
+const familyNames = (families: string[]) => {
+  const names = families.map((family) => (COLOURS.find((colour) => colour.value === family)?.label ?? family).toLowerCase());
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
+};
+
+async function sendPhoto(photo: PreparedPhoto) {
+  const history = [...state.messages.filter((m) => !m.error), { role: "user" as const, text: "Works that feel like this photo", photo: photo.preview }];
+  set({ messages: history, pending: true });
+  try {
+    const data = await apiFetch<{ families: string[]; cards: RubaiCard[] }>("/rubai/photo", {
+      method: "POST",
+      body: JSON.stringify({ image: { mimeType: "image/jpeg", data: photo.data }, palette: photo.palette }),
+    });
+    const colours = data.families.length ? ` Its main colours read as ${familyNames(data.families)}.` : "";
+    const text = data.cards.length ? `Here are works close to your photo, in colour, mood and composition.${colours}` : "I could not find works close to that photo. Try another one, or tell me what you like about it.";
+    set({ messages: [...history, { role: "model", text, cards: data.cards, next: ["Show me more like these", "Only originals", "Something smaller"] }], pending: false });
+  } catch (error) {
+    set({ messages: [...history, { role: "model", text: (error as Error).message, error: true }], pending: false });
+  }
 }
 
 export function clearRubai() {

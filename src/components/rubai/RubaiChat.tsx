@@ -1,11 +1,11 @@
 "use client";
 
-import { ArrowUp, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowUp, ImagePlus, RotateCcw, Sparkles } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { taka } from "@/lib/listing";
-import { askRubai, clearRubai, type RubaiCard, retryRubai, useRubai } from "@/lib/rubai";
+import { askRubai, askRubaiWithPhoto, clearRubai, type RubaiCard, retryRubai, useRubai } from "@/lib/rubai";
 import { cn } from "@/lib/utils";
 
 export const STARTERS = [
@@ -98,6 +98,8 @@ export default function RubaiChat({ contextId, variant = "page" }: { contextId?:
   };
 
   const last = messages.at(-1);
+  const photoRef = useRef<HTMLInputElement>(null);
+  const pickPhoto = () => photoRef.current?.click();
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-5">
@@ -111,15 +113,26 @@ export default function RubaiChat({ contextId, variant = "page" }: { contextId?:
                   {starter}
                 </button>
               ))}
+              <button type="button" onClick={pickPhoto} className="flex items-center gap-3 rounded-2xl border border-dashed bg-card px-4 py-3 text-left text-[15px] transition-colors hover:border-primary/50">
+                <ImagePlus className="size-5 shrink-0 text-primary" aria-hidden />
+                <span>
+                  Show Rubai a photo, of your room, a sunset or a fabric, and see works that feel like it.
+                  <span className="block text-xs text-muted-foreground">The photo is only used for this search and is not saved.</span>
+                </span>
+              </button>
             </div>
           </div>
         )}
 
         {messages.map((message, index) =>
           message.role === "user" ? (
-            <p key={index} className="max-w-[85%] self-end whitespace-pre-line rounded-[20px] bg-primary px-5 py-3.5 text-[15px] leading-relaxed text-primary-foreground">
-              {message.text}
-            </p>
+            <div key={index} className="flex max-w-[85%] flex-col items-end gap-2 self-end">
+              {message.photo && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={message.photo} alt="Your photo" className="max-h-44 rounded-[18px] border object-cover" />
+              )}
+              <p className="whitespace-pre-line rounded-[20px] bg-primary px-5 py-3.5 text-[15px] leading-relaxed text-primary-foreground">{message.text}</p>
+            </div>
           ) : (
             <div key={index} className={cn("flex flex-col gap-4 border bg-card", compact ? "p-4" : "p-6", message.error && "border-destructive/40")}>
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -175,6 +188,27 @@ export default function RubaiChat({ contextId, variant = "page" }: { contextId?:
         className="flex flex-col gap-2"
       >
         <div className="flex items-end gap-2">
+          <input
+            ref={photoRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="hidden"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (file) askRubaiWithPhoto(file);
+            }}
+          />
+          <button
+            type="button"
+            onClick={pickPhoto}
+            disabled={pending}
+            aria-label="Find works like a photo"
+            title="Find works like a photo (not saved)"
+            className={cn("flex shrink-0 items-center justify-center rounded-full border bg-card text-muted-foreground hover:text-foreground disabled:opacity-40", compact ? "size-12" : "size-14")}
+          >
+            <ImagePlus className="size-5" />
+          </button>
           <label className="flex-1">
             <span className="sr-only">Ask Rubai</span>
             <textarea
