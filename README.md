@@ -39,6 +39,7 @@ The login page has three one-click demo accounts: Nusrat, an explorer who collec
 - Collections: gather works into named sets for a room, a person or a mood, from any work's page. Private by default; switch one on to show it on your profile with its own shareable page and link preview.
 - How it was made: when an artist or studio links posts to a work (process, sketches, proofs), the work's page tells that story, oldest first.
 - Browse by colour: nine painted swatches on the home page and in the collection filters (red, earth, gold, green, teal, blue, violet, rose, ink and paper). Each work's families come from the main colours of its first photo, read in the browser when it is added.
+- The colour field (/colours): every work as one tile woven from its palette, arranged around the colour wheel or from dark to light, with a spectrum bar that shows how the collection spreads across colour and brings one family forward. A work's Colours panel links to the families it belongs to.
 - A closer look at every work and post image: zoom into detail, see it on a wall at its real size, and read its colour palette.
 - Shows online or in person, curated by the Khayal team, verified artists and studios. On view: a closing countdown and a Walk through mode, one work at a time. Coming soon: a first look and a Remind me button that notifies on opening day. Past: kept in the archive as they were hung. In-person shows give the venue, a map link, the opening reception and calendar links.
 

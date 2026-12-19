@@ -34,6 +34,7 @@ const MENU_LINKS = [
   { href: "/", label: "Home" },
   { href: "/listings", label: "Browse all art" },
   { href: "/categories", label: "Categories" },
+  { href: "/colours", label: "Colour field" },
   ...LINKS,
   { href: "/about", label: "About us" },
   { href: "/contact", label: "Contact" },

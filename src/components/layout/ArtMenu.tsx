@@ -17,12 +17,13 @@ const WAYS = [
   { href: "/listings?sort=newest", title: "New this week", text: "Just added by artists and studios" },
   { href: "/listings?kind=original", title: "Originals", text: "One of a kind, from the artist's hand" },
   { href: "/listings?kind=print", title: "Numbered prints", text: "Small signed editions" },
+  { href: "/colours", title: "Colour field", text: "The whole collection, arranged by colour" },
 ];
 
 export default function ArtMenu() {
   const pathname = usePathname();
   const [data, setData] = useState<{ categories: Category[]; show: ShowSummary | null } | null>(null);
-  const active = ["/listings", "/categories"].some((href) => pathname === href || pathname.startsWith(`${href}/`));
+  const active = ["/listings", "/categories", "/colours"].some((href) => pathname === href || pathname.startsWith(`${href}/`));
 
   const load = () => {
     if (data) return;

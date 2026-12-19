@@ -1,8 +1,10 @@
 "use client";
 
-import { Check, Copy } from "lucide-react";
+import { ArrowRight, Check, Copy } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { colourOf, familiesOf } from "@/lib/colours";
 import { describe, extractPalette, readable, type Swatch } from "./palette";
 
 export function usePalette(src: string, enabled: boolean) {
@@ -90,9 +92,37 @@ export default function PaletteView({
                   </li>
                 ))}
               </ul>
+              <ColourLinks swatches={swatches} />
             </>
           )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+// Leads from one work's colours to every work that shares them.
+function ColourLinks({ swatches }: { swatches: Swatch[] }) {
+  const families = familiesOf(swatches);
+  if (!families.length) return null;
+  const leave = () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  };
+  return (
+    <div className="flex flex-col gap-2 border-t pt-5">
+      <h3 className="font-sans text-sm font-semibold">More works in these colours</h3>
+      <div className="flex flex-wrap gap-2">
+        {families.map((family) => {
+          const colour = colourOf(family);
+          if (!colour) return null;
+          return (
+            <Link key={family} href={`/listings?colour=${family}`} onClick={leave} className="flex items-center gap-2 rounded-full border bg-background py-1 pl-1 pr-3 text-sm hover:bg-soft">
+              <span className="size-6 rounded-full border" style={{ background: colour.swatch }} aria-hidden />
+              {colour.label}
+              <ArrowRight className="size-3.5 text-muted-foreground" aria-hidden />
+            </Link>
+          );
+        })}
       </div>
     </div>
   );

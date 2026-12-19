@@ -111,7 +111,7 @@ export function CategoryStrip({ categories: all }: { categories: Category[] }) {
 export function ColourStrip() {
   return (
     <section className="pb-20">
-      <SectionHeading title="Browse by colour" text="Find a work by the colour you want to live with." href="/listings" linkLabel="The whole collection" />
+      <SectionHeading title="Browse by colour" text="Find a work by the colour you want to live with." href="/colours" linkLabel="See the colour field" />
       <Stagger className="flex flex-wrap justify-between gap-x-4 gap-y-8">
         {COLOURS.map((colour) => (
           <StaggerItem key={colour.value}>
