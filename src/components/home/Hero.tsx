@@ -55,7 +55,16 @@ export default function Hero({ work }: { work: Listing | null }) {
           </Link>
         </Reveal>
       ) : (
-        <div className="art-mat aspect-[4/5]" aria-hidden />
+        <Reveal delay={0.15}>
+          <div className="art-mat flex aspect-[4/5] flex-col items-center justify-center gap-4 p-10 text-center lg:max-h-[min(80svh,52rem)] lg:w-full">
+            <p className="eyebrow text-muted-foreground">The walls are ready</p>
+            <p className="font-display text-3xl leading-snug">The first works are being hung.</p>
+            <p className="max-w-xs text-sm text-muted-foreground">Artists are joining now. Make something? Share it here and be among the first.</p>
+            <Link href="/register?type=seller" className="mt-2 rounded-full border px-5 py-2 text-sm font-semibold transition-colors hover:bg-soft">
+              Join as an artist
+            </Link>
+          </div>
+        </Reveal>
       )}
     </section>
   );

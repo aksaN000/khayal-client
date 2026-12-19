@@ -1,6 +1,7 @@
 import { Mail, MapPin } from "lucide-react";
 import Link from "next/link";
 import Logo from "./Logo";
+import { getSite } from "@/lib/site";
 import ThemePicker from "./ThemePicker";
 import NewsletterForm from "./NewsletterForm";
 import { FacebookLogo, InstagramLogo, XLogo } from "./SocialIcons";
@@ -34,7 +35,8 @@ const SOCIALS = [
   { href: "https://www.instagram.com", label: "Khayal on Instagram", Icon: InstagramLogo },
 ];
 
-export default function Footer() {
+export default async function Footer() {
+  const { mode, testPayments } = await getSite();
   return (
     <footer className="mt-24 border-t print:hidden">
       <div className="mx-auto grid page-width grid-cols-2 gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
@@ -56,14 +58,7 @@ export default function Footer() {
           </ul>
           <div className="mt-2 flex gap-2.5">
             {SOCIALS.map(({ href, label, Icon }) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={label}
-                className="flex size-10 items-center justify-center rounded-full border transition-colors hover:bg-soft"
-              >
+              <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} className="flex size-10 items-center justify-center rounded-full border transition-colors hover:bg-soft">
                 <Icon className="size-4" />
               </a>
             ))}
@@ -86,7 +81,10 @@ export default function Footer() {
         </div>
 
         <div className="col-span-2 flex flex-wrap items-center justify-between gap-4 border-t pt-6 text-[13px] text-muted-foreground lg:col-span-4">
-          <p>© {new Date().getFullYear()} Khayal. Sample studios and prints for demonstration. Payments run in test mode (Stripe and SSLCommerz sandbox); no real money moves.</p>
+          <p>
+            © {new Date().getFullYear()} Khayal.{mode === "demo" ? " Sample studios and prints for demonstration." : ""}
+            {testPayments ? " Payments run in test mode (Stripe and SSLCommerz sandbox); no real money moves." : ""}
+          </p>
           <div className="flex items-center gap-2">
             Theme <ThemePicker />
           </div>

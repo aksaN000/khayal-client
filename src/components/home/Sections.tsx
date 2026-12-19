@@ -78,7 +78,10 @@ export function HowItWorks() {
   );
 }
 
-export function CategoryStrip({ categories }: { categories: Category[] }) {
+export function CategoryStrip({ categories: all }: { categories: Category[] }) {
+  // only categories with something to see; none at all and the section steps aside
+  const categories = all.filter((category) => (category.availableCount ?? 0) > 0);
+  if (categories.length === 0) return null;
   return (
     <section className="py-20">
       <SectionHeading title="Popular categories" text="Ways into the collection, ordered by how many works each one holds." href="/categories" linkLabel="All categories" />

@@ -30,7 +30,8 @@ const DEMOS = [
   ["studio", Store, "Tahmina runs her family's Rong Atelier with a team, and sells her own calligraphy too."],
 ] as const;
 
-export default function LoginForm() {
+// demos: the one-click demo accounts, shown only while the site is in Demo mode
+export default function LoginForm({ demos = true }: { demos?: boolean }) {
   const redirect = safeRedirect(useSearchParams().get("redirect"));
   const destination = redirect ?? "/";
   const [demoLoading, setDemoLoading] = useState<string | null>(null);
@@ -70,7 +71,13 @@ export default function LoginForm() {
 
   return (
     <div className="space-y-7">
-      <form onSubmit={form.handleSubmit((values) => login(values), () => toast.error("Please fix the highlighted fields"))} noValidate>
+      <form
+        onSubmit={form.handleSubmit(
+          (values) => login(values),
+          () => toast.error("Please fix the highlighted fields"),
+        )}
+        noValidate
+      >
         <FieldGroup>
           <TextField control={form.control} name="email" label="Email" type="email" placeholder="you@example.com" autoComplete="email" />
           <TextField control={form.control} name="password" label="Password" type="password" placeholder="Your password" autoComplete="current-password" />
@@ -87,34 +94,33 @@ export default function LoginForm() {
         </div>
       )}
 
-      <div className="border border-dashed p-5">
-        <p className="text-sm font-semibold">Just looking around? Try a demo account</p>
-        <p className="mt-1 text-xs text-muted-foreground">Sample data is refreshed every night, so feel free to explore.</p>
-        <div className="mt-4 flex flex-col gap-2">
-          {DEMOS.map(([key, Icon, text]) => (
-            <button
-              key={key}
-              type="button"
-              disabled={demoLoading !== null}
-              onClick={() => loginAsDemo(key)}
-              className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3 text-left transition-colors hover:border-foreground/40 disabled:opacity-60"
-            >
-              <Icon className="size-5 shrink-0 text-primary" aria-hidden />
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold">{demoLoading === key ? "Opening..." : DEMO_ACCOUNTS[key].label}</span>
-                <span className="block text-xs text-muted-foreground">{text}</span>
-              </span>
-            </button>
-          ))}
+      {demos && (
+        <div className="border border-dashed p-5">
+          <p className="text-sm font-semibold">Just looking around? Try a demo account</p>
+          <p className="mt-1 text-xs text-muted-foreground">Sample data is refreshed every night, so feel free to explore.</p>
+          <div className="mt-4 flex flex-col gap-2">
+            {DEMOS.map(([key, Icon, text]) => (
+              <button
+                key={key}
+                type="button"
+                disabled={demoLoading !== null}
+                onClick={() => loginAsDemo(key)}
+                className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3 text-left transition-colors hover:border-foreground/40 disabled:opacity-60"
+              >
+                <Icon className="size-5 shrink-0 text-primary" aria-hidden />
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold">{demoLoading === key ? "Opening..." : DEMO_ACCOUNTS[key].label}</span>
+                  <span className="block text-xs text-muted-foreground">{text}</span>
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <p className="text-center text-sm text-muted-foreground">
         New to Khayal?{" "}
-        <Link
-          href={redirect ? `/register?redirect=${encodeURIComponent(redirect)}` : "/register"}
-          className="font-semibold text-primary underline-offset-4 hover:underline"
-        >
+        <Link href={redirect ? `/register?redirect=${encodeURIComponent(redirect)}` : "/register"} className="font-semibold text-primary underline-offset-4 hover:underline">
           Create an account
         </Link>
       </p>

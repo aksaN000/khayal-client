@@ -10,6 +10,7 @@ import { artistOf, type Listing, sizeLabel, taka, thumbOf } from "@/lib/listing"
 import type { PaymentMethod, ShippingAddress } from "@/lib/order";
 import { currentUser } from "@/lib/require-role";
 import { serverFetch } from "@/lib/server-api";
+import { getSite } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
 
@@ -61,6 +62,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ listi
       <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
         <Suspense>
           <CheckoutForm
+            testPayments={(await getSite()).testPayments}
             listingId={listingId}
             available={methods}
             defaults={{ name: profile?.name ?? user.name, phone: profile?.phone ?? "", address: profile?.address ?? "", city: profile?.city ?? "" }}

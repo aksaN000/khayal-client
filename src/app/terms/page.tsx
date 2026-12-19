@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getSite } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Terms", description: "The simple rules that keep Khayal fair for artists and collectors." };
 
@@ -49,18 +50,23 @@ const SECTIONS = [
   {
     title: "This demonstration",
     items: [
-      "Khayal is a student project. Payments run in test mode and no real money moves.",
-      "The sample artists and studios are fictional. Their works and posts use public-domain and CC0 images, credited on the Image credits page.",
+      // shown only while payments are in test mode
+      "TEST:Khayal is a student project. Payments run in test mode and no real money moves.",
+      // shown only in Demo mode
+      "DEMO:The sample artists and studios are fictional. Their works and posts use public-domain and CC0 images, credited on the Image credits page.",
     ],
   },
 ];
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const { mode, testPayments } = await getSite();
+  const keep = (item: string) => (item.startsWith("TEST:") ? testPayments : item.startsWith("DEMO:") ? mode === "demo" : true);
+  const sections = SECTIONS.map((section) => ({ ...section, items: section.items.filter(keep).map((item) => item.replace(/^(TEST|DEMO):/, "")) })).filter((section) => section.items.length);
   return (
     <div className="mx-auto max-w-3xl px-5 pb-16 pt-16 sm:px-8">
       <h1 className="text-5xl leading-tight sm:text-6xl">Terms</h1>
       <p className="mt-4 text-[17px] text-muted-foreground">The simple rules that keep Khayal fair for artists and collectors.</p>
-      {SECTIONS.map((section) => (
+      {sections.map((section) => (
         <section key={section.title} className="mt-12">
           <h2 className="text-3xl">{section.title}</h2>
           <ul className="mt-4 flex list-disc flex-col gap-2.5 pl-5 text-[16px] leading-relaxed text-muted-foreground marker:text-primary">

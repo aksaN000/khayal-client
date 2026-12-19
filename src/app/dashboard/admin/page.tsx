@@ -5,6 +5,8 @@ import { Suspense } from "react";
 import { ChartCard, DonutChart, HorizontalBars, TrendChart } from "@/components/dashboard/charts/charts";
 import { type ActivityEvent, ActivityFeed, AttentionList, KpiCard, type Metric, RANGE_LABEL, RangeTabs } from "@/components/dashboard/insights";
 import { PageTitle } from "@/components/dashboard/ui";
+import SiteModeCard from "@/components/dashboard/admin/SiteModeCard";
+import type { SiteState } from "@/lib/site";
 import { taka } from "@/lib/listing";
 import { serverFetch } from "@/lib/server-api";
 
@@ -41,6 +43,8 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
           <RangeTabs />
         </Suspense>
       </PageTitle>
+
+      <SiteModeCard site={await serverFetch<SiteState>("/site").catch((): SiteState => ({ mode: "demo", testPayments: true }))} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard icon={Users} label="People who joined" value={String(data.kpis.people.current)} metric={data.kpis.people} range={data.range} info={`New accounts of any role created in the ${period}.`} href="/dashboard/admin/users" />

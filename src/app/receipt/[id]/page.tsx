@@ -6,6 +6,7 @@ import { taka } from "@/lib/listing";
 import { METHOD_LABEL, type Order, orderCode, type Payment, when, orderPrintLabel } from "@/lib/order";
 import { currentUser } from "@/lib/require-role";
 import { serverFetch } from "@/lib/server-api";
+import { getSite } from "@/lib/site";
 import PrintButton from "./PrintButton";
 
 export const metadata: Metadata = { title: "Receipt", robots: { index: false } };
@@ -96,7 +97,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
               Refund {refund.reference}: {taka(refund.amount)} on {when(refund.at)}.
             </p>
           ))}
-          <p>Khayal runs in test mode for this project. No real money moved.</p>
+          {(await getSite()).testPayments && <p>Khayal runs in test mode for this project. No real money moved.</p>}
         </section>
       </article>
     </div>

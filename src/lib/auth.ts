@@ -102,8 +102,11 @@ export const auth = betterAuth({
       create: {
         before: async (session) => {
           const user = ObjectId.isValid(session.userId)
-            ? await db.collection("user").findOne({ _id: new ObjectId(session.userId) }, { projection: { isBanned: 1 } })
+            ? await db.collection("user").findOne({ _id: new ObjectId(session.userId) }, { projection: { isBanned: 1, sampleHidden: 1 } })
             : null;
+          if (user?.sampleHidden) {
+            throw new APIError("FORBIDDEN", { message: "The demo accounts are switched off while Khayal is live. Create your own account to join." });
+          }
           if (user?.isBanned) {
             throw new APIError("FORBIDDEN", { message: "Your account has been suspended. Contact support for help." });
           }

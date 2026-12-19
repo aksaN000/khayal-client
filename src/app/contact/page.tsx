@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ContactForm from "@/components/contact/ContactForm";
+import { getSite } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Contact", description: "Questions about a work, an order, or joining Khayal as an artist? Write to us." };
 
@@ -9,10 +10,12 @@ const FAQ = [
   { q: "How do I join as an artist?", a: "Switch on \"I make art\" in Dashboard > My profile to start sharing. For the verified tick or a shop, open Get verified in your dashboard and send an ID and a few photos of work in progress." },
   { q: "Can I close my account?", a: "Yes, from Dashboard > Settings > Close account. Your profile, posts, comments and follows are removed straight away. Download your data first if you want a copy. If you have an open shop or an order on its way, write to us below and we will help." },
   { q: "Is my payment safe?", a: "Payments are confirmed with the payment gateway on our server, and you can cancel for a full refund until a work ships." },
-  { q: "Are the sample studios real?", a: "No. The sample artists, studios and their prints show how Khayal works. Every artwork comes from a museum collection and every photo is credited on the Image credits page." },
+  { demo: true, q: "Are the sample studios real?", a: "No. The sample artists, studios and their prints show how Khayal works. Every artwork comes from a museum collection and every photo is credited on the Image credits page." },
 ];
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { mode } = await getSite();
+  const faq = FAQ.filter((item) => !("demo" in item) || mode === "demo");
   return (
     <div className="mx-auto grid page-width gap-14 px-5 pb-16 pt-16 sm:px-8 lg:grid-cols-2">
       <div className="flex flex-col gap-6">
@@ -26,7 +29,7 @@ export default function ContactPage() {
         </p>
         <h2 className="mt-2 text-3xl">Before you write</h2>
         <dl className="flex flex-col gap-5">
-          {FAQ.map((item) => (
+          {faq.map((item) => (
             <div key={item.q}>
               <dt className="font-semibold">{item.q}</dt>
               <dd className="mt-1 text-[15px] leading-relaxed text-muted-foreground">{item.a}</dd>

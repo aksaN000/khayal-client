@@ -35,7 +35,9 @@ export default function CheckoutForm({
   listingId,
   defaults,
   available,
+  testPayments = true,
 }: {
+  testPayments?: boolean;
   listingId: string;
   defaults: Partial<ShippingAddress>;
   available: Record<PaymentMethod, boolean>;
@@ -121,7 +123,7 @@ export default function CheckoutForm({
             );
           })}
         </div>
-        {method === "stripe" && (
+        {method === "stripe" && testPayments && (
           <div className="mt-5 rounded-xl border border-dashed bg-soft/60 p-4 text-sm">
             <p className="font-semibold">Test mode: no real money moves</p>
             <p className="mt-1 text-muted-foreground">

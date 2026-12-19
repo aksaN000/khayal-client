@@ -26,7 +26,8 @@ export async function apiFetch<T>(path: string, init: RequestInit & { token?: st
   // an explicit empty x-act-as means "as myself", even on a studio's dashboard
   if (merged["x-act-as"] === "") delete merged["x-act-as"];
   const res = await fetch(`${API_URL}${path}`, {
-    ...(publicRead ? { next: { revalidate: PUBLIC_REVALIDATE_SECONDS } } : { cache: "no-store" as const }),
+    // every public read shares one tag, so switching between Demo and Live can refresh them all at once
+    ...(publicRead ? { next: { revalidate: PUBLIC_REVALIDATE_SECONDS, tags: ["public"] } } : { cache: "no-store" as const }),
     ...rest,
     headers: merged,
   });
