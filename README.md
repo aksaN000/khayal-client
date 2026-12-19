@@ -18,7 +18,7 @@ The login page has one-click demo accounts: an explorer and an artist with a stu
 
 **People**
 - Profiles for artists and studios, followers and following lists, an Artists directory, and "Suggested for you" with a reason for each person.
-- Private messages: message anyone from their profile, or "Ask the artist" from a work. New messages arrive within seconds, with unread counts and "Seen".
+- Private messages: message anyone from their profile, or "Ask the artist" from a work. New messages, unread counts and "Seen" update instantly.
 - Settings: a hidden profile, private follower lists, show or hide your city, who can comment and who can message you, personalised suggestions, notifications, blocking, password, signing out other devices, downloading your data, closing your account, and 14 colour themes.
 
 **Artists**
@@ -44,7 +44,7 @@ Next.js 16 (App Router, React 19, React Compiler), TypeScript, Tailwind CSS 4, s
 
 - **Auth.** Better Auth runs inside this app and stores sessions in MongoDB. The browser exchanges its session for a 15-minute JWT that the API verifies with this app's public keys (`/api/auth/jwks`). Closing an account runs Better Auth's `deleteUser`, whose `beforeDelete` hook asks the API to erase the person's data first, using a secret only the two servers know.
 - **Data fetching.** Public pages are server-rendered and revalidated every 60 seconds. Signed-in data is fetched in the browser with the JWT.
-- **Messages.** An open thread checks for new messages every 4 seconds while the conversation is active, easing to 10 and then 20 seconds when it goes quiet. The inbox checks every 15 seconds and the header badge every 30, and only while the tab is visible. *Production path:* a WebSocket push service in front of the same API, with polling as the fallback.
+- **Live updates.** After sign-in the browser opens one Ably connection (`@ably/pubsub-device`) with a short-lived token from the API that can only listen to the person's own channel. The API sends a small ping when a message, read receipt or notification is for them, and the page fetches the change through the normal API, so new messages, the unread badge and the bell update in under a second. Polling stays as a fallback: an open thread checks every 4 seconds while active (easing to 10 and 20 when quiet, and 20 or more while the live connection is up), the inbox every 15 and the badge every 30, only while the tab is visible.
 - **Images.** Sample artworks are public-domain and CC0 images served from GitHub Pages in two sizes, chosen by a custom `next/image` loader. Uploads go to imgbb. *Production path:* one object store with an image CDN for both. Every sample image is credited on the Image credits page.
 - **Rubai's knowledge** of the site lives in the API (`src/module/rubai/knowledge.ts`). When a feature changes, update it along with the About, Terms and Contact pages.
 
