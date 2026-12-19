@@ -214,8 +214,8 @@ export default function ArtworkInspector({
 
             {tab === "wall" && (
               <WallView
-                src={image.url}
-                alt={image.alt ?? work.title}
+                src={images[0].url}
+                alt={images[0].alt ?? work.title}
                 widthCm={work.widthCm}
                 heightCm={work.heightCm}
                 framed={work.framed}

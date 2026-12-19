@@ -67,7 +67,13 @@ const ACTION: Record<Action, { label: string; title: (name: string) => string; t
   unverify: { label: "Remove tick", title: (n) => `Remove ${n}'s verified tick?`, text: "They keep their account and posts; they are told your reason.", reason: true, danger: true, done: (n) => `${n} is no longer verified` },
   openShop: { label: "Open a shop", title: (n) => `Open a shop for ${n}?`, text: "They can offer works straight away, without the usual application, and get the verified tick.", done: (n) => `${n} now has a shop` },
   closeShop: { label: "Close shop", title: (n) => `Close ${n}'s shop?`, text: "Only once no order is still open. Their works leave public view and come back if the shop reopens; they are told your reason.", reason: true, danger: true, done: (n) => `${n}'s shop is closed` },
-  ban: { label: "Suspend", title: (n) => `Suspend ${n}?`, text: "They are logged out, cannot log in, and their works are hidden from the collection.", danger: true, done: (n) => `${n} is suspended` },
+  ban: {
+    label: "Suspend",
+    title: (n) => `Suspend ${n}?`,
+    text: "They are logged out, cannot log in, and their works, posts and reviews are hidden. Orders they have not shipped are cancelled and refunded after 5 days; refund them sooner from Orders.",
+    danger: true,
+    done: (n) => `${n} is suspended`,
+  },
   unban: { label: "Reactivate", title: (n) => `Reactivate ${n}?`, text: "They can log in again and their works return to the collection.", done: (n) => `${n} is active again` },
 };
 

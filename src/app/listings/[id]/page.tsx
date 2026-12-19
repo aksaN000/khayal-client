@@ -91,7 +91,8 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
         <span className="text-foreground">{listing.title}</span>
       </nav>
 
-      {!live && !sold && (
+      {/* a reserved custom piece has its own note further down, so this box is for works waiting or turned down */}
+      {(listing.status === "pending" || listing.status === "rejected") && (
         <div className="mb-8 border border-dashed p-5 text-sm">
           {listing.status === "pending" && "This work is waiting for review. Only you and our team can see it."}
           {listing.status === "rejected" && `This work was not approved: ${listing.rejectionReason ?? "no reason given"}.`}
