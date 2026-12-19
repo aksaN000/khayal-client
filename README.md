@@ -6,7 +6,7 @@ Khayal (খেয়াল, "imagination") is a calm home for Bangladeshi artist
 
 Live: https://khayal-art.vercel.app · API repository: [khayal-server](https://github.com/aksaN000/khayal-server)
 
-The login page has one-click demo accounts: an explorer and an artist with a studio.
+The login page has three one-click demo accounts: Nusrat, an explorer who collects; Nadia, an artist who sells under her own name and prints for Nodi Print Studio; and Tahmina, who runs Rong Atelier with a team. They are shared by every visitor, so whatever a visitor changes with them goes back to the sample state every night.
 
 ## What you can do
 
@@ -14,18 +14,31 @@ The login page has one-click demo accounts: an explorer and an artist with a stu
 - A feed with two tabs. Following shows the people you follow, plus their new works. Discover is ordered by your taste and gives a short reason for each suggestion.
 - Post kinds (process, sketch, finished work, exhibition visit, thought, or your own kind), with filters for artists, studios and kinds.
 - A closer look at every work and post image: zoom into detail, see it on a wall at its real size, and read its colour palette.
-- Online shows with a curator's statement and a Walk through mode, one work at a time.
+- Shows online or in person, curated by the Khayal team, verified artists and studios. On view: a closing countdown and a Walk through mode, one work at a time. Coming soon: a first look and a Remind me button that notifies on opening day. Past: kept in the archive as they were hung. In-person shows give the venue, a map link, the opening reception and calendar links.
 
 **People**
 - Profiles for artists and studios, followers and following lists, an Artists directory, and "Suggested for you" with a reason for each person.
-- Private messages: message anyone from their profile, or "Ask the artist" from a work. New messages, unread counts and "Seen" update instantly.
-- Settings: a hidden profile, private follower lists, show or hide your city, who can comment and who can message you, personalised suggestions, notifications, blocking, password, signing out other devices, downloading your data, closing your account, and 14 colour themes.
+- Private messages: message anyone from their profile, or "Ask the artist" from a work. Reply to a particular message, react, send photos, edit for 15 minutes or unsend for an hour, see when the other person is typing, and pin, mute or archive conversations. On a computer, conversations also open as small chat windows that stay open while you browse.
+- Settings: a hidden profile, private follower lists, show or hide your city, who can comment, message you or invite you to a studio, read receipts (off for one side means off for both), signing reviews with your name or as a collector in your city, showing your studios on your profile, keeping your profile out of search engines, personalised suggestions, notifications, blocking, password, signing out other devices, downloading your data, closing your account, and 14 colour themes.
 
 **Artists**
 - Anyone can switch on "I make art" and start sharing. Verification (the tick) is separate from opening a shop, so hobbyists can be verified without selling.
 - A shop can sell under the artist's own name or a studio name, and switch later.
 - Works are originals or numbered editions that count down. Every work is reviewed before it appears.
 - "Draft with Rubai" writes a first description from the artist's own notes, the details they filled in and up to three photos, and says what to check.
+- "Open for commissions" adds a Request a commission button to the profile: a short brief that arrives as a message.
+- Profiles show the works studios credit to the artist ("Made by" on originals, "Printed by" on prints) and the shows they have been in.
+- Verified artists propose shows from their dashboard; the Khayal team publishes them or sends them back with a note.
+
+**Studios**
+- A studio is its own account with a page, works, orders, followers, reviews and an inbox, always owned by a real person who can hand it over.
+- The owner invites people and names the roles the studio needs, each with its own rights: works, orders, messages, posts and comments, shows, the team, the studio page.
+- One shared inbox: everyone whose role covers messages answers as the studio, each reply signed with their name. Order steps show who took them.
+- "Use Khayal as" in the account menu switches between yourself and each studio you belong to. The header, dashboard, messages, chat windows, posts and comments follow the choice; collecting stays personal. Anything your role does not cover is said where you act.
+- Rules for the edge cases: nobody can message, buy from or review a studio they are part of, or be notified about their own action in it.
+
+**Dashboard**
+- One dashboard for everything a person does. Everyone has an Overview and Collecting (purchases, wishlist, reviews). Artists with a shop add Your works and Business (a business overview and sales). Studios have their own dashboard per role.
 
 **Collecting**
 - Checkout holds a work for 30 minutes. Payment is confirmed on the server (Stripe test mode: card 4242 4242 4242 4242, any future date, any CVC).
@@ -34,7 +47,7 @@ The login page has one-click demo accounts: an explorer and an artist with a stu
 
 **Rubai**, the assistant, finds works by mood, room, light and budget (text and image embeddings), and answers questions about how the site works, with links to the right page.
 
-**Roles:** explorer, artist (an explorer with "I make art" on), shop owner (an artist or studio with an approved shop) and admin. Admins review works, applications, reports and reviews, and curate shows.
+**Roles:** explorer, artist (an explorer with "I make art" on), shop owner (an artist with an approved shop under their own name), studio member (with the rights of their role) and admin. Admins review works, applications, show proposals, reports and reviews, and curate shows.
 
 ## Stack
 
@@ -45,13 +58,15 @@ Next.js 16 (App Router, React 19, React Compiler), TypeScript, Tailwind CSS 4, s
 - **Auth.** Better Auth runs inside this app and stores sessions in MongoDB. The browser exchanges its session for a 15-minute JWT that the API verifies with this app's public keys (`/api/auth/jwks`). Closing an account runs Better Auth's `deleteUser`, whose `beforeDelete` hook asks the API to erase the person's data first, using a secret only the two servers know.
 - **Data fetching.** Public pages are server-rendered and revalidated every 60 seconds. Signed-in data is fetched in the browser with the JWT.
 - **Live updates.** After sign-in the browser opens one Ably connection (`@ably/pubsub-device`) with a short-lived token from the API that can only listen to the person's own channel. The API sends a small ping when a message, read receipt or notification is for them, and the page fetches the change through the normal API, so new messages, the unread badge and the bell update in under a second. Polling stays as a fallback: an open thread checks every 4 seconds while active (easing to 10 and 20 when quiet, and 20 or more while the live connection is up), the inbox every 15 and the badge every 30, only while the tab is visible.
+- **Acting for a studio.** The browser sends an `x-act-as` header with the studio's id; the API checks the person's role there before acting as the studio. On a studio's dashboard the header comes from the address. Elsewhere it comes from the identity chosen in the account menu (`src/lib/identity.ts`), which the dashboard keeps in step with the address.
+- **Chat windows** are a small store in `src/lib/chat-dock.ts` (kept for the browser session) rendered by `ChatDock`, which reuses the same thread view as the Messages page.
 - **Images.** Sample artworks are public-domain and CC0 images served from GitHub Pages in two sizes, chosen by a custom `next/image` loader. Uploads go to imgbb. *Production path:* one object store with an image CDN for both. Every sample image is credited on the Image credits page.
 - **Rubai's knowledge** of the site lives in the API (`src/module/rubai/knowledge.ts`). When a feature changes, update it along with the About, Terms and Contact pages.
 
 ## Project structure
 
 ```
-src/app/                  routes (feed, artists, people, listings, shows, messages, rubai, dashboard/{user,seller,admin}, ...)
+src/app/                  routes (feed, artists, people, listings, shows, messages, rubai, dashboard/{user,seller,studio,admin}, ...)
 src/components/<area>/    community, messages, art (viewer and inspector), show, dashboard, home, layout, rubai, ui
 src/lib/                  auth, API helpers, shared types and small stores (live follow state, unread messages)
 scripts/                  create-demo-users.ts
