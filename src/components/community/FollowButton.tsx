@@ -34,7 +34,7 @@ export default function FollowButton({ userId, following, size = "md", variant =
         onClick={toggle}
         disabled={busy}
         aria-pressed={on}
-        className={cn("shrink-0 text-sm font-semibold disabled:opacity-60", on ? "text-muted-foreground hover:text-foreground" : "text-primary hover:underline")}
+        className={cn("-my-2 shrink-0 py-2 text-sm font-semibold disabled:opacity-60", on ? "text-muted-foreground hover:text-foreground" : "text-primary hover:underline")}
       >
         {on ? "Following" : "Follow"}
       </button>

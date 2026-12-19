@@ -8,7 +8,7 @@ export default function Hero({ work }: { work: Listing | null }) {
   const image = work?.images[0];
   return (
     <section className="grid items-center gap-14 pb-24 pt-14 lg:grid-cols-2 lg:gap-20 lg:pb-28 lg:pt-16">
-      <Reveal className="flex flex-col gap-7">
+      <Reveal eager className="flex flex-col gap-7">
         <p className="eyebrow text-muted-foreground">A quiet home for Bangladeshi art</p>
         <h1 className="text-[3.2rem] font-normal leading-[1.08] tracking-[0.01em] sm:text-[4.1rem] 3xl:text-[5rem]">
           Where imagination
@@ -36,7 +36,7 @@ export default function Hero({ work }: { work: Listing | null }) {
       </Reveal>
 
       {work && image ? (
-        <Reveal delay={0.15}>
+        <Reveal eager delay={0.15}>
           <Link href={`/listings/${work._id}`} className="group flex flex-col gap-5">
             <div className="art-mat relative aspect-[4/5] p-10 sm:p-14 lg:max-h-[min(80svh,52rem)] lg:w-full">
               <span className="relative block size-full">
@@ -55,7 +55,7 @@ export default function Hero({ work }: { work: Listing | null }) {
           </Link>
         </Reveal>
       ) : (
-        <Reveal delay={0.15}>
+        <Reveal eager delay={0.15}>
           <div className="art-mat flex aspect-[4/5] flex-col items-center justify-center gap-4 p-10 text-center lg:max-h-[min(80svh,52rem)] lg:w-full">
             <p className="eyebrow text-muted-foreground">The walls are ready</p>
             <p className="font-display text-3xl leading-snug">The first works are being hung.</p>

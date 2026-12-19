@@ -325,6 +325,7 @@ export default function FeedView() {
                 type="button"
                 onClick={() => setPanel(panel === "filters" ? null : "filters")}
                 aria-expanded={panel === "filters"}
+                aria-label={activeCount > 0 ? `Filters, ${activeCount} on` : "Filters"}
                 className={cn(
                   "flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm",
                   panel === "filters"
@@ -529,7 +530,7 @@ export default function FeedView() {
           </div>
         ) : (
           <div className="flex flex-col gap-9">
-            {items.map((item) =>
+            {items.map((item, index) =>
               item.type === "post" ? (
                 <div key={`p-${item.post._id}`} className="flex flex-col gap-2">
                   {item.reason && (
@@ -540,6 +541,7 @@ export default function FeedView() {
                   )}
                   <PostCard
                     post={item.post}
+                    eager={index === 0}
                     onDeleted={() =>
                       setItems((current) =>
                         (current ?? []).filter(

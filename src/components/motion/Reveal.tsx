@@ -34,7 +34,20 @@ function useSeen<T extends HTMLElement>() {
   return { ref, seen };
 }
 
-export function Reveal({ children, className, delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
+// eager: for content already on screen when the page opens. It rises with plain CSS from the first paint instead of
+// waiting, invisible, for JavaScript, so the page's main content shows at once.
+export function Reveal({ children, className, delay = 0, eager = false }: { children: React.ReactNode; className?: string; delay?: number; eager?: boolean }) {
+  if (eager) {
+    return (
+      <div className={`animate-rise ${className ?? ""}`} style={delay ? { animationDelay: `${delay}s` } : undefined}>
+        {children}
+      </div>
+    );
+  }
+  return <ScrollReveal className={className} delay={delay}>{children}</ScrollReveal>;
+}
+
+function ScrollReveal({ children, className, delay }: { children: React.ReactNode; className?: string; delay: number }) {
   const reduce = useReducedMotion();
   const { ref, seen } = useSeen<HTMLDivElement>();
   return (

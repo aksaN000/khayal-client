@@ -50,7 +50,7 @@ async function copyLink(path: string) {
   }
 }
 
-function Images({ post, onOpen }: { post: Post; onOpen: (index: number) => void }) {
+function Images({ post, onOpen, eager }: { post: Post; onOpen: (index: number) => void; eager?: boolean }) {
   const images = post.images;
   if (images.length === 1) {
     const image = images[0];
@@ -58,7 +58,7 @@ function Images({ post, onOpen }: { post: Post; onOpen: (index: number) => void 
     return (
       <button type="button" onClick={() => onOpen(0)} className="flex cursor-zoom-in justify-center bg-mat p-6 sm:p-10" aria-label="Open the photo">
         <span className="relative block w-full" style={{ aspectRatio: `${ratio}`, maxWidth: `calc(460px * ${ratio})` }}>
-          <Image src={image.url} alt={image.alt ?? post.caption.slice(0, 80)} fill sizes="(min-width: 768px) 640px, 92vw" className="object-contain drop-shadow-[0_18px_30px_rgb(0_0_0/0.25)]" />
+          <Image src={image.url} alt={image.alt ?? post.caption.slice(0, 80)} fill priority={eager} sizes="(min-width: 768px) 640px, 92vw" className="object-contain drop-shadow-[0_18px_30px_rgb(0_0_0/0.25)]" />
         </span>
       </button>
     );
@@ -79,7 +79,8 @@ function Images({ post, onOpen }: { post: Post; onOpen: (index: number) => void 
   );
 }
 
-export default function PostCard({ post: initial, onDeleted, onPinned, expanded = false }: { post: Post; onDeleted?: () => void; onPinned?: () => void; expanded?: boolean }) {
+// eager: the first post on the page, whose picture should load straight away
+export default function PostCard({ post: initial, onDeleted, onPinned, expanded = false, eager = false }: { post: Post; onDeleted?: () => void; onPinned?: () => void; expanded?: boolean; eager?: boolean }) {
   const { userId } = useLoginGate();
   const [post, setPost] = useState(initial);
   const [viewer, setViewer] = useState<number | null>(null);
@@ -181,7 +182,7 @@ export default function PostCard({ post: initial, onDeleted, onPinned, expanded 
       ) : (
         <>
           <p className="whitespace-pre-line font-display text-[21px] leading-relaxed">{post.caption}</p>
-          <Images post={post} onOpen={setViewer} />
+          <Images post={post} onOpen={setViewer} eager={eager} />
           {post.images.length > 1 && (
             <button type="button" onClick={() => setViewer(0)} className="-mt-1 flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
               <Columns2 className="size-4" aria-hidden /> View {post.images.length} photos{post.kind === "process" ? " and compare stages" : ""}
@@ -209,10 +210,10 @@ export default function PostCard({ post: initial, onDeleted, onPinned, expanded 
 
       <div className="flex items-center gap-4 sm:gap-6">
         <AppreciateButton targetType="post" targetId={post._id} count={post.appreciationCount} appreciated={Boolean(post.appreciated)} />
-        <button type="button" onClick={() => setShowComments(!showComments)} aria-expanded={showComments} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+        <button type="button" onClick={() => setShowComments(!showComments)} aria-expanded={showComments} aria-label={count > 0 ? `${count} comments` : "Comment"} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
           <MessageCircle className="size-5" aria-hidden /> {count > 0 ? count : "Comment"}
         </button>
-        <button type="button" onClick={() => shareLink(`/posts/${post._id}`, `${author.businessName ?? author.name} on Khayal`)} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+        <button type="button" onClick={() => shareLink(`/posts/${post._id}`, `${author.businessName ?? author.name} on Khayal`)} aria-label="Share" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
           <Share2 className="size-5" aria-hidden /> <span className="hidden sm:inline">Share</span>
         </button>
         <span className="ml-auto flex items-center gap-1.5 text-sm text-muted-foreground" title="Views by other people">
