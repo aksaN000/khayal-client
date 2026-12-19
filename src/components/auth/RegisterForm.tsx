@@ -26,13 +26,13 @@ const TYPES = [
   {
     value: "user",
     title: "I am here to explore art",
-    text: "Follow artists, share work you love, join the conversation, and collect a piece when one speaks to you.",
+    text: "Follow artists, save the works you love, join the conversation, and collect a piece when one speaks to you.",
     icon: Compass,
   },
   {
     value: "seller",
     title: "I am an artist",
-    text: "Everything an explorer can do, plus a studio page to show your work and, once verified, offer it to collectors.",
+    text: "Everything an explorer can do, plus share your work and process on your profile, get the verified tick, and offer your work to collectors when you are ready.",
     icon: Palette,
   },
 ] as const;
@@ -54,7 +54,7 @@ export default function RegisterForm() {
       return;
     }
     clearApiToken();
-    window.location.assign(withWelcome(accountType === "seller" ? "/dashboard/seller" : (redirect ?? "/"), "new"));
+    window.location.assign(withWelcome(accountType === "seller" ? "/dashboard/user" : (redirect ?? "/"), "new"));
   };
 
   return (
@@ -96,8 +96,8 @@ export default function RegisterForm() {
           )}
           {accountType === "seller" && (
             <p className="bg-soft p-4 text-sm leading-relaxed text-muted-foreground">
-              You can share your work and process as soon as you join. To sell, send an ID and a few photos of work in progress from your dashboard,
-              and choose to sell under your own name or a studio name. Our team checks them, usually within two days.
+              You can share your work and process as soon as you join. For the verified tick, or to sell under your own name, send an ID and a few photos
+              of work in progress from your dashboard; our team checks them, usually within two days. Running a studio or gallery? Open one from Studios.
             </p>
           )}
           <TextField control={form.control} name="name" label="Full name" placeholder="e.g. Nusrat Jahan" autoComplete="name" />

@@ -78,12 +78,13 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (user, context) => {
-          const wantsToSell = context?.path === "/sign-up/email" && user.accountType === "seller";
+          const artist = context?.path === "/sign-up/email" && user.accountType === "seller";
           return {
             data: {
               ...user,
-              role: wantsToSell ? "seller" : "user",
-              sellerStatus: wantsToSell ? "pending" : null,
+              role: "user",
+              sellerStatus: null,
+              makesArt: artist,
               accountType: undefined,
             },
           };
