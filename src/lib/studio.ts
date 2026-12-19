@@ -1,0 +1,57 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import { authedFetch } from "./use-api";
+
+export const STUDIO_PERMISSIONS = ["works", "orders", "messages", "posts", "shows", "team", "settings"] as const;
+export type StudioPermission = (typeof STUDIO_PERMISSIONS)[number];
+
+export const PERMISSION_INFO: Record<StudioPermission, { label: string; text: string }> = {
+  works: { label: "Works", text: "Add, edit and remove the studio's works." },
+  orders: { label: "Orders", text: "Ship orders, answer problems and see sales." },
+  messages: { label: "Messages", text: "Read and answer messages to the studio." },
+  posts: { label: "Posts and comments", text: "Share posts and reply to comments as the studio." },
+  shows: { label: "Shows", text: "Curate shows for the studio." },
+  team: { label: "Team", text: "Invite people, give roles and change roles." },
+  settings: { label: "Studio page", text: "Edit the name, story, logo and cover." },
+};
+
+export type MyStudio = { _id: string; name: string; image: string | null; owner: boolean; roleName: string; permissions: StudioPermission[] };
+
+let studios: MyStudio[] | null = null;
+let loading: Promise<void> | null = null;
+const listeners = new Set<() => void>();
+
+export function refreshStudios() {
+  loading = authedFetch<MyStudio[]>("/studios/mine")
+    .then((list) => {
+      studios = list;
+    })
+    .catch(() => {
+      studios = [];
+    })
+    .finally(() => {
+      loading = null;
+      for (const listener of listeners) listener();
+    });
+  return loading;
+}
+
+export function resetStudios() {
+  studios = null;
+  for (const listener of listeners) listener();
+}
+
+export function useMyStudios(enabled = true) {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      if (enabled && studios === null && !loading) refreshStudios();
+      return () => listeners.delete(listener);
+    },
+    () => studios,
+    () => null,
+  );
+}
+
+export const canIn = (studio: MyStudio | undefined | null, permission: StudioPermission) => Boolean(studio?.permissions.includes(permission));
