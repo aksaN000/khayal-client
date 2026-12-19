@@ -15,7 +15,8 @@ export default async function HomePage() {
     fetchWorks("featured=true&sort=popular&limit=5"),
     apiFetch<{ work: Listing; chosen: boolean } | null>("/listings/week").catch(() => null),
     fetchWorks("sort=newest&limit=4"),
-    fetchWorks("sort=popular&limit=4"),
+    // the week's most viewed works, counted day by day on the server
+    apiFetch<Listing[]>("/listings/trending?limit=10").catch(() => [] as Listing[]),
     apiFetch<Category[]>("/categories").catch(() => [] as Category[]),
     apiFetch<ArtistSummary[]>("/artists?limit=4").catch(() => [] as ArtistSummary[]),
     getSite(),
@@ -24,6 +25,9 @@ export default async function HomePage() {
   const workOfTheWeek = week?.work ?? featured.items[0] ?? null;
   const featuredRest = featured.items.filter((item) => item._id !== workOfTheWeek?._id).slice(0, 4);
   const latestIds = new Set(latest.items.map((item) => item._id));
+  // the hero is already on top of the page, and new works prefer their own row; the section waits for a week with views
+  const trendingPool = trending.filter((item) => item._id !== workOfTheWeek?._id);
+  const trendingShown = [...trendingPool.filter((item) => !latestIds.has(item._id)), ...trendingPool.filter((item) => latestIds.has(item._id))].slice(0, 4);
 
   return (
     <div className="mx-auto page-width px-5 sm:px-8">
@@ -52,14 +56,16 @@ export default async function HomePage() {
         works={latest.items}
         empty="New works will appear here as soon as they are approved."
       />
-      <WorksGrid
-        title="Trending now"
-        text="The works people are looking at most this week."
-        href="/listings?sort=popular"
-        linkLabel="See the most viewed"
-        works={trending.items.filter((item) => !latestIds.has(item._id)).slice(0, 4).concat(trending.items.filter((item) => latestIds.has(item._id))).slice(0, 4)}
-        empty="Trending works will appear here soon."
-      />
+      {trendingShown.length > 0 && (
+        <WorksGrid
+          title="Trending now"
+          text="The works people are looking at most this week."
+          href="/listings?sort=popular"
+          linkLabel="Most viewed of all time"
+          works={trendingShown}
+          empty=""
+        />
+      )}
       <FeaturedArtists artists={artists} />
       <WhyKhayal />
       <ArtistInvite />
