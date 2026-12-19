@@ -7,26 +7,22 @@ import { useState } from "react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import RubaiChat from "./RubaiChat";
 
+const HIDDEN = [/^\/rubai/, /^\/messages/, /^\/checkout/, /^\/receipt/, /^\/login/, /^\/register/, /\/listings\/create$/, /\/listings\/[^/]+\/edit$/];
+
 export default function RubaiPanel() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  if (HIDDEN.some((pattern) => pattern.test(pathname))) return null;
   const contextId = pathname.match(/^\/listings\/([a-f\d]{24})$/i)?.[1] ?? null;
-  const triggerClass = "hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-soft px-3 text-sm transition-colors hover:bg-border md:flex 2xl:px-3.5";
-
-  if (pathname === "/rubai") {
-    return (
-      <Link href="/rubai" aria-label="Ask Rubai" className={triggerClass}>
-        <Sparkles className="size-4" aria-hidden />
-        <span className="xl:hidden 2xl:inline">Ask Rubai</span>
-      </Link>
-    );
-  }
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger aria-label="Ask Rubai" className={triggerClass}>
-        <Sparkles className="size-4" aria-hidden />
-        <span className="xl:hidden 2xl:inline">Ask Rubai</span>
+      <SheetTrigger
+        aria-label="Ask Rubai"
+        className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-40 flex size-14 items-center justify-center gap-2 rounded-full border bg-card text-foreground shadow-lg shadow-foreground/10 transition-transform hover:-translate-y-0.5 sm:h-12 sm:w-auto sm:px-5 print:hidden"
+      >
+        <Sparkles className="size-5 text-primary sm:size-4" aria-hidden />
+        <span className="hidden text-sm font-semibold sm:inline">Ask Rubai</span>
       </SheetTrigger>
       <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
         <SheetHeader className="border-b px-5 py-4">
@@ -34,7 +30,7 @@ export default function RubaiPanel() {
             <Sparkles className="size-5 text-primary" aria-hidden /> Ask Rubai
           </SheetTitle>
           <SheetDescription>
-            {contextId ? "Rubai can see the work you are looking at. Ask about it, or for others like it." : "Your art guide. Tell it the room, the light, the feeling and the budget."}
+            {contextId ? "Rubai can see the work you are looking at. Ask about it, or for others like it." : "Your guide to Khayal and its art. Tell it the room, the light, the feeling and the budget, or ask how anything works."}
           </SheetDescription>
           <Link href="/rubai" onClick={() => setOpen(false)} className="flex w-fit items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
             <Expand className="size-3.5" aria-hidden /> Open the full page

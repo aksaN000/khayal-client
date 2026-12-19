@@ -189,7 +189,7 @@ export default function RubaiChat({ contextId, variant = "page" }: { contextId?:
               }}
               rows={1}
               placeholder={messages.length ? "Ask a follow-up, or describe another room" : "The room, the light, the feeling and the budget"}
-              className={cn("block max-h-40 w-full resize-none rounded-[28px] border bg-card px-5 py-4 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring", compact ? "min-h-12" : "min-h-14")}
+              className={cn("field-sizing-content block max-h-40 w-full resize-none rounded-[28px] border bg-card px-5 text-[15px] leading-6 outline-none focus-visible:ring-2 focus-visible:ring-ring", compact ? "min-h-12 py-3" : "min-h-14 py-4")}
             />
           </label>
           <button
@@ -201,7 +201,7 @@ export default function RubaiChat({ contextId, variant = "page" }: { contextId?:
             <ArrowUp className="size-5" />
           </button>
         </div>
-        <div className="flex items-center justify-between gap-3 px-2 text-xs text-muted-foreground">
+        <div className="flex items-start justify-between gap-3 px-5 text-xs leading-relaxed text-muted-foreground">
           <span>Rubai only suggests real works on Khayal, at their real prices. It can be wrong about other things.</span>
           {messages.length > 0 && (
             <button type="button" onClick={clearRubai} className="shrink-0 hover:text-foreground">

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Cormorant_Garamond, Courier_Prime, Manrope, Noto_Serif_Bengali, Old_Standard_TT } from "next/font/google";
 import WelcomeToast from "@/components/auth/WelcomeToast";
 import Footer from "@/components/layout/Footer";
+import RubaiPanel from "@/components/rubai/RubaiPanel";
 import HideOnAppPages from "@/components/layout/HideOnAppPages";
 import Navbar from "@/components/layout/Navbar";
 import Providers from "@/components/Providers";
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <HideOnAppPages>
             <Footer />
           </HideOnAppPages>
+          <RubaiPanel />
           <Suspense fallback={null}>
             <WelcomeToast />
           </Suspense>
