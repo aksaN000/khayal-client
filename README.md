@@ -77,19 +77,31 @@ Next.js 16 (App Router, React 19, React Compiler), TypeScript, Tailwind CSS 4, s
 ## How it fits together
 
 ```mermaid
-flowchart LR
-  B[Browser] --> C["Next.js app on Vercel (Mumbai)<br/>pages, Better Auth, link previews"]
-  C -- "JWT + x-act-as" --> A["Express API on Vercel (Mumbai)"]
+flowchart TB
+  B([Browser])
+  subgraph V["Vercel, Mumbai"]
+    C["Next.js app<br/>pages, Better Auth, link previews"]
+    A["Express API<br/>modules, actAs, daily job"]
+  end
+  subgraph D["MongoDB Atlas, Mumbai"]
+    S[(Sessions)]
+    M[(Data and Vector Search)]
+  end
+  subgraph X["Services"]
+    G[Gemini: Rubai, embeddings, drafts]
+    P[Stripe and SSLCommerz, test mode]
+    Y[Ably: live pings]
+  end
+  B --> C
   B -- "15-minute JWT" --> A
-  C --> M[(MongoDB Atlas, Mumbai<br/>sessions)]
-  A --> M2[(MongoDB Atlas<br/>data + Vector Search)]
-  A --> G["Gemini<br/>Rubai, embeddings, drafts"]
-  A --> P["Stripe / SSLCommerz<br/>test mode"]
-  A -- "publish ping" --> Y[Ably]
-  Y -- "user channel" --> B
-  B --> I["GitHub Pages media<br/>(public-domain art)"]
-  B --> U[imgbb uploads]
-  K[Daily cron] --> A
+  C -- "server rendering" --> A
+  C --> S
+  A --> M
+  A --> G
+  A --> P
+  A --> Y
+  Y -. "own channel only" .-> B
+  B --> I[GitHub Pages: public-domain art]
 ```
 
 - **Auth.** Better Auth runs inside this app and stores sessions in MongoDB. The browser exchanges its session for a 15-minute JWT that the API verifies with this app's public keys (`/api/auth/jwks`). Closing an account runs Better Auth's `deleteUser`, whose `beforeDelete` hook asks the API to erase the person's data first, using a secret only the two servers know.
