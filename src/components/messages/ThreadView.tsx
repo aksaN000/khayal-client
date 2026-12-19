@@ -315,7 +315,7 @@ export default function ThreadView({
           const box = event.currentTarget;
           stickToBottom.current = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
         }}
-        className={cn("flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 py-4", !compact && "sm:px-6")}
+        className={cn("flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overflow-x-hidden px-3 py-4 [scrollbar-width:thin]", !compact && "sm:px-6")}
         aria-live="polite"
       >
         {thread.hasMore && (
@@ -472,7 +472,7 @@ export function NewThread({
   return (
     <>
       <Header {...headerProps} />
-      <div className={cn("flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 py-4", !compact && "sm:px-6")}>
+      <div className={cn("flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overflow-x-hidden px-3 py-4 [scrollbar-width:thin]", !compact && "sm:px-6")}>
         {sending ? (
           <div className="mt-auto">
             <MessageBubble message={{ mine: true, text: sending.text, work: sending.work, images: sending.images }} state="Sending..." compact={compact} />

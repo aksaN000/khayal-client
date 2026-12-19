@@ -56,10 +56,11 @@ export default function MessageBubble({
   const myReaction = reactions.find((r) => r.mine)?.emoji ?? null;
   return (
     <div id={message.seq ? `m-${message.seq}` : undefined} className={cn("group flex flex-col", mine ? "items-end" : "items-start")}>
-      <div className={cn("flex max-w-full items-center gap-1", mine && "flex-row-reverse")}>
+      <div className={cn("flex w-full min-w-0 items-center gap-1", mine && "flex-row-reverse")}>
         <div
           className={cn(
-            "max-w-[85%] rounded-2xl px-3.5 py-2 leading-relaxed",
+            // the bubble gives way to its actions, so a narrow chat window never scrolls sideways
+            "min-w-0 max-w-[85%] rounded-2xl px-3.5 py-2 leading-relaxed",
             compact ? "text-sm" : "text-[15px] sm:max-w-[70%]",
             message.unsent ? "border border-dashed bg-transparent italic text-muted-foreground" : mine ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md bg-soft",
           )}
