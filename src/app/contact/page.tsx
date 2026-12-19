@@ -9,7 +9,7 @@ const FAQ = [
   { q: "How do I join as an artist?", a: "Switch on \"I make art\" in Dashboard > My profile to start sharing. For the verified tick or a shop, open Get verified in your dashboard and send an ID and a few photos of work in progress." },
   { q: "Can I close my account?", a: "Yes, from Dashboard > Settings > Close account. Your profile, posts, comments and follows are removed straight away. Download your data first if you want a copy. If you have an open shop or an order on its way, write to us below and we will help." },
   { q: "Is my payment safe?", a: "Payments are confirmed with the payment gateway on our server, and you can cancel for a full refund until a work ships." },
-  { q: "Are the sample studios real?", a: "No. The sample artists, studios and their prints show how Khayal works. Every artwork is a public-domain museum work and the photos in sample posts are free to use; all are credited on the Image credits page." },
+  { q: "Are the sample studios real?", a: "No. The sample artists, studios and their prints show how Khayal works. Every artwork comes from a museum collection and every photo is credited on the Image credits page." },
 ];
 
 export default function ContactPage() {

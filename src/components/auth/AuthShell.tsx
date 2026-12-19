@@ -20,7 +20,7 @@ export default function AuthShell({ title, subtitle, art, children }: { title: s
               <Image src={art.src} alt={`${art.title}, by ${art.artist}`} width={art.width} height={art.height} sizes="26rem" priority className="h-auto w-full" />
             </div>
             <figcaption className="text-center text-xs text-muted-foreground">
-              {art.artist}, <em>{art.title}</em>, {art.date}. {art.holder}, public domain.
+              {art.artist}, <em>{art.title}</em>, {art.date}. {art.holder}.
             </figcaption>
           </figure>
           <blockquote className="max-w-lg">

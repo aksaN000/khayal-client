@@ -176,7 +176,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
                 {capital(original.medium)}
               </p>
               <p className="mt-3 text-sm text-muted-foreground">
-                Held by the {original.holder}, which released this image into the public domain ({original.license}).
+                Held by the {original.holder}.
               </p>
               {original.sourceUrl && (
                 <a
