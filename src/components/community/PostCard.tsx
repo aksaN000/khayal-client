@@ -58,7 +58,7 @@ function Images({ post, onOpen, eager }: { post: Post; onOpen: (index: number) =
     return (
       <button type="button" onClick={() => onOpen(0)} className="flex cursor-zoom-in justify-center bg-mat p-6 sm:p-10" aria-label="Open the photo">
         <span className="relative block w-full" style={{ aspectRatio: `${ratio}`, maxWidth: `calc(460px * ${ratio})` }}>
-          <Image src={image.url} alt={image.alt ?? post.caption.slice(0, 80)} fill priority={eager} sizes="(min-width: 768px) 640px, 92vw" className="object-contain drop-shadow-[0_18px_30px_rgb(0_0_0/0.25)]" />
+          <Image src={image.url} alt={image.alt ?? post.caption.slice(0, 80)} fill priority={eager} sizes="(min-width: 768px) 640px, 80vw" className="object-contain drop-shadow-[0_18px_30px_rgb(0_0_0/0.25)]" />
         </span>
       </button>
     );
@@ -261,7 +261,7 @@ export function WorkFeedCard({ work }: { work: FeedWork }) {
             className="relative block w-full"
             style={{ aspectRatio: work.width && work.height ? `${work.width} / ${work.height}` : "4 / 3", maxWidth: `calc(460px * ${work.width && work.height ? work.width / work.height : 4 / 3})` }}
           >
-            <Image src={work.image} alt={work.title} fill sizes="(min-width: 768px) 640px, 92vw" className="object-contain drop-shadow-[0_18px_30px_rgb(0_0_0/0.25)]" />
+            <Image src={work.image} alt={work.title} fill sizes="(min-width: 768px) 640px, 80vw" className="object-contain drop-shadow-[0_18px_30px_rgb(0_0_0/0.25)]" />
           </span>
           <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-background/90 px-3 py-1.5 text-xs shadow-sm">
             <Maximize2 className="size-3.5" aria-hidden /> Look closer
