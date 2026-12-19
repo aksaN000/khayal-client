@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StudioProfileForm } from "@/components/dashboard/forms/StudioForm";
+import StudioMessagesSetting from "@/components/dashboard/studio/StudioMessagesSetting";
 import { PageTitle } from "@/components/dashboard/ui";
 import { studioProfile } from "../studio";
 
@@ -19,6 +20,7 @@ export default async function StudioSettingsPage({ params }: PageProps<"/dashboa
         </Link>
       </PageTitle>
       <StudioProfileForm studio={studio} />
+      {studio.me.permissions.includes("messages") && <StudioMessagesSetting studioId={id} initial={studio.messagesFrom ?? "everyone"} />}
     </div>
   );
 }
