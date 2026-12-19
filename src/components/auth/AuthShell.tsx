@@ -14,12 +14,12 @@ const MEDIA = "https://aksan000.github.io/khayal-media/art";
 
 export const AUTH_ART: Record<"login" | "register", AuthArt> = {
   login: {
-    src: `${MEDIA}/cma-118180.webp`,
-    width: 1021,
+    src: `${MEDIA}/cma-149083.webp`,
+    width: 1135,
     height: 1600,
-    title: "Gold-banded Iris",
-    artist: "Henri Joseph Redouté",
-    date: "1812",
+    title: "Persian calligraphy framed by an ornamental border of flowers, birds, and deer, from the Late Shah Jahan Album",
+    artist: "Mir 'Ali Haravi",
+    date: "calligraphy c. 1500–1540, border c. 1630–40",
     holder: "Cleveland Museum of Art",
   },
   register: {
@@ -65,7 +65,7 @@ export default function AuthShell({
                   className="h-auto max-h-[calc(100svh-33rem)] w-auto max-w-full [@media(max-height:860px)]:max-h-[calc(100svh-22rem)]"
                 />
               </div>
-              <figcaption className="text-center text-xs text-muted-foreground">
+              <figcaption className="max-w-sm text-center text-xs text-muted-foreground">
                 {art.artist}, <em>{art.title}</em>, {art.date}. {art.holder}.
               </figcaption>
             </figure>
