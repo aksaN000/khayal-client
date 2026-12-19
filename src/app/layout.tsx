@@ -16,10 +16,11 @@ const cormorant = Cormorant_Garamond({
   style: ["normal", "italic"],
 });
 const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"] });
-const bengali = Noto_Serif_Bengali({ variable: "--font-noto-bengali", subsets: ["bengali"], weight: ["300", "400", "500"] });
+// fetched only when a page shows Bangla or picks a theme that uses them, so first paint waits on fewer fonts
+const bengali = Noto_Serif_Bengali({ variable: "--font-noto-bengali", subsets: ["bengali"], weight: ["300", "400", "500"], preload: false });
 const wordmark = Italiana({ variable: "--font-italiana", subsets: ["latin"], weight: "400" });
-const oldStandard = Old_Standard_TT({ variable: "--font-old-standard", subsets: ["latin"], weight: ["400", "700"], style: ["normal", "italic"] });
-const courier = Courier_Prime({ variable: "--font-courier", subsets: ["latin"], weight: ["400", "700"] });
+const oldStandard = Old_Standard_TT({ variable: "--font-old-standard", subsets: ["latin"], weight: ["400", "700"], style: ["normal", "italic"], preload: false });
+const courier = Courier_Prime({ variable: "--font-courier", subsets: ["latin"], weight: ["400", "700"], preload: false });
 
 export const metadata: Metadata = {
   title: { default: "Khayal | Where imagination finds a home", template: "%s | Khayal" },
