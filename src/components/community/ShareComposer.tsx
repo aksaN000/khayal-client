@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { BUILT_IN_KINDS, kindName, POST_KIND_LABEL, type Post, type PostKind } from "@/lib/community";
 import type { Listing, ListingImage, Page } from "@/lib/listing";
+import { useVoice } from "@/lib/identity";
 import { canIn, useMyStudios } from "@/lib/studio";
 import { authedFetch, sendJson } from "@/lib/use-api";
 import { actAsHeader } from "@/lib/workspace";
@@ -60,7 +61,10 @@ export default function ShareComposer({ open, onOpenChange, isArtist, verified, 
   const cleanKind = customKind.trim().replace(/\s+/g, " ").toLowerCase();
   const [works, setWorks] = useState<Listing[]>([]);
   const [busy, setBusy] = useState(false);
-  const [postAs, setPostAs] = useState<string>("self");
+  const following = useVoice("posts");
+  const [picked, setPostAs] = useState<string | null>(null);
+  // new posts start as whoever you are using Khayal as; you can still change it here
+  const postAs = picked ?? following?._id ?? "self";
   const studio = postable.find((item) => item._id === postAs) ?? null;
   const asStudio = Boolean(studio);
 

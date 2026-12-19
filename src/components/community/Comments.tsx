@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
 import { ago, type Comment } from "@/lib/community";
+import { useVoice } from "@/lib/identity";
 import { canIn, useMyStudios } from "@/lib/studio";
 import { sendJson } from "@/lib/use-api";
 import { cn, initials } from "@/lib/utils";
@@ -131,10 +132,12 @@ export default function Comments({
   const [replyTo, setReplyTo] = useState<string | null>(null);
   const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin";
   const myStudios = useMyStudios(Boolean(userId));
-  const studio = myStudios?.find((item) => item._id === ownerId && canIn(item, "posts"));
-  const mine = (authorId: string) => authorId === userId || authorId === studio?._id;
+  // the studio you are using Khayal as, or else the studio whose post or work this is
+  const studio = useVoice("posts") ?? myStudios?.find((item) => item._id === ownerId && canIn(item, "posts"));
+  const speaksFor = (authorId: string) => Boolean(myStudios?.some((item) => item._id === authorId && canIn(item, "posts")));
+  const mine = (authorId: string) => authorId === userId || speaksFor(authorId);
   const [asStudio, setAsStudio] = useState(true);
-  const voice = studio && asStudio ? studio._id : undefined;
+  const voice = studio && asStudio ? studio._id : "";
 
   const load = useCallback(() => {
     apiFetch<Comment[]>(`/comments?targetType=${targetType}&targetId=${targetId}`)
@@ -164,7 +167,7 @@ export default function Comments({
 
   const remove = async (comment: Comment) => {
     try {
-      await sendJson(`/comments/${comment._id}`, "DELETE", undefined, studio && comment.authorId === studio._id ? studio._id : undefined);
+      await sendJson(`/comments/${comment._id}`, "DELETE", undefined, speaksFor(comment.authorId) ? comment.authorId : "");
       toast.success("Comment deleted");
       load();
     } catch (error) {
