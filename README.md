@@ -14,21 +14,29 @@ The login page has three one-click demo accounts: Nusrat, an explorer who collec
 |---|---|
 | ![Home](docs/screens/home.webp) | ![A work](docs/screens/work.webp) |
 | Home: the work of the week, hung in a mat | A work: edition, studio, and what the studio receives |
-| ![Rubai](docs/screens/rubai.webp) | ![A show](docs/screens/show.webp) |
-| Rubai answers from a few lines with real works and prices | A show on view, with a statement and a walk-through |
-| ![Feed](docs/screens/feed.webp) | ![Messages](docs/screens/messages.webp) |
-| The feed: process, sketches and new works | Messages about a work, with replies and reactions |
-| ![Studio dashboard](docs/screens/studio-dashboard.webp) | ![The collection](docs/screens/collection.webp) |
-| A studio's dashboard, run by a team with roles | The collection with filters |
-| ![Browse by colour](docs/screens/colour.webp) | ![A collection](docs/screens/collection.webp) |
-| Browse by colour: the collection in blue | A collection someone gathered and shared |
-| ![How it was made](docs/screens/making.webp) | |
-| How it was made: a studio's own posts about a work | |
+| ![Rubai](docs/screens/rubai.webp) | ![Feed](docs/screens/feed.webp) |
+| Rubai answers from a few lines with real works and prices | The feed: process, sketches and new works |
 
 <p>
   <img src="docs/screens/phone-home.webp" alt="Home on a phone" width="240" />
   <img src="docs/screens/phone-work.webp" alt="A work on a phone" width="240" />
 </p>
+
+<details>
+<summary>More screens</summary>
+
+| | |
+|---|---|
+| ![A show](docs/screens/show.webp) | ![Messages](docs/screens/messages.webp) |
+| A show on view, with a statement and a walk-through | Messages about a work, with replies and reactions |
+| ![Studio dashboard](docs/screens/studio-dashboard.webp) | ![The collection](docs/screens/browse.webp) |
+| A studio's dashboard, run by a team with roles | The collection with filters |
+| ![Browse by colour](docs/screens/colour.webp) | ![The colour field](docs/screens/colour-field.webp) |
+| Browse by colour: the collection in blue | The colour field: every work as a tile of its colours |
+| ![A collection](docs/screens/collection.webp) | ![How it was made](docs/screens/making.webp) |
+| A collection someone gathered and shared | How it was made: a studio's own posts about a work |
+
+</details>
 
 ## What you can do
 
