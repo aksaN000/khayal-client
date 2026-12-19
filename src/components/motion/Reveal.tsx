@@ -51,7 +51,8 @@ function ScrollReveal({ children, className, delay }: { children: React.ReactNod
   const reduce = useReducedMotion();
   const { ref, seen } = useSeen<HTMLDivElement>();
   return (
-    <motion.div ref={ref} className={className} initial={reduce ? false : "hidden"} animate={seen || reduce ? "show" : "hidden"} variants={item} transition={{ delay }}>
+    // starts hidden on the server and the client alike; with reduced motion it shows at once after hydration
+    <motion.div ref={ref} className={className} initial="hidden" animate={seen || reduce ? "show" : "hidden"} variants={item} transition={{ delay }}>
       {children}
     </motion.div>
   );
@@ -64,9 +65,9 @@ export function Stagger({ children, className }: { children: React.ReactNode; cl
     <motion.div
       ref={ref}
       className={className}
-      initial={reduce ? false : "hidden"}
+      initial="hidden"
       animate={seen || reduce ? "show" : "hidden"}
-      variants={{ hidden: {}, show: { transition: { staggerChildren: 0.12 } } }}
+      variants={{ hidden: {}, show: { transition: { staggerChildren: reduce ? 0 : 0.12 } } }}
     >
       {children}
     </motion.div>
