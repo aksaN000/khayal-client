@@ -14,13 +14,13 @@ const MEDIA = "https://aksan000.github.io/khayal-media/art";
 
 export const AUTH_ART: Record<"login" | "register", AuthArt> = {
   login: {
-    src: `${MEDIA}/aic-273331.webp`,
-    width: 1194,
+    src: `${MEDIA}/cma-162477.webp`,
+    width: 1326,
     height: 1600,
-    title: "Lane Scene at Night",
-    artist: "John Atkinson Grimshaw",
-    date: "1872",
-    holder: "Art Institute of Chicago",
+    title: "Woman Playing Music, from a Kalighat album",
+    artist: "Unknown artist",
+    date: "c. 1890",
+    holder: "Cleveland Museum of Art",
   },
   register: {
     src: `${MEDIA}/cma-679347.webp`,
