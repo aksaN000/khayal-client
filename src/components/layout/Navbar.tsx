@@ -3,7 +3,7 @@
 import { LayoutDashboard, LogOut, Menu, MessageCircle, Package, Palette, Search, Settings, Sparkles, Store, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,7 @@ import { clearClientSession } from "@/lib/client-session";
 import Logo from "./Logo";
 import MessagesLink from "./MessagesLink";
 import { useUnreadMessages } from "@/lib/messages";
+import { startLive, stopLive } from "@/lib/realtime";
 import { useMyStudios } from "@/lib/studio";
 import ThemePicker from "./ThemePicker";
 
@@ -102,6 +103,11 @@ export default function Navbar() {
   const user = session?.user as SessionUser | undefined;
   const unreadMessages = useUnreadMessages();
   const studios = useMyStudios(Boolean(user) && user?.role !== "admin");
+  const userId = user?.id ?? null;
+  useEffect(() => {
+    if (userId) startLive(userId);
+    else stopLive();
+  }, [userId]);
 
   const logout = async () => {
     await signOut();

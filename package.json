@@ -10,6 +10,7 @@
     "demo-users": "node --env-file=.env.local --import tsx scripts/create-demo-users.ts"
   },
   "dependencies": {
+    "@ably/pubsub-device": "^3.4.1",
     "@hookform/resolvers": "^7.0.22",
     "better-auth": "^1.7.30",
     "class-variance-authority": "^0.7.1",

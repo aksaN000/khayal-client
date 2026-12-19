@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ago } from "@/lib/community";
+import { isLive, useLiveEvent } from "@/lib/realtime";
 import { authedFetch, sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
@@ -22,9 +23,17 @@ export default function NotificationBell() {
 
   useEffect(() => {
     load();
-    const timer = setInterval(() => document.visibilityState === "visible" && load(), 60_000);
+    let tick = 0;
+    const timer = setInterval(() => {
+      tick += 1;
+      if (document.visibilityState === "visible" && (!isLive() || tick % 5 === 0)) load();
+    }, 60_000);
     return () => clearInterval(timer);
   }, [load]);
+
+  useLiveEvent((event) => {
+    if (event.kind === "notification") load();
+  });
 
   const readAll = async () => {
     await sendJson("/notifications/read-all", "PATCH").catch(() => null);

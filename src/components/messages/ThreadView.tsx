@@ -24,6 +24,7 @@ import {
   type Thread,
 } from "@/lib/messages";
 import { apiFetch } from "@/lib/api";
+import { isLive, useLiveEvent } from "@/lib/realtime";
 import type { Listing } from "@/lib/listing";
 import { authedFetch, sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
@@ -95,6 +96,7 @@ export default function ThreadView({ conversationId, workId, onActivity }: { con
   const scroller = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
   const quiet = useRef(0);
+  const checkNow = useRef<() => void>(() => undefined);
 
   const absorb = (incoming: Thread, replace = false) => {
     const newest = incoming.messages.at(-1)?.seq ?? 0;
@@ -109,6 +111,14 @@ export default function ThreadView({ conversationId, workId, onActivity }: { con
       .then((data) => alive && absorb(data, true))
       .catch((err: Error) => alive && setError(err.message));
     let timer: ReturnType<typeof setTimeout>;
+    checkNow.current = () => {
+      clearTimeout(timer);
+      quiet.current = 0;
+      authedFetch<Thread>(`/messages/${conversationId}?after=${lastSeq.current}`)
+        .then((data) => alive && absorb(data))
+        .catch(() => null)
+        .finally(() => alive && poll());
+    };
     const poll = () => {
       timer = setTimeout(async () => {
         if (document.visibilityState === "visible") {
@@ -120,7 +130,7 @@ export default function ThreadView({ conversationId, workId, onActivity }: { con
           }
         }
         if (alive) poll();
-      }, pollDelay(quiet.current));
+      }, isLive() ? Math.max(20_000, pollDelay(quiet.current)) : pollDelay(quiet.current));
     };
     poll();
     const wake = () => {
@@ -134,6 +144,10 @@ export default function ThreadView({ conversationId, workId, onActivity }: { con
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationId]);
+
+  useLiveEvent((event) => {
+    if (event.conversationId === conversationId) checkNow.current();
+  });
 
   useEffect(() => {
     if (!workId) return;

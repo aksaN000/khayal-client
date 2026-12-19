@@ -4,13 +4,22 @@ import { MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
 import { POLL_BADGE_MS, refreshUnread, useUnreadMessages } from "@/lib/messages";
+import { isLive, useLiveEvent } from "@/lib/realtime";
 import { cn } from "@/lib/utils";
 
 export default function MessagesLink({ className }: { className?: string }) {
   const unread = useUnreadMessages();
+  useLiveEvent((event) => {
+    if (event.kind !== "notification") refreshUnread();
+  });
   useEffect(() => {
     refreshUnread();
-    const timer = setInterval(() => document.visibilityState === "visible" && refreshUnread(), POLL_BADGE_MS);
+    let tick = 0;
+    const timer = setInterval(() => {
+      tick += 1;
+      if (document.visibilityState !== "visible" || (isLive() && tick % 4)) return;
+      refreshUnread();
+    }, POLL_BADGE_MS);
     return () => clearInterval(timer);
   }, []);
 

@@ -3,6 +3,7 @@
 import { MessagesSquare } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { type Conversation, POLL_INBOX_MS, refreshUnread } from "@/lib/messages";
+import { useLiveEvent } from "@/lib/realtime";
 import { authedFetch } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 import Inbox from "./Inbox";
@@ -23,6 +24,10 @@ export default function MessagesView({ conversationId, personId, workId }: { con
     const timer = setInterval(() => document.visibilityState === "visible" && loadInbox(), POLL_INBOX_MS);
     return () => clearInterval(timer);
   }, [loadInbox]);
+
+  useLiveEvent((event) => {
+    if (event.kind === "message") loadInbox();
+  });
 
   const onActivity = useCallback(() => {
     loadInbox();
