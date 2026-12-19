@@ -222,8 +222,28 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
       </div>
 
       <section className="grid gap-10 border-t py-16 lg:grid-cols-[1fr_1.4fr]">
-        <h2 className="text-4xl">About this work</h2>
+        <h2 className="text-4xl">{original && listing.kind === "print" ? "About this print" : "About this work"}</h2>
         <p className="max-w-2xl text-[17px] leading-relaxed text-muted-foreground">{listing.description}</p>
+        {original?.note && (
+          <>
+            <h2 className="text-4xl">About the original</h2>
+            <div className="flex max-w-2xl flex-col gap-4">
+              <p className="whitespace-pre-line font-display text-xl leading-relaxed">{original.note.text}</p>
+              <p className="text-sm text-muted-foreground">
+                From the {original.note.source}&apos;s notes on {original.title}
+                {original.note.license === "CC BY 4.0" ? (
+                  <>
+                    , shared under{" "}
+                    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-foreground">
+                      CC BY 4.0
+                    </a>
+                  </>
+                ) : null}
+                .
+              </p>
+            </div>
+          </>
+        )}
       </section>
 
       <ViewBeacon listingId={listing._id} />

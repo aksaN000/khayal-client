@@ -89,6 +89,7 @@ function Hanging({ show }: { show: Show }) {
             </p>
             <h2 className="font-display text-3xl italic leading-snug">{work.title}</h2>
             <WorkFacts work={work} />
+            {work.original?.note && <p className="line-clamp-4 text-[15px] leading-relaxed">{work.original.note.text}</p>}
             <p className="text-sm">
               From{" "}
               <Link href={`/artists/${work.sellerId}`} className="font-semibold hover:underline">

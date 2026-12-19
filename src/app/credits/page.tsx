@@ -57,6 +57,15 @@ export default async function CreditsPage() {
         </table>
       </div>
 
+      <h2 className="mt-20 text-4xl">Notes about the originals</h2>
+      <p className="mt-3 max-w-3xl text-[17px] leading-relaxed text-muted-foreground">
+        &ldquo;About the original&rdquo; on a work&rsquo;s page is the holding museum&rsquo;s own note, shown as they wrote it. Notes from the Cleveland Museum of Art are shared under CC0. Notes from the Art Institute of Chicago are shared under{" "}
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="underline underline-offset-4">
+          CC BY 4.0
+        </a>
+        , and each one is credited where it appears.
+      </p>
+
       <h2 className="mt-20 text-4xl">Photos in sample posts</h2>
       <p className="mt-3 max-w-3xl text-[17px] leading-relaxed text-muted-foreground">
         The sample artists and studios share photos of tools, studios, classes and places. These are free-to-use photos (CC0 or public domain) by the photographers below,

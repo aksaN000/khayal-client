@@ -73,6 +73,7 @@ export default function WalkThrough({ works, title }: { works: ShowWork[]; title
               <p className="text-sm text-white/70">
                 After {artistOf(work)} · {work.seller.businessName ?? work.seller.name} · {work.status === "sold" ? availabilityLabel(work) : taka(work.price)}
               </p>
+              {work.original?.note && <p className="mt-2 line-clamp-2 max-w-2xl text-sm text-white/80">{work.original.note.text}</p>}
             </div>
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => go(-1)} disabled={index === 0} aria-label="Previous work" className={cn("flex size-11 items-center justify-center rounded-full border border-white/25 hover:bg-white/10 disabled:opacity-30")}>
