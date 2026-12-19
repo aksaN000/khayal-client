@@ -11,6 +11,7 @@ export type StudioProfile = {
   city: string | null;
   coverImage: string | null;
   messagesFrom?: "everyone" | "following" | "nobody";
+  suspended?: boolean;
   me: { owner: boolean; roleName: string; permissions: StudioPermission[] };
 };
 

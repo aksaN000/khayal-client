@@ -125,6 +125,8 @@ export type PersonCard = {
   isArtist: boolean;
   makesArt: boolean;
   hasShop: boolean;
+  // a studio's own account, as opposed to a person (who may sell under a shop name of their own)
+  isStudio?: boolean;
   followerCount: number;
   works: number;
   following: boolean;

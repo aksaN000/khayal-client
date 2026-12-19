@@ -41,6 +41,7 @@ type Member = {
   roleName: string;
   owner: boolean;
   joinedAt: string;
+  suspended?: boolean;
 };
 type Invite = {
   _id: string;
@@ -165,6 +166,9 @@ export default function TeamView({ studioId }: { studioId: string }) {
                       <p className="truncate text-xs text-muted-foreground">
                         {personLabel(member.person)} · joined{" "}
                         {joined.format(new Date(member.joinedAt))}
+                        {member.suspended && (
+                          <span className="text-destructive"> · suspended</span>
+                        )}
                       </p>
                     </div>
                     {!reach.manages(member) ? (
@@ -295,7 +299,7 @@ export default function TeamView({ studioId }: { studioId: string }) {
               >
                 <option value="">Choose the new owner</option>
                 {team.members
-                  .filter((m) => !m.owner)
+                  .filter((m) => !m.owner && !m.suspended)
                   .map((m) => (
                     <option key={m.person._id} value={m.person._id}>
                       {m.person.name}
@@ -353,7 +357,7 @@ function InvitePanel({ team, reload }: { team: Team; reload: () => void }) {
       authedFetch<{ items: PersonCard[] }>(
         `/users/directory?type=everyone&limit=8&q=${encodeURIComponent(q)}`,
       )
-        .then((data) => setResults(data.items.filter((p) => !p.businessName)))
+        .then((data) => setResults(data.items.filter((p) => !p.isStudio)))
         .catch(() => setResults([]));
     }, 250);
     return () => clearTimeout(timer);

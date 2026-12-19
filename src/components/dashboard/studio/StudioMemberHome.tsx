@@ -5,12 +5,22 @@ import { studioNav } from "@/components/dashboard/nav";
 import { PageTitle } from "@/components/dashboard/ui";
 import { PERMISSION_INFO, type StudioPermission } from "@/lib/studio";
 
-type Props = { studio: { _id: string; name: string; me: { roleName: string; permissions: StudioPermission[] } } };
+type Props = { studio: { _id: string; name: string; suspended?: boolean; me: { roleName: string; permissions: StudioPermission[] } } };
 
 // The studio home for roles that do not handle orders: what you can do here, without the sales figures.
 export default function StudioMemberHome({ studio }: Props) {
   const { groups } = studioNav({ _id: studio._id, name: studio.name, permissions: studio.me.permissions });
   const places = groups.filter((group) => group.label !== "Home").flatMap((group) => group.items);
+  // a paused studio cannot be run; its people can see who is in it and leave
+  if (studio.suspended)
+    return (
+      <div className="flex flex-col gap-8">
+        <PageTitle title={studio.name} description="The Khayal team paused this studio, so its works, orders and messages are closed for now. Contact us if you think this is a mistake." />
+        <Link href={`/dashboard/studio/${studio._id}/team`} className="w-fit rounded-full border px-5 py-2.5 font-semibold hover:bg-soft">
+          See the team, or leave the studio
+        </Link>
+      </div>
+    );
   return (
     <div className="flex flex-col gap-8">
       <PageTitle title={studio.name} description={`You are part of the studio as ${studio.me.roleName}. Sales and earnings stay with the roles that handle orders.`} />

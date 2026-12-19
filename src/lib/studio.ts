@@ -17,7 +17,8 @@ export const PERMISSION_INFO: Record<StudioPermission, { label: string; text: st
   settings: { label: "Studio page", text: "Edit the name, story, logo and cover." },
 };
 
-export type MyStudio = { _id: string; name: string; image: string | null; owner: boolean; roleName: string; permissions: StudioPermission[] };
+// suspended: the team paused the studio; it is listed so members can see it and leave, but nobody acts as it
+export type MyStudio = { _id: string; name: string; image: string | null; owner: boolean; roleName: string; permissions: StudioPermission[]; suspended?: boolean };
 
 let studios: MyStudio[] | null = null;
 let loading: Promise<void> | null = null;
@@ -26,7 +27,7 @@ const listeners = new Set<() => void>();
 export function refreshStudios() {
   loading = authedFetch<MyStudio[]>("/studios/mine")
     .then((list) => {
-      studios = list;
+      studios = list.filter((studio) => !studio.suspended);
     })
     .catch(() => {
       studios = [];

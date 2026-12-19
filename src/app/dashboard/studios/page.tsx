@@ -71,10 +71,13 @@ export default async function StudiosPage() {
                     <span className="truncate">{studio.name}</span>
                     {studio.owner && <Crown className="size-4 shrink-0 text-primary" aria-label="Owner" />}
                   </p>
-                  <p className="text-sm text-muted-foreground">{studio.roleName}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {studio.roleName}
+                    {studio.suspended && <span className="text-destructive"> · Paused by the Khayal team</span>}
+                  </p>
                   <div className="mt-2 flex gap-4 text-sm font-semibold">
-                    <Link href={`/dashboard/studio/${studio._id}`} className="text-primary underline-offset-4 hover:underline">
-                      Open dashboard
+                    <Link href={studio.suspended ? `/dashboard/studio/${studio._id}/team` : `/dashboard/studio/${studio._id}`} className="text-primary underline-offset-4 hover:underline">
+                      {studio.suspended ? "See the team or leave" : "Open dashboard"}
                     </Link>
                     <Link href={`/artists/${studio._id}`} className="underline-offset-4 hover:underline">
                       View page
