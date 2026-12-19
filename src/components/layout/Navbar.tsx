@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Info, LayoutDashboard, LogOut, Mail, Menu, MessageCircle, Package, Palette, Search, Settings, Sparkles, Store, UserRound } from "lucide-react";
+import { Info, LayoutDashboard, LogOut, Mail, Menu, MessageCircle, Package, Palette, Search, Settings, Sparkles, Store, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -27,14 +27,9 @@ import MessagesLink from "./MessagesLink";
 import { useUnreadMessages } from "@/lib/messages";
 import { startLive, stopLive } from "@/lib/realtime";
 import { useMyStudios } from "@/lib/studio";
+import ArtMenu from "./ArtMenu";
 import SearchDialog from "./SearchDialog";
 import ThemePicker from "./ThemePicker";
-
-const ART_LINKS = [
-  { href: "/listings", label: "Browse all art" },
-  { href: "/categories", label: "Categories" },
-  { href: "/listings?sort=newest", label: "New this week" },
-];
 
 const LINKS = [
   { href: "/feed", label: "Feed" },
@@ -53,27 +48,6 @@ const MENU_LINKS = [
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
-}
-
-function ArtMenu() {
-  const pathname = usePathname();
-  const active = isActive(pathname, "/listings") || isActive(pathname, "/categories");
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        className={cn("flex items-center gap-1 whitespace-nowrap border-b pb-0.5 text-[15px] outline-none transition-colors", active ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
-      >
-        Art <ChevronDown className="size-3.5" aria-hidden />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-52">
-        {ART_LINKS.map((link) => (
-          <DropdownMenuItem key={link.href} asChild>
-            <Link href={link.href}>{link.label}</Link>
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
 }
 
 function NavLinks({ vertical = false, onNavigate }: { vertical?: boolean; onNavigate?: () => void }) {

@@ -7,22 +7,13 @@ import { useEffect, useRef, useState } from "react";
 import { Face } from "@/components/community/PostCard";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { apiFetch } from "@/lib/api";
+import { loadCatalog } from "@/lib/catalog";
 import { type PersonCard, personLabel } from "@/lib/community";
-import { artistOf, type Category, type Listing, type Page, thumbOf } from "@/lib/listing";
+import { artistOf, type Listing, type Page, thumbOf } from "@/lib/listing";
 import { askRubai } from "@/lib/rubai";
-import type { ShowSummary } from "@/lib/show";
 import { cn } from "@/lib/utils";
 
 type Result = { key: string; href: string; group: string; title: string; text: string; image?: string | null; face?: PersonCard; icon?: "show" | "rubai" | "all"; verified?: boolean };
-type Shows = { onView: ShowSummary[]; upcoming: ShowSummary[]; past: ShowSummary[] };
-
-let cached: Promise<{ categories: Category[]; shows: ShowSummary[] }> | null = null;
-const basics = () =>
-  (cached ??= Promise.all([apiFetch<Category[]>("/categories").catch(() => []), apiFetch<Shows>("/shows").catch(() => ({ onView: [], upcoming: [], past: [] }))]).then(([categories, shows]) => ({
-    categories,
-    shows: [...shows.onView, ...shows.upcoming, ...shows.past],
-  })));
-
 const matches = (q: string, ...values: (string | null | undefined)[]) => values.some((value) => value?.toLowerCase().includes(q));
 
 export default function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -37,7 +28,7 @@ export default function SearchDialog({ open, onOpenChange }: { open: boolean; on
   useEffect(() => {
     if (!open) return;
     let alive = true;
-    basics().then(({ categories, shows }) => {
+    loadCatalog().then(({ categories, shows }) => {
       if (!alive) return;
       setStart([
         ...shows
@@ -45,10 +36,8 @@ export default function SearchDialog({ open, onOpenChange }: { open: boolean; on
           .slice(0, 2)
           .map((show) => ({ key: `s${show._id}`, href: `/shows/${show.slug}`, group: "Shows", title: show.title, text: show.state === "on-view" ? "On view now" : "Coming soon", image: show.cover?.thumb ?? show.cover?.url, icon: "show" as const })),
         ...categories
-          .filter((category) => category.isActive !== false)
-          .sort((a, b) => (b.availableCount ?? 0) - (a.availableCount ?? 0))
           .slice(0, 6)
-          .map((category) => ({ key: `c${category._id}`, href: `/listings?category=${category.slug}`, group: "Popular categories", title: category.name, text: `${category.availableCount ?? 0} works` })),
+          .map((category) => ({ key: `c${category._id}`, href: `/categories/${category.slug}`, group: "Popular categories", title: category.name, text: `${category.availableCount ?? 0} works` })),
       ]);
     });
     return () => {
@@ -64,7 +53,7 @@ export default function SearchDialog({ open, onOpenChange }: { open: boolean; on
       const [works, people, { categories, shows }] = await Promise.all([
         apiFetch<Page<Listing>>(`/listings?search=${encodeURIComponent(q)}&limit=5`).catch(() => null),
         apiFetch<{ items: PersonCard[] }>(`/users/directory?type=everyone&limit=5&q=${encodeURIComponent(q)}`).catch(() => null),
-        basics(),
+        loadCatalog(),
       ]);
       if (!alive) return;
       const items: Result[] = [
@@ -83,9 +72,9 @@ export default function SearchDialog({ open, onOpenChange }: { open: boolean; on
           .slice(0, 3)
           .map((show) => ({ key: `s${show._id}`, href: `/shows/${show.slug}`, group: "Shows", title: show.title, text: show.subtitle, image: show.cover?.thumb ?? show.cover?.url, icon: "show" as const })),
         ...categories
-          .filter((category) => category.isActive !== false && matches(needle, category.name))
+          .filter((category) => matches(needle, category.name))
           .slice(0, 3)
-          .map((category) => ({ key: `c${category._id}`, href: `/listings?category=${category.slug}`, group: "Categories", title: category.name, text: `${category.availableCount ?? 0} works` })),
+          .map((category) => ({ key: `c${category._id}`, href: `/categories/${category.slug}`, group: "Categories", title: category.name, text: `${category.availableCount ?? 0} works` })),
       ];
       setResults({ q, items });
       setActive(0);
