@@ -14,12 +14,12 @@ const MEDIA = "https://aksan000.github.io/khayal-media/art";
 
 export const AUTH_ART: Record<"login" | "register", AuthArt> = {
   login: {
-    src: `${MEDIA}/cma-162477.webp`,
-    width: 1326,
+    src: `${MEDIA}/cma-118180.webp`,
+    width: 1021,
     height: 1600,
-    title: "Woman Playing Music, from a Kalighat album",
-    artist: "Unknown artist",
-    date: "c. 1890",
+    title: "Gold-banded Iris",
+    artist: "Henri Joseph Redouté",
+    date: "1812",
     holder: "Cleveland Museum of Art",
   },
   register: {
