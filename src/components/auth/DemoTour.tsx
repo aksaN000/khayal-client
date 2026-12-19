@@ -93,7 +93,7 @@ export default function DemoTour() {
   const steps = demo && email ? stepsFor(email, studios?.[0]?._id ?? null) : [];
   const reached = steps.find((step) => pathname === pathOf(step.href));
 
-  // visiting a step's page ticks it off
+  // visiting a step's page ticks it off; following a step folds the card so the page is clear
   useEffect(() => {
     if (email && reached && state && !state.done.includes(reached.id)) write(email, { done: [...state.done, reached.id] });
   }, [email, reached, state]);
@@ -138,7 +138,7 @@ export default function DemoTour() {
           const ticked = state.done.includes(step.id);
           return (
             <li key={step.id}>
-              <Link href={step.href} className={cn("flex gap-3 px-4 py-2.5 transition-colors hover:bg-soft", pathname === pathOf(step.href) && "bg-soft")}>
+              <Link href={step.href} onClick={() => write(email, { open: false })} className={cn("flex gap-3 px-4 py-2.5 transition-colors hover:bg-soft", pathname === pathOf(step.href) && "bg-soft")}>
                 <span className={cn("mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border text-[11px]", ticked ? "border-success bg-success text-background" : "text-muted-foreground")} aria-hidden>
                   {ticked ? <Check className="size-3" /> : steps.indexOf(step) + 1}
                 </span>
