@@ -21,6 +21,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { Page } from "@/lib/listing";
 import type { Role, SellerStatus } from "@/lib/types";
 import ReasonDialog from "@/components/dashboard/ReasonDialog";
+import StudioHandOver from "./StudioHandOver";
 import { useApiData } from "@/lib/use-api-data";
 import { taka } from "@/lib/listing";
 import { sendJson } from "@/lib/use-api";
@@ -301,6 +302,7 @@ export default function UsersTable({ fixedGroup }: { fixedGroup?: Group }) {
                 </ul>
               )}
             </div>
+            {details.data.kind === "studio" && <StudioHandOver studioId={details.data._id} onDone={() => details.reload()} />}
             <div className="flex flex-wrap gap-2">
               {details.data.role === "seller" && details.data.sellerStatus === "approved" && (
                 <Link href={`/artists/${details.data._id}`} className="rounded-full border px-4 py-2 text-sm hover:bg-soft">
