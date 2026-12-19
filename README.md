@@ -27,7 +27,7 @@ The login page has three one-click demo accounts: Nusrat, an explorer who collec
 - A shop can sell under the artist's own name or a studio name, and switch later.
 - Works are originals or numbered editions that count down. Every work is reviewed before it appears.
 - "Draft with Rubai" writes a first description from the artist's own notes, the details they filled in and up to three photos, and says what to check.
-- Custom pieces: artists with a shop can be open for custom pieces, so people can ask them to make something new just for them. The request is a short brief that arrives as a message. When the piece is finished, the artist offers it in the conversation; only that person can see it, and they collect it through the normal checkout.
+- Custom pieces: artists who sell on Khayal, under their own name or a studio, can be open for custom pieces, so people can ask them to make something new just for them. The request is a short brief that arrives as a message. When the piece is finished, the artist offers it in the conversation; only that person can see it, and they collect it through the normal checkout.
 - Profiles show the works studios credit to the artist ("Made by" on originals, "Printed by" on prints) and the shows they have been in.
 - Verified artists propose shows from their dashboard; the Khayal team publishes them or sends them back with a note.
 

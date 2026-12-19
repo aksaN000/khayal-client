@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
@@ -46,6 +47,8 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
   const router = useRouter();
   const { refetch } = useSession();
   const alreadyArtist = profile.role === "seller" || Boolean(profile.sellerStatus) || Boolean(profile.artistVerified);
+  // custom pieces are paid like any sale, so they need approval to sell (under their own name or a studio)
+  const canSell = profile.role === "seller" && profile.sellerStatus === "approved";
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -122,8 +125,15 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
           <>
             <TextField control={form.control} name="portfolioUrl" label="Portfolio or social link" type="url" placeholder="https://" />
             <ImageField control={form.control} name="profileCover" label="Profile cover" description="A wide photo of your work or your desk, shown at the top of your profile." />
-            {profile.role !== "seller" && <p className="rounded-xl bg-soft px-4 py-3 text-sm text-muted-foreground">Want to make pieces to order for people? Open a shop first; custom pieces are paid through it.</p>}
-            {profile.role === "seller" && <Controller
+            {!canSell && (
+              <p className="rounded-xl bg-soft px-4 py-3 text-sm text-muted-foreground">
+                Want to make pieces to order for people? Custom pieces are paid like any sale, so start selling first; under your own name is fine.{" "}
+                <Link href="/dashboard/user/become-seller" className="font-semibold text-primary underline-offset-4 hover:underline">
+                  Sell your work
+                </Link>
+              </p>
+            )}
+            {canSell && <Controller
               control={form.control}
               name="commissionsOpen"
               render={({ field }) => (
@@ -138,7 +148,7 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
                 </Field>
               )}
             />}
-            {profile.role === "seller" && commissionsOpen && (
+            {canSell && commissionsOpen && (
               <TextField
                 control={form.control}
                 name="commissionsNote"
