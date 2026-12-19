@@ -134,7 +134,7 @@ export default function AddToCollection({ listingId, title, className }: { listi
               {busy === "new" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Plus className="size-4" aria-hidden />} Add
             </button>
           </form>
-          <Link href="/dashboard/user/wishlist" className="text-sm font-semibold text-primary underline-offset-4 hover:underline" onClick={() => setOpen(false)}>
+          <Link href="/dashboard/user/saved" className="text-sm font-semibold text-primary underline-offset-4 hover:underline" onClick={() => setOpen(false)}>
             See all your collections
           </Link>
         </DialogContent>

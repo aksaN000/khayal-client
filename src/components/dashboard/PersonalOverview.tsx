@@ -61,8 +61,8 @@ export default async function PersonalOverview({ name, side }: { name: string; s
           icon={Heart}
           label="Saved works"
           value={String(data.saved.count)}
-          hint={data.saved.studios ? `From ${data.saved.studios} studio${data.saved.studios === 1 ? "" : "s"}` : "Open your wishlist"}
-          href="/dashboard/user/wishlist"
+          hint={data.saved.studios ? `From ${data.saved.studios} studio${data.saved.studios === 1 ? "" : "s"}` : "Open your saved works"}
+          href="/dashboard/user/saved"
         />
         <StatCard icon={Star} label="Reviews written" value={String(data.reviews)} hint="See your reviews" href="/dashboard/user/reviews" />
       </div>
@@ -98,8 +98,8 @@ export default async function PersonalOverview({ name, side }: { name: string; s
           <Panel
             title="Recently saved"
             action={
-              <Link href="/dashboard/user/wishlist" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
-                Wishlist
+              <Link href="/dashboard/user/saved" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
+                Saved
               </Link>
             }
           >
@@ -115,7 +115,7 @@ export default async function PersonalOverview({ name, side }: { name: string; s
                 <p className="flex flex-wrap items-center gap-1.5 border-b px-5 py-3 text-sm text-muted-foreground">
                   {data.saved.available} still available, together {taka(data.saved.value)}
                   {data.saved.gone > 0 && `; ${data.saved.gone} found a home with someone else`}
-                  <InfoTip text="Prices of saved works that are still available. Works that sold stay in your wishlist so you can find the studio again." />
+                  <InfoTip text="Prices of saved works that are still available. Works that sold stay in your saved works so you can find the studio again." />
                 </p>
                 <ul className="grid grid-cols-2 gap-4 p-5 sm:grid-cols-3 2xl:grid-cols-4">
                   {saved.slice(0, 8).map((work) => (
@@ -143,7 +143,7 @@ export default async function PersonalOverview({ name, side }: { name: string; s
           <AttentionList
             items={[
               { count: data.orders.toConfirm, title: "Confirm a delivery", text: "Your parcel was shipped. Confirm when it arrives so the studio is paid.", href: "/dashboard/user/orders", tone: "urgent" },
-              { count: data.saved.gone, title: "Saved works that sold", text: "Visit the studio to see similar pieces.", href: "/dashboard/user/wishlist" },
+              { count: data.saved.gone, title: "Saved works that sold", text: "Visit the studio to see similar pieces.", href: "/dashboard/user/saved" },
             ]}
           />
 

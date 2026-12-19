@@ -20,7 +20,7 @@ export default function Wishlist() {
     try {
       await toggleSaved(work._id, true);
       recordSaved(work._id, false);
-      toast.success(`Removed "${work.title}" from your wishlist`);
+      toast.success(`Removed "${work.title}" from your saved works`);
       reload();
     } catch (e) {
       toast.error((e as Error).message);
@@ -75,7 +75,7 @@ export default function Wishlist() {
                 type="button"
                 onClick={() => remove(work)}
                 disabled={removing === work._id}
-                aria-label={`Remove ${work.title} from wishlist`}
+                aria-label={`Remove ${work.title} from saved works`}
                 className="absolute right-2 top-2 flex size-8 items-center justify-center rounded-full bg-background/90 opacity-0 shadow-sm transition-opacity focus-visible:opacity-100 group-hover:opacity-100"
               >
                 <X className="size-4" />

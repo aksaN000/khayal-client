@@ -64,7 +64,7 @@ The login page has three one-click demo accounts: Nusrat, an explorer who collec
 - Rules for the edge cases: nobody can message, buy from or review a studio they are part of, or be notified about their own action in it.
 
 **Dashboard**
-- One dashboard for everything a person does. Everyone has an Overview and Collecting (purchases, wishlist, reviews). Artists with a shop add Your works and Business (a business overview and sales). Studios have their own dashboard per role.
+- One dashboard for everything a person does. Everyone has an Overview and Collecting (purchases, saved works and collections, reviews). Artists with a shop add Your works and Business (a business overview and sales). Studios have their own dashboard per role.
 
 **Collecting**
 - Checkout holds a work for 30 minutes. Payment is confirmed on the server (Stripe test mode: card 4242 4242 4242 4242, any future date, any CVC).

@@ -36,7 +36,7 @@ export default function CollectionOwnerBar({ collection }: { collection: Pick<Co
     try {
       await sendJson(`/collections/${collection._id}`, "DELETE");
       toast.success("Removed");
-      router.push("/dashboard/user/wishlist");
+      router.push("/dashboard/user/saved");
     } catch (error) {
       toast.error((error as Error).message);
     }

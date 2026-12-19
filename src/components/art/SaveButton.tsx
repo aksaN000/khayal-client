@@ -36,7 +36,7 @@ export default function SaveButton({ listingId, className }: { listingId: string
     try {
       const next = await toggleSaved(listingId, saved);
       recordSaved(listingId, next);
-      toast.success(next ? "Saved to your wishlist" : "Removed from your wishlist");
+      toast.success(next ? "Saved for later" : "Removed from your saved works");
     } catch (error) {
       toast.error((error as Error).message);
     } finally {
