@@ -65,7 +65,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
       </Link>
       {profile.hasShop && (
         <Link href="/dashboard/seller/studio" className="flex h-11 items-center gap-2 rounded-full border bg-card px-5 font-medium hover:bg-soft">
-          <Store className="size-4" aria-hidden /> {profile.hasStudio ? "Edit studio" : "Shop settings"}
+          <Store className="size-4" aria-hidden /> Shop settings
         </Link>
       )}
     </div>
@@ -196,16 +196,16 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
             {!profile.isYou && <ReportDialog targetType="user" targetId={profile._id} ownerId={profile._id} />}
             {!profile.isYou && <BlockButton userId={profile._id} name={profile.name} blocked={Boolean(profile.blockedByYou)} />}
           </div>
-          {profile.hasShop && profile.businessName && (
-            <Link href={`/artists/${profile._id}`} className="group flex items-center gap-4 border bg-card p-4 transition-colors hover:border-primary/50">
+          {profile.studios?.map((studio) => (
+            <Link key={studio._id} href={`/artists/${studio._id}`} className="group flex items-center gap-4 border bg-card p-4 transition-colors hover:border-primary/50">
               <Store className="size-5 shrink-0 text-primary" aria-hidden />
               <span className="min-w-0 flex-1 text-sm text-muted-foreground">
-                <span className="block font-semibold text-foreground">Runs {profile.businessName}</span>
-                Available works, sold out editions and reviews live on the studio page.
+                <span className="block font-semibold text-foreground">{studio.owner ? `Runs ${studio.name}` : `${studio.roleName} at ${studio.name}`}</span>
+                The studio&apos;s works, sold out editions and reviews live on its page.
               </span>
               <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
             </Link>
-          )}
+          ))}
         </div>
       </section>
 

@@ -20,6 +20,8 @@ export type ArtistSummary = {
   rating: number | null;
   reviewCount: number;
   cover: string | null;
+  kind?: "person" | "studio";
+  team?: { _id: string; name: string; image: string | null; roleName: string | null; owner: boolean; isArtist: boolean }[];
 };
 
 export function Quote({ text, by, bordered = false }: { text: string; by: string; bordered?: boolean }) {

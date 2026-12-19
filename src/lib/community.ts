@@ -98,6 +98,7 @@ export type PublicProfile = {
   makesArt: boolean;
   hasShop: boolean;
   hasStudio?: boolean;
+  studios?: { _id: string; name: string; image: string | null; roleName: string; owner: boolean }[];
   businessName: string | null;
   portfolioUrl: string | null;
   followerCount: number;

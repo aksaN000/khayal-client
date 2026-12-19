@@ -1,4 +1,4 @@
-import { BadgeCheck, MapPin, PenLine } from "lucide-react";
+import { BadgeCheck, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,6 +7,7 @@ import { cache } from "react";
 import type { ArtistSummary } from "@/components/home/Sections";
 import FollowButton from "@/components/community/FollowButton";
 import MessageButton from "@/components/messages/MessageButton";
+import ManageStudioLink from "@/components/dashboard/studio/ManageStudioLink";
 import BlockButton from "@/components/community/BlockButton";
 import FollowLists from "@/components/community/FollowLists";
 import ProfilePosts from "@/components/community/ProfilePosts";
@@ -69,11 +70,7 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
                 <MapPin className="size-4" aria-hidden /> {artist.city ?? "Bangladesh"}
               </span>
               <span>On Khayal since {joined}</span>
-              {artist.businessName && artist.businessName !== artist.name && (
-                <Link href={`/people/${artist._id}`} className="text-foreground underline-offset-4 hover:underline">
-                  Run by {artist.name}
-                </Link>
-              )}
+
             </p>
           </div>
           <div className="flex flex-wrap gap-x-10 gap-y-4">
@@ -106,19 +103,32 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
         <div className="self-end lg:pb-2">
           <h2 className="eyebrow font-sans text-xs font-semibold text-muted-foreground">About the studio</h2>
           <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">{artist.businessDescription ?? artist.bio ?? "This studio has not written about itself yet."}</p>
+          {artist.team && artist.team.length > 0 && (
+            <div className="mt-6">
+              <h2 className="eyebrow font-sans text-xs font-semibold text-muted-foreground">The people</h2>
+              <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-3">
+                {artist.team.map((person) => (
+                  <li key={person._id}>
+                    <Link href={`/people/${person._id}`} className="group flex items-center gap-2.5">
+                      <span className="relative flex size-10 items-center justify-center overflow-hidden rounded-full bg-soft text-xs font-semibold">
+                        {person.image ? <Image src={person.image} alt="" fill sizes="40px" className="object-cover" /> : initials(person.name)}
+                      </span>
+                      <span className="text-sm">
+                        <span className="block font-semibold group-hover:underline">{person.name}</span>
+                        {person.roleName && <span className="block text-xs text-muted-foreground">{person.roleName}</span>}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div className="mt-5 flex flex-wrap items-center gap-4">
-            {profile?.isYou ? (
-              <Link href="/dashboard/seller/studio" className="flex h-11 items-center gap-2 rounded-full border bg-card px-5 font-medium hover:bg-soft">
-                <PenLine className="size-4" aria-hidden /> Edit studio
-              </Link>
-            ) : (
-              <>
-                <FollowButton userId={artist._id} following={profile?.following ?? false} />
-                {!profile?.blockedByYou && <MessageButton userId={artist._id} />}
-                <ReportDialog targetType="user" targetId={artist._id} ownerId={artist._id} label="Report studio" />
-                <BlockButton userId={artist._id} name={name} blocked={Boolean(profile?.blockedByYou)} />
-              </>
-            )}
+            <FollowButton userId={artist._id} following={profile?.following ?? false} />
+            {!profile?.blockedByYou && <MessageButton userId={artist._id} />}
+            <ManageStudioLink studioId={artist._id} />
+            <ReportDialog targetType="user" targetId={artist._id} ownerId={artist._id} label="Report studio" />
+            <BlockButton userId={artist._id} name={name} blocked={Boolean(profile?.blockedByYou)} />
           </div>
           {artist.portfolioUrl && (
             <a href={artist.portfolioUrl} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm font-semibold text-primary underline-offset-4 hover:underline">
