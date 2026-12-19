@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Search } from "lucide-react";
+import { Building2, Check, ChevronRight, ChevronsUpDown, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -20,11 +20,14 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import type { Role } from "@/lib/types";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { type MyStudio, useMyStudios } from "@/lib/studio";
+import { dashboardPath, type Role } from "@/lib/types";
 import { authedFetch } from "@/lib/use-api";
 import { initials } from "@/lib/utils";
 import CommandPalette from "./CommandPalette";
-import { findItem, navFor } from "./nav";
+import { findIn, navFor, studioNav } from "./nav";
+import { sellerHref, studioIdFrom, workspaceBase } from "@/lib/workspace";
 
 const ROLE_LABEL: Record<Role, string> = { user: "Explorer", seller: "Artist", admin: "Administrator" };
 
@@ -58,9 +61,13 @@ export default function DashboardShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const nav = navFor(role, pendingSeller);
-  const current = findItem(role, pendingSeller, pathname);
-  const badges = useBadges(pathname);
+  const studioId = studioIdFrom(pathname);
+  const studios = useMyStudios(role !== "admin");
+  const studio = studios?.find((item) => item._id === studioId);
+  const nav = studioId ? studioNav(studio ?? { _id: studioId, name: "Studio", permissions: [] }) : navFor(role, pendingSeller);
+  const current = findIn(nav.groups, pathname);
+  const base = workspaceBase(pathname);
+  const badges = Object.fromEntries(Object.entries(useBadges(pathname)).map(([href, n]) => [studioId ? sellerHref(href, base) : href, n]));
   const [paletteOpen, setPaletteOpen] = useState(false);
   const profileHref = nav.groups.flatMap((group) => group.items).find((item) => item.label === "My profile")?.href ?? nav.groups.at(-1)!.items.at(-1)!.href;
   const isMac = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform);
@@ -69,6 +76,7 @@ export default function DashboardShell({
     <SidebarProvider className="min-h-[calc(100svh-5rem)] [--sidebar-width:15.5rem]!">
       <Sidebar className="top-20 !h-[calc(100svh-5rem)]">
         <SidebarContent className="gap-0 pt-2">
+          {studios && (studios.length > 0 || studioId) && <WorkspaceSwitcher studios={studios} current={studio ?? null} personal={{ name: user.name, image: user.image ?? null, href: dashboardPath(role), label: pendingSeller ? "Explorer" : ROLE_LABEL[role] }} />}
           <div className="px-3 pb-1 pt-2">
             <button
               type="button"
@@ -105,14 +113,14 @@ export default function DashboardShell({
           ))}
         </SidebarContent>
         <SidebarFooter>
-          <Link href={profileHref} className="flex items-center gap-3 border bg-card p-3 transition-colors hover:border-primary/50">
+          <Link href={studio ? `/artists/${studio._id}` : profileHref} className="flex items-center gap-3 border bg-card p-3 transition-colors hover:border-primary/50">
             <Avatar className="size-10">
-              {user.image && <AvatarImage src={user.image} alt="" />}
-              <AvatarFallback className="bg-soft font-semibold">{initials(user.name)}</AvatarFallback>
+              {(studio ? studio.image : user.image) && <AvatarImage src={(studio ? studio.image : user.image)!} alt="" />}
+              <AvatarFallback className="bg-soft font-semibold">{initials(studio?.name ?? user.name)}</AvatarFallback>
             </Avatar>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{user.name}</p>
-              <p className="truncate text-xs text-muted-foreground">{pendingSeller ? "Artist, waiting for approval" : ROLE_LABEL[role]}</p>
+              <p className="truncate text-sm font-semibold">{studio?.name ?? user.name}</p>
+              <p className="truncate text-xs text-muted-foreground">{studio ? `${user.name.split(" ")[0]}, ${studio.roleName}` : pendingSeller ? "Artist, waiting for approval" : ROLE_LABEL[role]}</p>
             </div>
           </Link>
         </SidebarFooter>
@@ -122,7 +130,7 @@ export default function DashboardShell({
           <SidebarTrigger className="md:hidden" />
           <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
             <Link href={nav.groups[0].items[0].href} className="shrink-0 hover:text-foreground">
-              {pendingSeller ? "Explorer" : nav.title} dashboard
+              {studioId ? nav.title : `${pendingSeller ? "Explorer" : nav.title} dashboard`}
             </Link>
             {current && current.href !== nav.groups[0].items[0].href && (
               <>
@@ -146,5 +154,53 @@ export default function DashboardShell({
       </SidebarInset>
       <CommandPalette groups={nav.groups} open={paletteOpen} onOpenChange={setPaletteOpen} />
     </SidebarProvider>
+  );
+}
+
+function WorkspaceSwitcher({ studios, current, personal }: { studios: MyStudio[]; current: MyStudio | null; personal: { name: string; image: string | null; href: string; label: string } }) {
+  const shown = current ? { name: current.name, image: current.image, label: current.roleName } : personal;
+  return (
+    <div className="px-3 pt-2">
+      <p className="px-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Working as</p>
+      <DropdownMenu>
+        <DropdownMenuTrigger className="flex w-full items-center gap-2.5 rounded-md border bg-background p-2 text-left transition-colors hover:border-foreground/40">
+          <Avatar className="size-8">
+            {shown.image && <AvatarImage src={shown.image} alt="" />}
+            <AvatarFallback className="bg-soft text-xs font-semibold">{initials(shown.name)}</AvatarFallback>
+          </Avatar>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold">{shown.name}</span>
+            <span className="block truncate text-xs text-muted-foreground">{shown.label}</span>
+          </span>
+          <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-64">
+          <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Switch to</DropdownMenuLabel>
+          <DropdownMenuItem asChild>
+            <Link href={personal.href}>
+              <span className="flex-1 truncate">{personal.name} (you)</span>
+              {!current && <Check className="size-4" aria-label="Current" />}
+            </Link>
+          </DropdownMenuItem>
+          {studios.map((item) => (
+            <DropdownMenuItem key={item._id} asChild>
+              <Link href={`/dashboard/studio/${item._id}`}>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate">{item.name}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{item.roleName}</span>
+                </span>
+                {current?._id === item._id && <Check className="size-4" aria-label="Current" />}
+              </Link>
+            </DropdownMenuItem>
+          ))}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <Link href="/dashboard/studios">
+              <Building2 /> Studios and invitations
+            </Link>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   );
 }

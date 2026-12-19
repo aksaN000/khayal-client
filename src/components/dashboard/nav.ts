@@ -1,5 +1,6 @@
 import {
   BadgeCheck,
+  Building2,
   Brush,
   ChartColumn,
   Flag,
@@ -19,6 +20,7 @@ import {
   WalletCards,
   type LucideIcon,
 } from "lucide-react";
+import type { MyStudio } from "@/lib/studio";
 import type { Role } from "@/lib/types";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon; description: string };
@@ -42,6 +44,7 @@ export const NAV: Record<Role, { title: string; groups: NavGroup[] }> = {
         items: [
           { href: "/dashboard/user/profile", label: "My profile", icon: UserRound, description: "What people see on your profile, and your details for delivery." },
           { href: "/dashboard/user/settings", label: "Settings", icon: Settings, description: "Privacy, notifications, blocked accounts and your account." },
+          { href: "/dashboard/studios", label: "Studios", icon: Building2, description: "Studios you are part of, invitations, and opening a studio." },
           { href: "/dashboard/user/become-seller", label: "Get verified", icon: Brush, description: "Get the verified artist tick, and open a shop if you want to sell." },
         ],
       },
@@ -69,8 +72,9 @@ export const NAV: Record<Role, { title: string; groups: NavGroup[] }> = {
         label: "You",
         items: [
           { href: "/dashboard/seller/profile", label: "My profile", icon: UserRound, description: "You as an artist: photo, story and personal posts." },
-          { href: "/dashboard/seller/studio", label: "Shop settings", icon: Store, description: "Sell under your own name or a studio name." },
+          { href: "/dashboard/seller/studio", label: "Shop settings", icon: Store, description: "Your shop under your own name: story and cover." },
           { href: "/dashboard/seller/settings", label: "Settings", icon: Settings, description: "Privacy, notifications, blocked accounts and your account." },
+          { href: "/dashboard/studios", label: "Studios", icon: Building2, description: "Studios you are part of, invitations, and opening a studio." },
         ],
       },
     ],
@@ -115,6 +119,37 @@ export const NAV: Record<Role, { title: string; groups: NavGroup[] }> = {
 
 export function navFor(role: Role, pendingSeller: boolean) {
   return pendingSeller ? NAV.user : NAV[role];
+}
+
+export function studioNav(studio: Pick<MyStudio, "_id" | "name" | "permissions">): { title: string; groups: NavGroup[] } {
+  const base = `/dashboard/studio/${studio._id}`;
+  const can = (permission: MyStudio["permissions"][number]) => studio.permissions.includes(permission);
+  const groups: NavGroup[] = [
+    { label: "Home", items: [{ href: base, label: "Overview", icon: ChartColumn, description: "Sales, views, reviews and what needs attention." }] },
+    {
+      label: "Works",
+      items: can("works")
+        ? [
+            { href: `${base}/listings`, label: "Works", icon: Palette, description: "Everything the studio offers, with review status and views." },
+            { href: `${base}/listings/create`, label: "Add a work", icon: ImagePlus, description: "Send a new work for review." },
+          ]
+        : [],
+    },
+    { label: "Money", items: can("orders") ? [{ href: `${base}/sales`, label: "Orders", icon: WalletCards, description: "Orders for the studio's works: ship them and follow each one." }] : [] },
+    {
+      label: "Studio",
+      items: [
+        { href: `${base}/team`, label: "Team", icon: Users, description: "People in the studio, their roles and invitations." },
+        ...(can("settings") ? [{ href: `${base}/settings`, label: "Studio page", icon: Store, description: "Name, story, logo and cover." }] : []),
+      ],
+    },
+  ];
+  return { title: studio.name, groups: groups.filter((group) => group.items.length) };
+}
+
+export function findIn(groups: NavGroup[], pathname: string) {
+  const items = groups.flatMap((group) => group.items.map((item) => ({ ...item, group: group.label })));
+  return items.filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`)).sort((a, b) => b.href.length - a.href.length)[0] ?? null;
 }
 
 export function findItem(role: Role, pendingSeller: boolean, pathname: string) {
