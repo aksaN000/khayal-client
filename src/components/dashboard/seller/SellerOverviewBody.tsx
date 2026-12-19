@@ -114,7 +114,7 @@ export default async function SellerOverviewBody({ range, base, title, studioId 
 
           <section className="border bg-card p-5">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="font-sans text-base font-semibold">Studio profile</h2>
+              <h2 className="font-sans text-base font-semibold">{studioId ? "Studio profile" : "Shop profile"}</h2>
               <span className="text-sm text-muted-foreground">{percent}% complete</span>
             </div>
             <div className="mt-3 h-2 overflow-hidden rounded-full bg-soft" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Profile completeness">

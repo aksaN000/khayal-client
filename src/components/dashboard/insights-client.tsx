@@ -21,7 +21,7 @@ export function InfoTip({ text }: { text: string }) {
 
 export function Sparkline({ series }: { series: { t: string; v: number }[] }) {
   return (
-    <div className="h-10 w-28 shrink-0" aria-hidden>
+    <div className="h-10 min-w-10 max-w-28 flex-1" aria-hidden>
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={series} margin={{ top: 2, bottom: 2, left: 0, right: 0 }} accessibilityLayer={false}>
           <Area type="monotone" dataKey="v" stroke="var(--chart-1)" strokeWidth={1.6} fill="var(--chart-1)" fillOpacity={0.12} isAnimationActive={false} />

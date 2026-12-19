@@ -79,7 +79,7 @@ export default async function PersonalOverview({ name, side }: { name: string; s
               ) : (
                 <div className="flex flex-col gap-4">
                   <DonutChart data={data.taste.slice(0, 5).map((row) => ({ name: row.name, value: row.n }))} legend={false} compact />
-                  <ul className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+                  <ul className="flex flex-col gap-2 text-sm">
                     {data.taste.slice(0, 5).map((row, i) => (
                       <li key={row.name} className="flex items-center justify-between gap-3">
                         <span className="flex min-w-0 items-center gap-2">

@@ -53,15 +53,15 @@ export function KpiCard({
   href?: string;
 }) {
   const body = (
-    <div className={cn("flex h-full flex-col gap-3 border bg-card p-5", href && "transition-colors group-hover:border-primary/50")}>
+    <div className={cn("flex h-full min-w-0 flex-col gap-3 overflow-hidden border bg-card p-5", href && "transition-colors group-hover:border-primary/50")}>
       <div className="flex items-center justify-between gap-3">
         <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
           {label} <InfoTip text={info} />
         </span>
         <Icon className="size-4.5 text-primary" aria-hidden />
       </div>
-      <div className="flex items-end justify-between gap-3">
-        <p className="whitespace-nowrap font-display text-4xl leading-none">{value}</p>
+      <div className="flex min-w-0 items-end justify-between gap-3">
+        <p className="shrink-0 whitespace-nowrap font-display text-4xl leading-none">{value}</p>
         <Sparkline series={metric.series} />
       </div>
       <Delta current={metric.current} previous={metric.previous} range={range} />
@@ -143,7 +143,7 @@ export function ActivityFeed({ events }: { events: ActivityEvent[] }) {
       {events.length === 0 ? (
         <p className="px-5 py-6 text-[15px] text-muted-foreground">Activity will appear here as things happen.</p>
       ) : (
-        <ol className="relative px-5 py-3">
+        <ol className="relative max-h-[28rem] overflow-y-auto px-5 py-3" tabIndex={0} aria-label="Recent activity, newest first">
           {events.map((event, index) => {
             const Icon = EVENT_ICON[event.type] ?? Palette;
             return (
