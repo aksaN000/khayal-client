@@ -20,6 +20,10 @@ The login page has three one-click demo accounts: Nusrat, an explorer who collec
 | The feed: process, sketches and new works | Messages about a work, with replies and reactions |
 | ![Studio dashboard](docs/screens/studio-dashboard.webp) | ![The collection](docs/screens/collection.webp) |
 | A studio's dashboard, run by a team with roles | The collection with filters |
+| ![Browse by colour](docs/screens/colour.webp) | ![A collection](docs/screens/collection.webp) |
+| Browse by colour: the collection in blue | A collection someone gathered and shared |
+| ![How it was made](docs/screens/making.webp) | |
+| How it was made: a studio's own posts about a work | |
 
 <p>
   <img src="docs/screens/phone-home.webp" alt="Home on a phone" width="240" />
