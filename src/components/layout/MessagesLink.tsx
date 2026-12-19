@@ -36,7 +36,7 @@ export default function MessagesLink() {
   const label = unread ? `Messages, ${unread} unread` : "Messages";
 
   useLiveEvent((event) => {
-    if (event.kind !== "notification") refreshUnread();
+    if (event.kind === "message" || event.kind === "read") refreshUnread();
   });
   useEffect(() => {
     refreshUnread();
@@ -54,7 +54,7 @@ export default function MessagesLink() {
     if (!next) return;
     setItems(null);
     authedFetch<Conversation[]>("/messages", actAsInit(as ?? ""))
-      .then((list) => setItems(list.slice(0, QUICK)))
+      .then((list) => setItems(list.filter((item) => !item.archived).slice(0, QUICK)))
       .catch(() => setItems([]));
   };
 

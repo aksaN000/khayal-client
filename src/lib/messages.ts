@@ -6,9 +6,41 @@ import { authedFetch } from "./use-api";
 
 export type MessagePerson = Omit<PersonCard, "isYou">;
 export type MessageWork = { _id: string; title: string; image: string };
-export type Message = { _id: string; seq: number; mine: boolean; by: string | null; byYou: boolean; text: string; work: MessageWork | null; createdAt: string };
-export type Conversation = { _id: string; person: MessagePerson; lastMessage: { text: string; mine: boolean; at: string } | null; unread: number };
-export type Thread = { _id: string; person: MessagePerson; canReply: boolean; reason: string | null; blockedByYou: boolean; theirReadSeq: number; hasMore: boolean; messages: Message[] };
+export type MessagePhoto = { url: string; thumb: string };
+export type Reaction = { emoji: string; count: number; mine: boolean };
+export type Message = {
+  _id: string;
+  seq: number;
+  mine: boolean;
+  by: string | null;
+  byYou: boolean;
+  text: string;
+  work: MessageWork | null;
+  images: MessagePhoto[];
+  replyTo: { seq: number; text: string; mine: boolean } | null;
+  reactions: Reaction[];
+  edited: boolean;
+  unsent: boolean;
+  canEdit: boolean;
+  canUnsend: boolean;
+  createdAt: string;
+};
+export type ConversationState = { pinned: boolean; muted: boolean; archived: boolean };
+export type Conversation = { _id: string; person: MessagePerson; lastMessage: { text: string; mine: boolean; at: string } | null; unread: number } & ConversationState;
+export type Thread = {
+  _id: string;
+  person: MessagePerson;
+  canReply: boolean;
+  reason: string | null;
+  blockedByYou: boolean;
+  theirReadSeq: number;
+  hasMore: boolean;
+  messages: Message[];
+  changed: Message[];
+  now: string;
+} & ConversationState;
+
+export const REACTIONS = ["❤️", "👍", "😂", "😮", "😢", "🙏"] as const;
 export type Opening = { person: MessagePerson; conversationId: string | null; canMessage: boolean; reason: string | null; blockedByYou: boolean; work: MessageWork | null };
 
 export const POLL_THREAD_MS = 4000;

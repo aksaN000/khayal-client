@@ -1,16 +1,16 @@
 "use client";
 
-import { AlertCircle, ArrowLeft, BadgeCheck, Loader2 } from "lucide-react";
-import Image from "next/image";
+import { AlertCircle, Archive, ArrowLeft, BadgeCheck, BellOff, Loader2, MoreHorizontal, Pin } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { type ComponentType, Fragment, type ReactNode, useEffect, useRef, useState } from "react";
+import { type ComponentType, Fragment, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import BlockButton from "@/components/community/BlockButton";
 import { Face } from "@/components/community/PostCard";
 import ReportDialog from "@/components/community/ReportDialog";
 import { personLabel } from "@/lib/community";
-import { dayLabel, type Message, type MessagePerson, type MessageWork, messagesPath, messageTime, newClientId, type Opening, personHref, pollDelay, type Thread } from "@/lib/messages";
+import { type ConversationState, dayLabel, type Message, type MessagePerson, type MessagePhoto, type MessageWork, messagesPath, messageTime, newClientId, type Opening, personHref, pollDelay, type Thread } from "@/lib/messages";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { apiFetch } from "@/lib/api";
 import { isLive, useLiveEvent } from "@/lib/realtime";
 import type { Listing } from "@/lib/listing";
@@ -18,10 +18,14 @@ import { actAsInit, authedFetch, sendJson } from "@/lib/use-api";
 import { inboxBase } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
 import RoleNote from "@/components/layout/RoleNote";
-import Composer from "./Composer";
+import Composer, { type Outgoing } from "./Composer";
+import MessageBubble from "./MessageBubble";
 
-type Pending = { clientId: string; text: string; work: MessageWork | null; failed: boolean };
-export type HeaderProps = { person: MessagePerson; blocked: boolean; onBlockChange: (blocked: boolean) => void };
+type Pending = { clientId: string; text: string; work: MessageWork | null; images: MessagePhoto[]; replyTo: number | null; failed: boolean };
+type StateControl = ConversationState & { onChange: (change: Partial<ConversationState>) => void };
+export type HeaderProps = { person: MessagePerson; blocked: boolean; onBlockChange: (blocked: boolean) => void; state?: StateControl };
+const TYPING_SEND_MS = 3000;
+const TYPING_SHOW_MS = 4500;
 // In a small chat window the thread brings its own header and acts for whoever the window belongs to.
 type WindowOptions = { actAs?: string; header?: ComponentType<HeaderProps>; compact?: boolean };
 
@@ -31,7 +35,29 @@ const mergeBySeq = (current: Message[], incoming: Message[]) => {
   return [...bySeq.values()].sort((a, b) => a.seq - b.seq);
 };
 
-export function ThreadHeader({ person, blocked, onBlockChange }: { person: MessagePerson; blocked: boolean; onBlockChange: (blocked: boolean) => void }) {
+function StateMenu({ state }: { state: StateControl }) {
+  const items: [keyof ConversationState, typeof Pin, string, string][] = [
+    ["pinned", Pin, "Pin to the top", "Unpin"],
+    ["muted", BellOff, "Mute", "Unmute"],
+    ["archived", Archive, "Archive", "Move back to the inbox"],
+  ];
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger className="-m-2 flex size-9 items-center justify-center rounded-full p-2 text-muted-foreground hover:bg-soft hover:text-foreground sm:m-0" aria-label="Conversation options">
+        <MoreHorizontal className="size-5" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {items.map(([key, Icon, on, off]) => (
+          <DropdownMenuItem key={key} onSelect={() => state.onChange({ [key]: !state[key] })}>
+            <Icon className="size-4" aria-hidden /> {state[key] ? off : on}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+export function ThreadHeader({ person, blocked, onBlockChange, state }: HeaderProps) {
   const pathname = usePathname();
   return (
     <>
@@ -52,61 +78,11 @@ export function ThreadHeader({ person, blocked, onBlockChange }: { person: Messa
         <div className="ml-auto flex shrink-0 items-center gap-5 sm:gap-4">
           <ReportDialog targetType="user" targetId={person._id} ownerId={person._id} labelClassName="sr-only sm:not-sr-only" className="-m-2 p-2 sm:m-0 sm:p-0" />
           <BlockButton userId={person._id} name={person.name} blocked={blocked} onChange={onBlockChange} labelClassName="sr-only sm:not-sr-only" className="-m-2 p-2 sm:m-0 sm:p-0" />
+          {state && <StateMenu state={state} />}
         </div>
       </div>
       <RoleNote permission="messages" />
     </>
-  );
-}
-
-function WorkCard({ work, mine }: { work: MessageWork; mine: boolean }) {
-  return (
-    <Link href={`/listings/${work._id}`} className={cn("mb-1.5 flex items-center gap-3 p-2 text-sm", mine ? "bg-primary-foreground/15" : "bg-background")}>
-      <span className="relative size-12 shrink-0 overflow-hidden bg-soft">{work.image && <Image src={work.image} alt="" fill sizes="48px" className="object-cover" />}</span>
-      <span className="min-w-0">
-        <span className="block text-xs opacity-75">About this work</span>
-        <span className="block truncate font-medium">{work.title}</span>
-      </span>
-    </Link>
-  );
-}
-
-function Bubble({
-  mine,
-  text,
-  work,
-  time,
-  state,
-  signature,
-  compact,
-}: {
-  mine: boolean;
-  text: string;
-  work: MessageWork | null;
-  time?: string;
-  state?: ReactNode;
-  signature?: string | null;
-  compact?: boolean;
-}) {
-  return (
-    <div className={cn("flex flex-col", mine ? "items-end" : "items-start")}>
-      <div
-        className={cn(
-          "max-w-[85%] rounded-2xl px-3.5 py-2 leading-relaxed",
-          compact ? "text-sm" : "text-[15px] sm:max-w-[70%]",
-          mine ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md bg-soft",
-        )}
-      >
-        {work && <WorkCard work={work} mine={mine} />}
-        {text && <p className="whitespace-pre-wrap break-words">{text}</p>}
-      </div>
-      {(time || state || signature) && (
-        <span className="mt-0.5 px-1 text-[11px] text-muted-foreground">
-          {signature && <span className="font-semibold">{signature} · </span>}
-          {state ?? time}
-        </span>
-      )}
-    </div>
   );
 }
 
@@ -124,6 +100,12 @@ export default function ThreadView({
   const [pending, setPending] = useState<Pending[]>([]);
   const [work, setWork] = useState<MessageWork | null>(null);
   const [loadingOlder, setLoadingOlder] = useState(false);
+  const [replyTo, setReplyTo] = useState<Message | null>(null);
+  const [editing, setEditing] = useState<Message | null>(null);
+  const [typing, setTyping] = useState<string | null>(null);
+  const typingTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const lastTyped = useRef(0);
+  const since = useRef<string | null>(null);
   const lastSeq = useRef(0);
   const scroller = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
@@ -133,7 +115,10 @@ export default function ThreadView({
   const absorb = (incoming: Thread, replace = false) => {
     const newest = incoming.messages.at(-1)?.seq ?? 0;
     lastSeq.current = Math.max(lastSeq.current, newest);
-    setThread((prev) => (prev && !replace ? { ...incoming, hasMore: prev.hasMore, messages: mergeBySeq(prev.messages, incoming.messages) } : incoming));
+    since.current = incoming.now;
+    // new messages and older ones that were edited, unsent or reacted to
+    const fresh = [...(incoming.changed ?? []), ...incoming.messages];
+    setThread((prev) => (prev && !replace ? { ...incoming, hasMore: prev.hasMore, messages: mergeBySeq(prev.messages, fresh) } : incoming));
     if (incoming.messages.some((m) => !m.mine)) onActivity();
   };
 
@@ -146,7 +131,7 @@ export default function ThreadView({
     checkNow.current = () => {
       clearTimeout(timer);
       quiet.current = 0;
-      authedFetch<Thread>(`/messages/${conversationId}?after=${lastSeq.current}`, as)
+      authedFetch<Thread>(`/messages/${conversationId}?after=${lastSeq.current}${since.current ? `&since=${encodeURIComponent(since.current)}` : ""}`, as)
         .then((data) => alive && absorb(data))
         .catch(() => null)
         .finally(() => alive && poll());
@@ -155,10 +140,10 @@ export default function ThreadView({
       timer = setTimeout(
         async () => {
           if (document.visibilityState === "visible") {
-            const data = await authedFetch<Thread>(`/messages/${conversationId}?after=${lastSeq.current}`, as).catch(() => null);
+            const data = await authedFetch<Thread>(`/messages/${conversationId}?after=${lastSeq.current}${since.current ? `&since=${encodeURIComponent(since.current)}` : ""}`, as).catch(() => null);
             if (!alive) return;
             if (data) {
-              quiet.current = data.messages.length ? 0 : quiet.current + 1;
+              quiet.current = data.messages.length || data.changed?.length ? 0 : quiet.current + 1;
               absorb(data);
             }
           }
@@ -181,8 +166,34 @@ export default function ThreadView({
   }, [conversationId, actAs]);
 
   useLiveEvent((event) => {
-    if (event.conversationId === conversationId) checkNow.current();
+    if (event.conversationId !== conversationId) return;
+    if (event.kind === "typing") {
+      setTyping(event.by ?? "Someone");
+      clearTimeout(typingTimer.current);
+      typingTimer.current = setTimeout(() => setTyping(null), TYPING_SHOW_MS);
+      return;
+    }
+    if (event.kind === "message") setTyping(null);
+    checkNow.current();
   });
+
+  const sayTyping = () => {
+    if (Date.now() - lastTyped.current < TYPING_SEND_MS) return;
+    lastTyped.current = Date.now();
+    sendJson(`/messages/${conversationId}/typing`, "POST", undefined, actAs).catch(() => null);
+  };
+
+  const update = (message: Message) => setThread((prev) => (prev ? { ...prev, messages: mergeBySeq(prev.messages, [message]) } : prev));
+  const act = (request: Promise<Message>) => request.then(update).catch((err: Error) => toast.error(err.message));
+  const changeState = (change: Partial<ConversationState>) => {
+    setThread((prev) => (prev ? { ...prev, ...change } : prev));
+    sendJson(`/messages/${conversationId}/state`, "PATCH", change, actAs)
+      .then(() => {
+        onActivity();
+        if (change.archived) toast.success("Archived. A new message brings it back.");
+      })
+      .catch((err: Error) => toast.error(err.message));
+  };
 
   useEffect(() => {
     if (!workId) return;
@@ -199,7 +210,12 @@ export default function ThreadView({
 
   const deliver = async (item: Pending) => {
     try {
-      const message = await sendJson<Message>(`/messages/${conversationId}`, "POST", { text: item.text, clientId: item.clientId, workId: item.work?._id }, actAs);
+      const message = await sendJson<Message>(
+        `/messages/${conversationId}`,
+        "POST",
+        { text: item.text, clientId: item.clientId, workId: item.work?._id, images: item.images, ...(item.replyTo ? { replyTo: item.replyTo } : {}) },
+        actAs,
+      );
       lastSeq.current = Math.max(lastSeq.current, message.seq);
       quiet.current = 0;
       setThread((prev) => (prev ? { ...prev, messages: mergeBySeq(prev.messages, [message]) } : prev));
@@ -211,12 +227,34 @@ export default function ThreadView({
     }
   };
 
-  const send = (text: string, attached: MessageWork | null) => {
-    const item = { clientId: newClientId(), text, work: attached, failed: false };
+  const send = ({ text, work: attached, images }: Outgoing) => {
+    if (editing) {
+      act(sendJson<Message>(`/messages/${conversationId}/messages/${editing.seq}`, "PATCH", { text }, actAs));
+      setEditing(null);
+      return;
+    }
+    const item: Pending = { clientId: newClientId(), text, work: attached, images, replyTo: replyTo?.seq ?? null, failed: false };
     stickToBottom.current = true;
+    setReplyTo(null);
     setPending((list) => [...list, item]);
     deliver(item);
   };
+
+  const actionsFor = (message: Message) => ({
+    onReply: () => {
+      setEditing(null);
+      setReplyTo(message);
+    },
+    onReact: (emoji: string | null) => act(sendJson<Message>(`/messages/${conversationId}/messages/${message.seq}/reaction`, "PUT", { emoji }, actAs)),
+    onEdit: () => {
+      setReplyTo(null);
+      setEditing(message);
+    },
+    onUnsend: () => {
+      if (window.confirm("Unsend this message for everyone?")) act(sendJson<Message>(`/messages/${conversationId}/messages/${message.seq}`, "DELETE", undefined, actAs));
+    },
+  });
+  const preview = (message: Message) => message.text || (message.images.length ? "Photo" : (message.work?.title ?? ""));
 
   const loadOlder = async () => {
     const box = scroller.current;
@@ -243,6 +281,7 @@ export default function ThreadView({
   const lastMine = [...thread.messages].reverse().find((m) => m.mine);
   const headerProps: HeaderProps = {
     person: thread.person,
+    state: { pinned: thread.pinned, muted: thread.muted, archived: thread.archived, onChange: changeState },
     blocked: thread.blockedByYou,
     onBlockChange: () =>
       authedFetch<Thread>(`/messages/${conversationId}`, as)
@@ -274,25 +313,22 @@ export default function ThreadView({
           return (
             <Fragment key={message._id}>
               {newDay && <p className="my-2 text-center text-xs text-muted-foreground">{dayLabel(message.createdAt)}</p>}
-              <Bubble
-                mine={message.mine}
-                text={message.text}
-                work={message.work}
-                time={messageTime(message.createdAt)}
-                state={seen ? `Seen · ${messageTime(message.createdAt)}` : undefined}
+              <MessageBubble
+                message={message}
+                state={seen ? `Seen · ${messageTime(message.createdAt)}` : messageTime(message.createdAt)}
                 signature={!message.mine && message.by ? `${message.by} · ${thread.person.name}` : message.mine && message.by && !message.byYou ? message.by : null}
                 compact={compact}
+                otherName={thread.person.name}
+                actions={thread.canReply ? actionsFor(message) : undefined}
               />
             </Fragment>
           );
         })}
         {pending.map((item) => (
-          <Bubble
+          <MessageBubble
             key={item.clientId}
             compact={compact}
-            mine
-            text={item.text}
-            work={item.work}
+            message={{ mine: true, text: item.text, work: item.work, images: item.images }}
             state={
               item.failed ? (
                 <button
@@ -312,8 +348,29 @@ export default function ThreadView({
           />
         ))}
       </div>
+      {typing && (
+        <p className="flex items-center gap-2 px-4 pb-1 text-xs text-muted-foreground" aria-live="polite">
+          <span className="flex gap-0.5" aria-hidden>
+            {[0, 1, 2].map((i) => (
+              <span key={i} className="size-1.5 animate-bounce rounded-full bg-muted-foreground/60" style={{ animationDelay: `${i * 150}ms` }} />
+            ))}
+          </span>
+          {typing} is typing
+        </p>
+      )}
       {thread.canReply ? (
-        <Composer onSend={send} work={work} onClearWork={() => setWork(null)} compact={compact} />
+        <Composer
+          key={editing?._id ?? "new"}
+          onSend={send}
+          work={work}
+          onClearWork={() => setWork(null)}
+          compact={compact}
+          replying={replyTo ? { name: replyTo.mine ? "yourself" : thread.person.name, text: preview(replyTo) } : null}
+          onCancelReply={() => setReplyTo(null)}
+          editing={editing ? { text: editing.text } : null}
+          onCancelEdit={() => setEditing(null)}
+          onTyping={sayTyping}
+        />
       ) : (
         <p className="border-t bg-card p-4 text-center text-sm text-muted-foreground">{thread.reason}</p>
       )}
@@ -358,11 +415,11 @@ export function NewThread({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [personId, workId, router, base, actAs]);
 
-  const send = async (text: string, attached: MessageWork | null) => {
-    const item = { clientId: newClientId(), text, work: attached, failed: false };
+  const send = async ({ text, work: attached, images }: Outgoing) => {
+    const item: Pending = { clientId: newClientId(), text, work: attached, images, replyTo: null, failed: false };
     setSending(item);
     try {
-      const result = await sendJson<{ conversationId: string }>(`/messages/with/${personId}`, "POST", { text, clientId: item.clientId, workId: attached?._id }, actAs);
+      const result = await sendJson<{ conversationId: string }>(`/messages/with/${personId}`, "POST", { text, clientId: item.clientId, workId: attached?._id, images }, actAs);
       onActivity();
       if (onStarted) onStarted(result.conversationId);
       else router.replace(messagesPath({ conversation: result.conversationId }, base));
@@ -387,7 +444,7 @@ export function NewThread({
       <div className={cn("flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 py-4", !compact && "sm:px-6")}>
         {sending ? (
           <div className="mt-auto">
-            <Bubble mine text={sending.text} work={sending.work} state="Sending..." compact={compact} />
+            <MessageBubble message={{ mine: true, text: sending.text, work: sending.work, images: sending.images }} state="Sending..." compact={compact} />
           </div>
         ) : (
           <div className="m-auto flex max-w-sm flex-col items-center gap-3 text-center">

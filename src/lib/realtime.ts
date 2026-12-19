@@ -4,7 +4,7 @@ import type { PubSubClient, TokenRequest } from "@ably/pubsub-device";
 import { useEffect, useRef } from "react";
 import { authedFetch } from "./use-api";
 
-export type LiveEvent = { kind: "message" | "read" | "notification"; conversationId?: string };
+export type LiveEvent = { kind: "message" | "read" | "notification" | "typing"; conversationId?: string; by?: string; from?: string };
 
 let client: PubSubClient | null = null;
 let owner: string | null = null;

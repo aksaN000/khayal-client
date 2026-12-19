@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, Search } from "lucide-react";
+import { Archive, BadgeCheck, BellOff, Pin, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -19,6 +19,8 @@ export function ConversationRow({ item, active = false, href, onOpen, size = 44 
         <span className="flex items-center gap-1.5">
           <span className={cn("truncate text-sm", item.unread ? "font-semibold" : "font-medium")}>{item.person.name}</span>
           {item.person.isArtist && <BadgeCheck className="size-3.5 shrink-0 text-primary" aria-label="Verified artist" />}
+          {item.pinned && <Pin className="size-3 shrink-0 text-muted-foreground" aria-label="Pinned" />}
+          {item.muted && <BellOff className="size-3 shrink-0 text-muted-foreground" aria-label="Muted" />}
           {item.lastMessage && <span className="ml-auto shrink-0 text-xs text-muted-foreground">{ago(item.lastMessage.at)}</span>}
         </span>
         <span className="mt-0.5 flex items-center gap-2">
@@ -50,13 +52,22 @@ export function ConversationRow({ item, active = false, href, onOpen, size = 44 
 export default function Inbox({ items, activeId, title = "Messages" }: { items: Conversation[] | null; activeId: string | null; title?: string }) {
   const base = inboxBase(usePathname());
   const [query, setQuery] = useState("");
+  const [archive, setArchive] = useState(false);
   const q = query.trim().toLowerCase();
-  const shown = (items ?? []).filter((item) => !q || item.person.name.toLowerCase().includes(q) || item.person.businessName?.toLowerCase().includes(q));
+  const archived = (items ?? []).filter((item) => item.archived).length;
+  const shown = (items ?? []).filter((item) => item.archived === archive && (!q || item.person.name.toLowerCase().includes(q) || item.person.businessName?.toLowerCase().includes(q)));
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="border-b p-4">
-        <h1 className="text-3xl">{title}</h1>
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-3xl">{archive ? "Archived" : title}</h1>
+          {(archived > 0 || archive) && (
+            <button type="button" onClick={() => setArchive(!archive)} className="flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs hover:bg-soft" aria-pressed={archive}>
+              <Archive className="size-3.5" aria-hidden /> {archive ? "Back to the inbox" : `Archived (${archived})`}
+            </button>
+          )}
+        </div>
         {items && items.length > 4 && (
           <div className="relative mt-3">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -90,7 +101,7 @@ export default function Inbox({ items, activeId, title = "Messages" }: { items: 
             </p>
           </div>
         ) : shown.length === 0 ? (
-          <p className="p-6 text-sm text-muted-foreground">No one by that name.</p>
+          <p className="p-6 text-sm text-muted-foreground">{q ? "No one by that name." : archive ? "Nothing archived." : "Everything is archived. Open Archived to see it."}</p>
         ) : (
           <ul>
             {shown.map((item) => {
