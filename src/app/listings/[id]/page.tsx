@@ -53,19 +53,22 @@ function Detail({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
+// rows of four, with a fifth work only where the grid has a fifth column (very wide screens)
+const rowItem = (index: number) => (index === 4 ? "hidden 3xl:block" : undefined);
+
 export default async function ListingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const listing = await getListing(id);
   if (!listing) notFound();
 
   const [fromStudio, alike, story] = await Promise.all([
-    apiFetch<Page<Listing>>(`/listings?seller=${listing.sellerId}&exclude=${listing._id}&limit=4`).catch(() => null),
+    apiFetch<Page<Listing>>(`/listings?seller=${listing.sellerId}&exclude=${listing._id}&limit=5`).catch(() => null),
     apiFetch<{ items: Listing[]; basis: "look" | "category" }>(`/listings/${listing._id}/similar`).catch(() => null),
     apiFetch<Post[]>(`/posts/about/${listing._id}`).catch(() => [] as Post[]),
   ]);
 
   const studioIds = new Set(fromStudio?.items.map((item) => item._id));
-  const alikeItems = (alike?.items ?? []).filter((item) => !studioIds.has(item._id)).slice(0, 4);
+  const alikeItems = (alike?.items ?? []).filter((item) => !studioIds.has(item._id)).slice(0, 5);
   const capital = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
   const sold = listing.status === "sold";
   const live = listing.status === "approved" || (listing.status === "reserved" && Boolean(listing.madeFor?.you));
@@ -278,8 +281,10 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
             </Link>
           </div>
           <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4 3xl:grid-cols-5">
-            {fromStudio.items.map((item) => (
-              <ArtworkCard key={item._id} listing={item} />
+            {fromStudio.items.map((item, index) => (
+              <div key={item._id} className={rowItem(index)}>
+                <ArtworkCard listing={item} />
+              </div>
             ))}
           </div>
         </section>
@@ -300,8 +305,10 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
             </Link>
           </div>
           <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4 3xl:grid-cols-5">
-            {alikeItems.map((item) => (
-              <ArtworkCard key={item._id} listing={item} />
+            {alikeItems.map((item, index) => (
+              <div key={item._id} className={rowItem(index)}>
+                <ArtworkCard listing={item} />
+              </div>
             ))}
           </div>
         </section>
