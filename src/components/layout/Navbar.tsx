@@ -16,6 +16,9 @@ import { clearClientSession } from "@/lib/client-session";
 import Logo from "./Logo";
 import MessagesLink from "./MessagesLink";
 import { startLive, stopLive } from "@/lib/realtime";
+import ChatDock from "@/components/messages/ChatDock";
+import { setIdentity } from "@/lib/identity";
+import { studioIdFrom } from "@/lib/workspace";
 import AccountMenu from "./AccountMenu";
 import ArtMenu from "./ArtMenu";
 import SearchDialog from "./SearchDialog";
@@ -53,9 +56,7 @@ function NavLinks({ vertical = false, onNavigate }: { vertical?: boolean; onNavi
         className={cn(
           "whitespace-nowrap transition-colors",
           vertical ? "rounded-lg px-3 py-2.5 text-base" : "border-b pb-0.5 text-[15px]",
-          active
-            ? cn("text-foreground", vertical ? "bg-soft" : "border-foreground")
-            : cn("text-muted-foreground hover:text-foreground", !vertical && "border-transparent"),
+          active ? cn("text-foreground", vertical ? "bg-soft" : "border-foreground") : cn("text-muted-foreground hover:text-foreground", !vertical && "border-transparent"),
         )}
       >
         {label}
@@ -67,6 +68,7 @@ function NavLinks({ vertical = false, onNavigate }: { vertical?: boolean; onNavi
 export default function Navbar() {
   const { data: session, isPending } = useSession();
   const router = useRouter();
+  const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   useEffect(() => {
@@ -85,6 +87,13 @@ export default function Navbar() {
     if (userId) startLive(userId);
     else stopLive();
   }, [userId]);
+  // Opening a studio's dashboard means working as that studio; your own dashboard means yourself.
+  useEffect(() => {
+    if (!userId) return;
+    const studio = studioIdFrom(pathname);
+    if (studio) setIdentity(studio);
+    else if (/^\/dashboard\/(user|seller)(\/|$)/.test(pathname)) setIdentity(null);
+  }, [pathname, userId]);
 
   const logout = async () => {
     await signOut();
@@ -95,97 +104,96 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur print:hidden">
-      <div className="mx-auto flex h-20 max-w-[1400px] items-center justify-between gap-6 px-5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr]">
-        <Logo className="justify-self-start" />
+    <>
+      {user && user.role !== "admin" && <ChatDock />}
+      <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur print:hidden">
+        <div className="mx-auto flex h-20 max-w-[1400px] items-center justify-between gap-6 px-5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+          <Logo className="justify-self-start" />
 
-        <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
-          <ArtMenu />
-          <NavLinks />
-        </nav>
+          <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
+            <ArtMenu />
+            <NavLinks />
+          </nav>
 
-        <div className="flex items-center gap-2.5 justify-self-end">
-          <ThemePicker className="hidden sm:flex" />
-          <Button variant="ghost" size="icon" className="rounded-full" aria-label="Search (press /)" onClick={() => setSearchOpen(true)}>
-            <Search className="size-5" />
-          </Button>
-          <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
+          <div className="flex items-center gap-2.5 justify-self-end">
+            <ThemePicker className="hidden sm:flex" />
+            <Button variant="ghost" size="icon" className="rounded-full" aria-label="Search (press /)" onClick={() => setSearchOpen(true)}>
+              <Search className="size-5" />
+            </Button>
+            <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
 
-          {isPending ? (
-            <Skeleton className="size-10 rounded-full" />
-          ) : user ? (
-            <>
-            {user.role !== "admin" && <MessagesLink className="hidden sm:flex" />}
-            <NotificationBell />
-            <AccountMenu user={user} onLogout={logout} />
-            </>
-          ) : (
-            <div className="hidden items-center gap-2 sm:flex">
-              <Button asChild variant="ghost" className="rounded-full">
-                <Link href="/login">Login</Link>
-              </Button>
-              <Button asChild className="rounded-full px-5">
-                <Link href="/register">Register</Link>
-              </Button>
-            </div>
-          )}
-
-          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="rounded-full lg:hidden" aria-label="Open menu">
-                <Menu className="size-5" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-80">
-              <SheetHeader>
-                <SheetTitle asChild>
-                  <div>
-                    <Logo />
-                  </div>
-                </SheetTitle>
-              </SheetHeader>
-              <div className="flex flex-col gap-1 px-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setSearchOpen(true);
-                  }}
-                  className="mb-3 flex h-10 items-center gap-2 rounded-full border bg-card px-4 text-sm text-muted-foreground"
-                >
-                  <Search className="size-4" aria-hidden /> Search works, artists and shows
-                </button>
-                <NavLinks vertical onNavigate={() => setMenuOpen(false)} />
-                <Link
-                  href="/rubai"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-base text-muted-foreground hover:text-foreground"
-                >
-                  <Sparkles className="size-4" aria-hidden /> Ask Rubai
-                </Link>
-                <div className="flex items-center justify-between rounded-lg px-3 py-2 text-base text-muted-foreground">
-                  Theme
-                  <ThemePicker />
-                </div>
-                {!user && (
-                  <div className="mt-4 grid gap-2 border-t pt-4">
-                    <Button asChild variant="outline" className="rounded-full">
-                      <Link href="/login" onClick={() => setMenuOpen(false)}>
-                        Login
-                      </Link>
-                    </Button>
-                    <Button asChild className="rounded-full">
-                      <Link href="/register" onClick={() => setMenuOpen(false)}>
-                        Register
-                      </Link>
-                    </Button>
-                  </div>
-                )}
+            {isPending ? (
+              <Skeleton className="size-10 rounded-full" />
+            ) : user ? (
+              <>
+                {user.role !== "admin" && <MessagesLink />}
+                <NotificationBell />
+                <AccountMenu user={user} onLogout={logout} />
+              </>
+            ) : (
+              <div className="hidden items-center gap-2 sm:flex">
+                <Button asChild variant="ghost" className="rounded-full">
+                  <Link href="/login">Login</Link>
+                </Button>
+                <Button asChild className="rounded-full px-5">
+                  <Link href="/register">Register</Link>
+                </Button>
               </div>
-            </SheetContent>
-          </Sheet>
+            )}
+
+            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="rounded-full lg:hidden" aria-label="Open menu">
+                  <Menu className="size-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-80">
+                <SheetHeader>
+                  <SheetTitle asChild>
+                    <div>
+                      <Logo />
+                    </div>
+                  </SheetTitle>
+                </SheetHeader>
+                <div className="flex flex-col gap-1 px-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setSearchOpen(true);
+                    }}
+                    className="mb-3 flex h-10 items-center gap-2 rounded-full border bg-card px-4 text-sm text-muted-foreground"
+                  >
+                    <Search className="size-4" aria-hidden /> Search works, artists and shows
+                  </button>
+                  <NavLinks vertical onNavigate={() => setMenuOpen(false)} />
+                  <Link href="/rubai" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-base text-muted-foreground hover:text-foreground">
+                    <Sparkles className="size-4" aria-hidden /> Ask Rubai
+                  </Link>
+                  <div className="flex items-center justify-between rounded-lg px-3 py-2 text-base text-muted-foreground">
+                    Theme
+                    <ThemePicker />
+                  </div>
+                  {!user && (
+                    <div className="mt-4 grid gap-2 border-t pt-4">
+                      <Button asChild variant="outline" className="rounded-full">
+                        <Link href="/login" onClick={() => setMenuOpen(false)}>
+                          Login
+                        </Link>
+                      </Button>
+                      <Button asChild className="rounded-full">
+                        <Link href="/register" onClick={() => setMenuOpen(false)}>
+                          Register
+                        </Link>
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+    </>
   );
 }

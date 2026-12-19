@@ -17,29 +17,36 @@ export const pollDelay = (quietPolls: number) => (quietPolls < 15 ? POLL_THREAD_
 export const POLL_INBOX_MS = 15000;
 export const POLL_BADGE_MS = 30000;
 
-let unread = 0;
+export type UnreadCounts = { count: number; studios: Record<string, number> };
+
+let unread: UnreadCounts = { count: 0, studios: {} };
+const EMPTY: UnreadCounts = { count: 0, studios: {} };
 const listeners = new Set<() => void>();
 
 export function refreshUnread() {
-  return authedFetch<{ count: number }>("/messages/unread")
-    .then(({ count }) => {
-      if (count === unread) return;
-      unread = count;
+  return authedFetch<UnreadCounts>("/messages/unread")
+    .then((next) => {
+      const studios = next.studios ?? {};
+      if (next.count === unread.count && JSON.stringify(studios) === JSON.stringify(unread.studios)) return;
+      unread = { count: next.count, studios };
       for (const listener of listeners) listener();
     })
     .catch(() => null);
 }
 
-export function useUnreadMessages() {
+export function useUnreadCounts() {
   return useSyncExternalStore(
     (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
     () => unread,
-    () => 0,
+    () => EMPTY,
   );
 }
+
+// Unread conversations for whoever the person is acting as.
+export const unreadFor = (counts: UnreadCounts, studioId: string | null | undefined) => (studioId ? (counts.studios[studioId] ?? 0) : counts.count);
 
 export const newClientId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
 

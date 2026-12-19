@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { useDockOpen } from "@/components/messages/ChatDock";
+import { cn } from "@/lib/utils";
 import RubaiChat from "./RubaiChat";
 
 const HIDDEN = [/^\/rubai/, /^\/messages/, /^\/checkout/, /^\/receipt/, /^\/login/, /^\/register/, /\/listings\/create$/, /\/listings\/[^/]+\/edit$/];
@@ -12,6 +14,7 @@ const HIDDEN = [/^\/rubai/, /^\/messages/, /^\/checkout/, /^\/receipt/, /^\/logi
 export default function RubaiPanel() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const docked = useDockOpen();
   if (HIDDEN.some((pattern) => pattern.test(pathname))) return null;
   const contextId = pathname.match(/^\/listings\/([a-f\d]{24})$/i)?.[1] ?? null;
 
@@ -19,10 +22,13 @@ export default function RubaiPanel() {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
         aria-label="Ask Rubai"
-        className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-40 flex size-14 items-center justify-center gap-2 rounded-full border bg-card text-foreground shadow-lg shadow-foreground/10 transition-transform hover:-translate-y-0.5 sm:h-12 sm:w-auto sm:px-5 print:hidden"
+        className={cn(
+          "fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-40 flex size-14 items-center justify-center gap-2 rounded-full border bg-card text-foreground shadow-lg shadow-foreground/10 transition-transform hover:-translate-y-0.5 sm:h-12 sm:w-auto sm:px-5 print:hidden",
+          docked && "lg:size-12 lg:px-0",
+        )}
       >
         <Sparkles className="size-5 text-primary sm:size-4" aria-hidden />
-        <span className="hidden text-sm font-semibold sm:inline">Ask Rubai</span>
+        <span className={cn("hidden text-sm font-semibold sm:inline", docked && "lg:hidden")}>Ask Rubai</span>
       </SheetTrigger>
       <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
         <SheetHeader className="border-b px-5 py-4">

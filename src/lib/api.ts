@@ -17,15 +17,18 @@ export async function apiFetch<T>(path: string, init: RequestInit & { token?: st
   const { token, headers, ...rest } = init;
   const publicRead = !token && (rest.method ?? "GET").toUpperCase() === "GET" && typeof window === "undefined";
   const studio = token && typeof window !== "undefined" ? studioIdFrom(window.location.pathname) : null;
+  const merged: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(studio ? { "x-act-as": studio } : {}),
+    ...(headers as Record<string, string> | undefined),
+  };
+  // an explicit empty x-act-as means "as myself", even on a studio's dashboard
+  if (merged["x-act-as"] === "") delete merged["x-act-as"];
   const res = await fetch(`${API_URL}${path}`, {
     ...(publicRead ? { next: { revalidate: PUBLIC_REVALIDATE_SECONDS } } : { cache: "no-store" as const }),
     ...rest,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(studio ? { "x-act-as": studio } : {}),
-      ...headers,
-    },
+    headers: merged,
   });
 
   const body = await res.json().catch(() => null);

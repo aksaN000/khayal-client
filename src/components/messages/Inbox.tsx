@@ -10,6 +10,43 @@ import { ago, personLabel } from "@/lib/community";
 import { type Conversation, messagesPath } from "@/lib/messages";
 import { cn } from "@/lib/utils";
 
+// One conversation in a list: a link on the Messages page, a button in the header's quick list.
+export function ConversationRow({ item, active = false, href, onOpen, size = 44 }: { item: Conversation; active?: boolean; href?: string; onOpen?: () => void; size?: number }) {
+  const body = (
+    <>
+      <Face name={item.person.name} image={item.person.image} size={size} />
+      <span className="min-w-0 flex-1 text-left">
+        <span className="flex items-center gap-1.5">
+          <span className={cn("truncate text-sm", item.unread ? "font-semibold" : "font-medium")}>{item.person.name}</span>
+          {item.person.isArtist && <BadgeCheck className="size-3.5 shrink-0 text-primary" aria-label="Verified artist" />}
+          {item.lastMessage && <span className="ml-auto shrink-0 text-xs text-muted-foreground">{ago(item.lastMessage.at)}</span>}
+        </span>
+        <span className="mt-0.5 flex items-center gap-2">
+          <span className={cn("truncate text-[13px]", item.unread ? "text-foreground" : "text-muted-foreground")}>
+            {item.lastMessage ? `${item.lastMessage.mine ? "You: " : ""}${item.lastMessage.text}` : personLabel(item.person)}
+          </span>
+          {item.unread > 0 && (
+            <span className="ml-auto flex min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-5 text-primary-foreground">
+              <span className="sr-only">Unread: </span>
+              {item.unread > 9 ? "9+" : item.unread}
+            </span>
+          )}
+        </span>
+      </span>
+    </>
+  );
+  const style = cn("flex w-full items-center gap-3 px-4 py-3 transition-colors", active ? "bg-soft" : "hover:bg-soft/60");
+  return href ? (
+    <Link href={href} aria-current={active ? "page" : undefined} className={cn(style, "border-b")}>
+      {body}
+    </Link>
+  ) : (
+    <button type="button" onClick={onOpen} className={cn(style, "rounded-lg px-2.5 py-2.5")}>
+      {body}
+    </button>
+  );
+}
+
 export default function Inbox({ items, activeId, title = "Messages" }: { items: Conversation[] | null; activeId: string | null; title?: string }) {
   const base = inboxBase(usePathname());
   const [query, setQuery] = useState("");
@@ -60,31 +97,7 @@ export default function Inbox({ items, activeId, title = "Messages" }: { items: 
               const active = item._id === activeId;
               return (
                 <li key={item._id}>
-                  <Link
-                    href={messagesPath({ conversation: item._id }, base)}
-                    aria-current={active ? "page" : undefined}
-                    className={cn("flex items-center gap-3 border-b px-4 py-3 transition-colors", active ? "bg-soft" : "hover:bg-soft/60")}
-                  >
-                    <Face name={item.person.name} image={item.person.image} size={44} />
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-1.5">
-                        <span className={cn("truncate text-sm", item.unread ? "font-semibold" : "font-medium")}>{item.person.name}</span>
-                        {item.person.isArtist && <BadgeCheck className="size-3.5 shrink-0 text-primary" aria-label="Verified artist" />}
-                        {item.lastMessage && <span className="ml-auto shrink-0 text-xs text-muted-foreground">{ago(item.lastMessage.at)}</span>}
-                      </span>
-                      <span className="mt-0.5 flex items-center gap-2">
-                        <span className={cn("truncate text-[13px]", item.unread ? "text-foreground" : "text-muted-foreground")}>
-                          {item.lastMessage ? `${item.lastMessage.mine ? "You: " : ""}${item.lastMessage.text}` : personLabel(item.person)}
-                        </span>
-                        {item.unread > 0 && (
-                          <span className="ml-auto flex min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-5 text-primary-foreground">
-                            <span className="sr-only">Unread: </span>
-                            {item.unread > 9 ? "9+" : item.unread}
-                          </span>
-                        )}
-                      </span>
-                    </span>
-                  </Link>
+                  <ConversationRow item={item} active={active} href={messagesPath({ conversation: item._id }, base)} />
                 </li>
               );
             })}

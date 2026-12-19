@@ -2,10 +2,23 @@
 
 import { SendHorizontal, X } from "lucide-react";
 import Image from "next/image";
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { MessageWork } from "@/lib/messages";
 
-export default function Composer({ onSend, work, onClearWork, placeholder = "Write a message" }: { onSend: (text: string, work: MessageWork | null) => void; work: MessageWork | null; onClearWork: () => void; placeholder?: string }) {
+export default function Composer({
+  onSend,
+  work,
+  onClearWork,
+  placeholder = "Write a message",
+  compact,
+}: {
+  onSend: (text: string, work: MessageWork | null) => void;
+  work: MessageWork | null;
+  onClearWork: () => void;
+  placeholder?: string;
+  compact?: boolean;
+}) {
+  const id = useId();
   const [text, setText] = useState("");
   const ready = text.trim().length > 0 || work !== null;
 
@@ -22,7 +35,7 @@ export default function Composer({ onSend, work, onClearWork, placeholder = "Wri
         event.preventDefault();
         submit();
       }}
-      className="border-t bg-card p-3 sm:p-4"
+      className={compact ? "border-t bg-card p-2.5" : "border-t bg-card p-3 sm:p-4"}
     >
       {work && (
         <div className="mb-2 flex items-center gap-3 border bg-background p-2 text-sm">
@@ -37,11 +50,11 @@ export default function Composer({ onSend, work, onClearWork, placeholder = "Wri
         </div>
       )}
       <div className="flex items-end gap-2">
-        <label htmlFor="message-text" className="sr-only">
+        <label htmlFor={id} className="sr-only">
           Message
         </label>
         <textarea
-          id="message-text"
+          id={id}
           value={text}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={(event) => {
@@ -53,7 +66,7 @@ export default function Composer({ onSend, work, onClearWork, placeholder = "Wri
           rows={1}
           maxLength={2000}
           placeholder={placeholder}
-          className="field-sizing-content max-h-40 min-h-11 flex-1 resize-none rounded-3xl border bg-background px-4 py-2.5 text-[15px] outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 resize-none rounded-3xl border bg-background px-4 py-2.5 text-[15px] outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
         />
         <button
           type="submit"
@@ -64,7 +77,7 @@ export default function Composer({ onSend, work, onClearWork, placeholder = "Wri
           <SendHorizontal className="size-5" />
         </button>
       </div>
-      <p className="mt-1.5 hidden px-2 text-xs text-muted-foreground sm:block">Enter to send, Shift and Enter for a new line.</p>
+      {!compact && <p className="mt-1.5 hidden px-2 text-xs text-muted-foreground sm:block">Enter to send, Shift and Enter for a new line.</p>}
     </form>
   );
 }

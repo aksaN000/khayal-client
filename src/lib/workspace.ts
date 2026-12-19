@@ -16,3 +16,5 @@ export const inboxBase = (pathname: string) => {
   const id = studioIdFrom(pathname);
   return id ? `/dashboard/studio/${id}/inbox` : "/messages";
 };
+
+export const inboxFor = (studioId: string | null) => (studioId ? `/dashboard/studio/${studioId}/inbox` : "/messages");
