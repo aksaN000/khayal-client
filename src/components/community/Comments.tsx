@@ -152,6 +152,18 @@ export default function Comments({
   const voice = studio && asStudio ? studio._id : "";
 
   const signedIn = Boolean(session);
+  // the post author's comment setting, known before anyone writes
+  const [rule, setRule] = useState<{ canComment: boolean; reason: string | null } | null>(null);
+  useEffect(() => {
+    if (!signedIn) return;
+    let active = true;
+    viewerFetch<{ canComment: boolean; reason: string | null }>(`/comments/rule?targetType=${targetType}&targetId=${targetId}`, true)
+      .then((value) => active && setRule(value))
+      .catch(() => null);
+    return () => {
+      active = false;
+    };
+  }, [signedIn, targetType, targetId]);
   const load = useCallback(() => {
     viewerFetch<Comment[]>(`/comments?targetType=${targetType}&targetId=${targetId}`, signedIn)
       .then((rows) => {
@@ -214,7 +226,7 @@ export default function Comments({
           ))}
         </div>
       )}
-      <Composer placeholder={placeholder} onSend={(text) => send(text, null)} />
+      {rule && !rule.canComment ? <p className="rounded-lg bg-soft px-4 py-3 text-sm text-muted-foreground">{rule.reason}</p> : <Composer placeholder={placeholder} onSend={(text) => send(text, null)} />}
       {items === null ? (
         <div className="h-16 animate-pulse rounded-lg bg-soft" />
       ) : top.length === 0 ? (

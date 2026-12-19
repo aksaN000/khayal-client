@@ -30,6 +30,7 @@ export type Order = {
   checkoutUrl: string | null;
   courier: string | null;
   trackingNote: string | null;
+  parcelPhotos?: string[];
   refundedAmount: number;
   problem: {
     reason: string;

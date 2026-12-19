@@ -16,6 +16,7 @@ import type { SiteState } from "@/lib/site";
 import { useApiData } from "@/lib/use-api-data";
 import { sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
+import { siteChanged } from "@/lib/site-actions";
 
 const STATUS: Record<ListingStatus, { label: string; tone: Tone }> = {
   pending: { label: "Waiting", tone: "warning" },
@@ -80,6 +81,8 @@ export default function AdminWorks() {
     try {
       await request;
       toast.success(message);
+      // featured works, the work of the week and live works all show on public pages, so their cached copies are refreshed
+      await siteChanged();
       reload();
     } catch (e) {
       toast.error((e as Error).message);

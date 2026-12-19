@@ -118,8 +118,8 @@ export default function OrderActionDialog({ order, kind, onClose, onDone }: { or
         description="Pack the work with corner guards, hand it to the courier, then tell the buyer how it is travelling."
         confirm="Mark shipped"
         busy={busy}
-        valid={name.length >= 2}
-        onConfirm={() => run(`${base}/ship`, "PATCH", { courier: name, trackingNote: tracking.trim() }, "Marked as shipped. The buyer has been told.")}
+        valid={name.length >= 2 && photos.length > 0}
+        onConfirm={() => run(`${base}/ship`, "PATCH", { courier: name, trackingNote: tracking.trim(), parcelPhotos: photos.map((p) => p.url) }, "Marked as shipped. The buyer has been told.")}
       >
         <div className="flex flex-col gap-2">
           <Label>Courier</Label>
@@ -140,6 +140,10 @@ export default function OrderActionDialog({ order, kind, onClose, onDone }: { or
         <div className="flex flex-col gap-2">
           <Label htmlFor="tracking">Tracking number or note (optional)</Label>
           <Input id="tracking" value={tracking} maxLength={200} onChange={(e) => setTracking(e.target.value)} placeholder="Consignment PT-48213, expected in 2 days" />
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label>Photo of the packed parcel</Label>
+          <ArtworkImagesField value={photos} onChange={(next) => setPhotos(next.slice(0, 3))} max={3} hint="1 to 3 photos of the work wrapped and boxed. The buyer sees them with the order." />
         </div>
       </Shell>
     );

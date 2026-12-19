@@ -95,6 +95,19 @@ function Row({ label, value, strong }: { label: string; value: React.ReactNode; 
 
 const BY: Record<Order["timeline"][number]["by"], string> = { buyer: "Buyer", artist: "Studio", admin: "Khayal", system: "Automatic" };
 
+// photos attached to an order (the packed parcel, or a reported problem), each opening full size
+function PhotoLinks({ photos, label }: { photos: string[]; label: string }) {
+  return (
+    <>
+      {photos.map((photo, index) => (
+        <a key={photo} href={photo} target="_blank" rel="noreferrer" className="relative size-20 bg-mat" aria-label={`Open ${label} ${index + 1}`}>
+          <Image src={photo} alt="" fill sizes="80px" className="object-cover" unoptimized />
+        </a>
+      ))}
+    </>
+  );
+}
+
 export default function OrderView({ order, side, onChange, compact }: { order: Order; side: OrderSide; onChange: () => void; compact?: boolean }) {
   const [action, setAction] = useState<ActionKind | null>(null);
   const studio = order.seller.businessName ?? order.seller.name;
@@ -222,6 +235,11 @@ export default function OrderView({ order, side, onChange, compact }: { order: O
               </span>
             </p>
           )}
+          {order.parcelPhotos && order.parcelPhotos.length > 0 && (
+            <div className="flex flex-wrap gap-2 pl-7">
+              <PhotoLinks photos={order.parcelPhotos} label="parcel photo" />
+            </div>
+          )}
         </Section>
 
         {side !== "buyer" && (
@@ -229,7 +247,7 @@ export default function OrderView({ order, side, onChange, compact }: { order: O
             <dl>
               <Row label="Buyer" value={side === "admin" ? `${order.buyer.name} · ${order.buyer.email}` : order.buyer.name} />
               <Row
-                label="Studio"
+                label={order.seller.businessName ? "Studio" : "Artist"}
                 value={
                   <Link href={`/artists/${order.sellerId}`} className="inline-flex items-center gap-1 hover:underline">
                     {studio} <ExternalLink className="size-3" aria-hidden />
@@ -247,11 +265,7 @@ export default function OrderView({ order, side, onChange, compact }: { order: O
             <p className="text-sm text-muted-foreground">Buyer, {when(order.problem.reportedAt)}</p>
             <p className="whitespace-pre-line text-[15px]">{order.problem.reason}</p>
             <div className="flex flex-wrap gap-2">
-              {order.problem.photos.map((photo, index) => (
-                <a key={photo} href={photo} target="_blank" rel="noreferrer" className="relative size-20 bg-mat" aria-label={`Open photo ${index + 1}`}>
-                  <Image src={photo} alt="" fill sizes="80px" className="object-cover" unoptimized />
-                </a>
-              ))}
+              <PhotoLinks photos={order.problem.photos} label="photo" />
             </div>
             {order.problem.artistReply && (
               <div className="border-l-2 pl-3">
