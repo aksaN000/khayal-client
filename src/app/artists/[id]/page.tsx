@@ -8,6 +8,7 @@ import type { ArtistSummary } from "@/components/home/Sections";
 import FollowButton from "@/components/community/FollowButton";
 import MessageButton from "@/components/messages/MessageButton";
 import ManageStudioLink from "@/components/dashboard/studio/ManageStudioLink";
+import StudioPeople from "@/components/artist/StudioPeople";
 import BlockButton from "@/components/community/BlockButton";
 import FollowLists from "@/components/community/FollowLists";
 import ProfilePosts from "@/components/community/ProfilePosts";
@@ -103,26 +104,7 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
         <div className="self-end lg:pb-2">
           <h2 className="eyebrow font-sans text-xs font-semibold text-muted-foreground">About the studio</h2>
           <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">{artist.businessDescription ?? artist.bio ?? "This studio has not written about itself yet."}</p>
-          {artist.team && artist.team.length > 0 && (
-            <div className="mt-6">
-              <h2 className="eyebrow font-sans text-xs font-semibold text-muted-foreground">The people</h2>
-              <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-3">
-                {artist.team.map((person) => (
-                  <li key={person._id}>
-                    <Link href={`/people/${person._id}`} className="group flex items-center gap-2.5">
-                      <span className="relative flex size-10 items-center justify-center overflow-hidden rounded-full bg-soft text-xs font-semibold">
-                        {person.image ? <Image src={person.image} alt="" fill sizes="40px" className="object-cover" /> : initials(person.name)}
-                      </span>
-                      <span className="text-sm">
-                        <span className="block font-semibold group-hover:underline">{person.name}</span>
-                        {person.roleName && <span className="block text-xs text-muted-foreground">{person.roleName}</span>}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          {artist.team && artist.team.length > 0 && <StudioPeople team={artist.team} studioName={name} />}
           <div className="mt-5 flex flex-wrap items-center gap-4">
             <FollowButton userId={artist._id} following={profile?.following ?? false} />
             {!profile?.blockedByYou && <MessageButton userId={artist._id} />}
