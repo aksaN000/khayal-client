@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Compass, Palette } from "lucide-react";
+import { Compass, Palette, Store } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -14,7 +14,7 @@ import { FieldGroup, FieldSeparator } from "@/components/ui/field";
 import { signIn } from "@/lib/auth-client";
 import { authErrorMessage, DEMO_ACCOUNTS } from "@/lib/auth-errors";
 import { loginSchema } from "@/lib/schemas";
-import { clearApiToken } from "@/lib/use-api";
+import { authedFetch, clearApiToken } from "@/lib/use-api";
 import { withWelcome } from "@/lib/welcome";
 import GoogleButton, { GOOGLE_ENABLED } from "./GoogleButton";
 
@@ -23,6 +23,12 @@ type Values = z.infer<typeof loginSchema>;
 export function safeRedirect(value: string | null) {
   return value?.startsWith("/") && !value.startsWith("//") && !value.startsWith("/\\") ? value : null;
 }
+
+const DEMOS = [
+  ["user", Compass, "Nusrat follows artists, saves works and collects."],
+  ["artist", Palette, "Nadia shares her work and sells prints under her own name."],
+  ["studio", Store, "Tahmina runs Rong Atelier with a team of five."],
+] as const;
 
 export default function LoginForm() {
   const redirect = safeRedirect(useSearchParams().get("redirect"));
@@ -35,26 +41,36 @@ export default function LoginForm() {
     if (redirect) toast.info("Please log in to continue", { id: "login-required" });
   }, [redirect]);
 
-  const login = async (values: Values) => {
+  const login = async (values: Values, landing?: () => Promise<string | null>) => {
     const { error } = await signIn.email(values);
     if (error) {
       toast.error(authErrorMessage(error, "Login failed. Please try again."));
       return false;
     }
     clearApiToken();
-    window.location.assign(withWelcome(destination, "back"));
+    const target = (!redirect && landing ? await landing().catch(() => null) : null) ?? destination;
+    window.location.assign(withWelcome(target, "back"));
     return true;
   };
 
   const loginAsDemo = async (key: keyof typeof DEMO_ACCOUNTS) => {
     setDemoLoading(key);
     const { email, password } = DEMO_ACCOUNTS[key];
-    if (!(await login({ email, password }))) setDemoLoading(null);
+    const landing =
+      key === "studio"
+        ? async () => {
+            const [studio] = await authedFetch<{ _id: string }[]>("/studios/mine");
+            return studio ? `/dashboard/studio/${studio._id}` : null;
+          }
+        : key === "artist"
+          ? async () => "/dashboard/seller"
+          : undefined;
+    if (!(await login({ email, password }, landing))) setDemoLoading(null);
   };
 
   return (
     <div className="space-y-7">
-      <form onSubmit={form.handleSubmit(login, () => toast.error("Please fix the highlighted fields"))} noValidate>
+      <form onSubmit={form.handleSubmit((values) => login(values), () => toast.error("Please fix the highlighted fields"))} noValidate>
         <FieldGroup>
           <TextField control={form.control} name="email" label="Email" type="email" placeholder="you@example.com" autoComplete="email" />
           <TextField control={form.control} name="password" label="Password" type="password" placeholder="Your password" autoComplete="current-password" />
@@ -74,13 +90,22 @@ export default function LoginForm() {
       <div className="border border-dashed p-5">
         <p className="text-sm font-semibold">Just looking around? Try a demo account</p>
         <p className="mt-1 text-xs text-muted-foreground">Sample data is refreshed every night, so feel free to explore.</p>
-        <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
-          <Button variant="secondary" className="rounded-full" disabled={demoLoading !== null} onClick={() => loginAsDemo("user")}>
-            <Compass /> {demoLoading === "user" ? "Opening..." : DEMO_ACCOUNTS.user.label}
-          </Button>
-          <Button variant="secondary" className="rounded-full" disabled={demoLoading !== null} onClick={() => loginAsDemo("seller")}>
-            <Palette /> {demoLoading === "seller" ? "Opening..." : DEMO_ACCOUNTS.seller.label}
-          </Button>
+        <div className="mt-4 flex flex-col gap-2">
+          {DEMOS.map(([key, Icon, text]) => (
+            <button
+              key={key}
+              type="button"
+              disabled={demoLoading !== null}
+              onClick={() => loginAsDemo(key)}
+              className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3 text-left transition-colors hover:border-foreground/40 disabled:opacity-60"
+            >
+              <Icon className="size-5 shrink-0 text-primary" aria-hidden />
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold">{demoLoading === key ? "Opening..." : DEMO_ACCOUNTS[key].label}</span>
+                <span className="block text-xs text-muted-foreground">{text}</span>
+              </span>
+            </button>
+          ))}
         </div>
       </div>
 

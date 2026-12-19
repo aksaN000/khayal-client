@@ -12,5 +12,6 @@ export function authErrorMessage(error: { code?: string; message?: string }, fal
 
 export const DEMO_ACCOUNTS = {
   user: { email: "demo.user@khayal.art", password: "Viewer123", label: "Demo explorer" },
-  seller: { email: "demo.artist@khayal.art", password: "Artist123", label: "Demo artist" },
+  artist: { email: "demo.nadia@khayal.art", password: "Painter123", label: "Demo artist" },
+  studio: { email: "demo.artist@khayal.art", password: "Artist123", label: "Demo studio" },
 } as const;
