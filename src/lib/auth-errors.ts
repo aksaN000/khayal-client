@@ -15,3 +15,6 @@ export const DEMO_ACCOUNTS = {
   artist: { email: "demo.nadia@khayal.art", password: "Painter123", label: "Demo artist" },
   studio: { email: "demo.artist@khayal.art", password: "Artist123", label: "Demo studio" },
 } as const;
+
+const DEMO_EMAILS = new Set<string>(Object.values(DEMO_ACCOUNTS).map((account) => account.email));
+export const isDemoEmail = (email: string | null | undefined) => Boolean(email && DEMO_EMAILS.has(email));

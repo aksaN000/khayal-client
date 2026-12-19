@@ -5,14 +5,19 @@ import Link from "next/link";
 import SaveButton from "@/components/art/SaveButton";
 import { useLoginGate } from "@/components/community/useLoginGate";
 import MessageButton from "@/components/messages/MessageButton";
+import { useSession } from "@/lib/auth-client";
+import { isDemoEmail } from "@/lib/auth-errors";
 import { canIn, useMyStudios } from "@/lib/studio";
 
 type Props = { listingId: string; sellerId: string; kind: "print" | "original"; live: boolean; sold: boolean; sampleOnly: boolean; askLabel: string; saveable?: boolean };
 
 const primary = "flex h-12 flex-1 items-center justify-center rounded-full bg-primary px-8 font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:flex-none";
 
-export default function WorkActions({ listingId, sellerId, kind, live, sold, sampleOnly, askLabel, saveable = true }: Props) {
+export default function WorkActions({ listingId, sellerId, kind, live, sold, sampleOnly: demoShop, askLabel, saveable = true }: Props) {
   const { userId } = useLoginGate();
+  // the page is shared by everyone, so it learns here whether this visitor is a demo account that may try the demo shops
+  const { data: session } = useSession();
+  const sampleOnly = demoShop && !isDemoEmail(session?.user.email);
   const studios = useMyStudios(Boolean(userId));
   const studio = studios?.find((item) => item._id === sellerId);
   const manageHref = userId === sellerId ? `/dashboard/seller/listings/${listingId}/edit` : canIn(studio, "works") ? `/dashboard/studio/${sellerId}/listings/${listingId}/edit` : null;
