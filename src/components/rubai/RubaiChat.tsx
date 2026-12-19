@@ -16,8 +16,9 @@ export const STARTERS = [
   "How do delivery and refunds work?",
 ];
 
-// folding the ideas away is remembered in this browser, like the feed's side panel
+// the ideas start folded; opening or folding them is remembered in this browser, like the feed's side panel
 const IDEAS_KEY = "khayal-rubai-ideas";
+const showIdeas = (shown: boolean) => setStoredFlag(IDEAS_KEY, shown, "shown", "hidden");
 
 const SITE_PATH = "\\/(?:shows|artists|people|listings|feed|categories|credits|contact|about|rubai|messages|dashboard)(?:\\/[\\w-]+)*(?:#[\\w-]+)?";
 const TOKEN = new RegExp(`\\[([^\\]]+)\\]\\((${SITE_PATH})\\)|(${SITE_PATH})`, "g");
@@ -103,7 +104,7 @@ export default function RubaiChat({ contextId, variant = "page" }: { contextId?:
 
   const last = messages.at(-1);
   const photoRef = useRef<HTMLInputElement>(null);
-  const ideasHidden = useStoredFlag(IDEAS_KEY);
+  const ideasHidden = !useStoredFlag(IDEAS_KEY, "shown");
   const pickPhoto = () => photoRef.current?.click();
 
   return (
@@ -113,7 +114,7 @@ export default function RubaiChat({ contextId, variant = "page" }: { contextId?:
           (ideasHidden ? (
             <button
               type="button"
-              onClick={() => setStoredFlag(IDEAS_KEY, false)}
+              onClick={() => showIdeas(true)}
               className="flex w-fit items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               <Lightbulb className="size-4" aria-hidden /> Show ideas to start
@@ -124,7 +125,7 @@ export default function RubaiChat({ contextId, variant = "page" }: { contextId?:
                 <p className="text-sm text-muted-foreground">Try one of these, or write your own:</p>
                 <button
                   type="button"
-                  onClick={() => setStoredFlag(IDEAS_KEY, true)}
+                  onClick={() => showIdeas(false)}
                   className="flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-soft hover:text-foreground"
                 >
                   <ChevronUp className="size-3.5" aria-hidden /> Hide ideas
