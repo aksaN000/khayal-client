@@ -102,6 +102,8 @@ export type PublicProfile = {
   studios?: { _id: string; name: string; image: string | null; roleName: string; owner: boolean }[];
   businessName: string | null;
   portfolioUrl: string | null;
+  commissions?: { open: boolean; note: string } | null;
+  credits?: { _id: string; title: string; image: string | null; studioId: string; studio: string; sold: boolean; print?: boolean }[];
   followerCount: number;
   followingCount: number;
   createdAt: string;

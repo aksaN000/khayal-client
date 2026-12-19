@@ -7,7 +7,7 @@ export type OrderSide = "buyer" | "seller" | "admin";
 
 export type ShippingAddress = { name: string; phone: string; address: string; city: string };
 
-export type OrderEvent = { status: string; at: string; note: string; by: "buyer" | "artist" | "admin" | "system" };
+export type OrderEvent = { status: string; at: string; note: string; by: "buyer" | "artist" | "admin" | "system"; byName?: string };
 
 export type Order = {
   _id: string;

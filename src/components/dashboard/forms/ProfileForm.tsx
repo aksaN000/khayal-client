@@ -25,11 +25,14 @@ const schema = z.object({
   portfolioUrl: z.union([z.url("Enter a valid link"), z.literal("")]),
   profileCover: z.union([z.url(), z.literal("")]),
   makesArt: z.boolean(),
+  commissionsOpen: z.boolean(),
+  commissionsNote: text(300, "Keep the note under 300 characters"),
 });
 
 type Values = z.infer<typeof schema>;
 
-export type Profile = Partial<Record<Exclude<keyof Values, "makesArt">, string | null>> & {
+export type Profile = Partial<Record<Exclude<keyof Values, "makesArt" | "commissionsOpen" | "commissionsNote">, string | null>> & {
+  commissions?: { open: boolean; note: string } | null;
   _id: string;
   name: string;
   email: string;
@@ -55,9 +58,12 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
       portfolioUrl: profile.portfolioUrl ?? "",
       profileCover: profile.profileCover ?? "",
       makesArt: Boolean(profile.makesArt),
+      commissionsOpen: Boolean(profile.commissions?.open),
+      commissionsNote: profile.commissions?.note ?? "",
     },
   });
   const makesArt = useWatch({ control: form.control, name: "makesArt" });
+  const commissionsOpen = useWatch({ control: form.control, name: "commissionsOpen" });
   const artist = alreadyArtist || makesArt;
 
   const onSubmit = async (values: Values) => {
@@ -71,7 +77,7 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
       bio: empty(values.bio),
     };
     if (!alreadyArtist) body.makesArt = values.makesArt;
-    if (artist) Object.assign(body, { portfolioUrl: values.portfolioUrl, profileCover: empty(values.profileCover) });
+    if (artist) Object.assign(body, { portfolioUrl: values.portfolioUrl, profileCover: empty(values.profileCover), commissions: { open: values.commissionsOpen, note: values.commissionsNote } });
     try {
       await sendJson("/users/me", "PATCH", body);
       toast.success("Your profile was saved");
@@ -116,6 +122,30 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
           <>
             <TextField control={form.control} name="portfolioUrl" label="Portfolio or social link" type="url" placeholder="https://" />
             <ImageField control={form.control} name="profileCover" label="Profile cover" description="A wide photo of your work or your desk, shown at the top of your profile." />
+            <Controller
+              control={form.control}
+              name="commissionsOpen"
+              render={({ field }) => (
+                <Field orientation="horizontal" className="rounded-xl border p-4">
+                  <FieldContent>
+                    <FieldLabel htmlFor="commissions-open">Open for commissions</FieldLabel>
+                    <FieldDescription>
+                      Shows on your profile with a Request a commission button. Requests arrive as messages, even from people you do not follow.
+                    </FieldDescription>
+                  </FieldContent>
+                  <Switch id="commissions-open" checked={field.value} onCheckedChange={field.onChange} />
+                </Field>
+              )}
+            />
+            {commissionsOpen && (
+              <TextField
+                control={form.control}
+                name="commissionsNote"
+                label="What you take on"
+                multiline
+                placeholder="For example: small watercolours of homes and gardens, up to A3, from 6,000 taka, about three weeks."
+              />
+            )}
           </>
         )}
         <FieldSeparator>Private details</FieldSeparator>

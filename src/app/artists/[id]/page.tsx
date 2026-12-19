@@ -6,7 +6,9 @@ import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import type { ArtistSummary } from "@/components/home/Sections";
 import FollowButton from "@/components/community/FollowButton";
+import CommissionButton from "@/components/messages/CommissionButton";
 import MessageButton from "@/components/messages/MessageButton";
+import ProfileExtras from "@/components/artist/ProfileExtras";
 import ManageStudioLink from "@/components/dashboard/studio/ManageStudioLink";
 import StudioPeople from "@/components/artist/StudioPeople";
 import BlockButton from "@/components/community/BlockButton";
@@ -108,6 +110,7 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
           <div className="mt-5 flex flex-wrap items-center gap-4">
             <FollowButton userId={artist._id} following={profile?.following ?? false} />
             {!profile?.blockedByYou && <MessageButton userId={artist._id} />}
+            {!profile?.blockedByYou && !profile?.isYou && profile?.commissions && <CommissionButton userId={artist._id} name={name} note={profile.commissions.note} />}
             <ManageStudioLink studioId={artist._id} />
             <ReportDialog targetType="user" targetId={artist._id} ownerId={artist._id} label="Report studio" />
             <BlockButton userId={artist._id} name={name} blocked={Boolean(profile?.blockedByYou)} />
@@ -119,6 +122,10 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
           )}
         </div>
       </section>
+
+      <div className="pb-12">
+        <ProfileExtras id={artist._id} credits={profile?.credits} />
+      </div>
 
       <nav aria-label="Studio sections" className="flex gap-7 border-b">
         {TABS.map((item) => (

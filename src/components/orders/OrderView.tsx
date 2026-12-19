@@ -282,7 +282,7 @@ export default function OrderView({ order, side, onChange, compact }: { order: O
               <span className="min-w-0">
                 <span className="block text-[15px]">{item.note}</span>
                 <span className="block text-xs text-muted-foreground">
-                  {when(item.at)} · {item.by === "artist" && party === "artist" ? "Artist" : BY[item.by]}
+                  {when(item.at)} · {item.by === "artist" && party === "artist" ? (item.byName ? `By ${item.byName}` : "Artist") : BY[item.by]}
                 </span>
               </span>
             </li>

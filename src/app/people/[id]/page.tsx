@@ -6,10 +6,12 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import ArtworkCard from "@/components/art/ArtworkCard";
 import FollowButton from "@/components/community/FollowButton";
+import CommissionButton from "@/components/messages/CommissionButton";
 import MessageButton from "@/components/messages/MessageButton";
 import BlockButton from "@/components/community/BlockButton";
 import FollowLists from "@/components/community/FollowLists";
 import ProfilePosts from "@/components/community/ProfilePosts";
+import ProfileExtras from "@/components/artist/ProfileExtras";
 import ReportDialog from "@/components/community/ReportDialog";
 import ShopSections from "@/components/artist/ShopSections";
 import { ApiError, apiFetch } from "@/lib/api";
@@ -184,10 +186,19 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
           <div>
             <h2 className="eyebrow font-sans text-xs font-semibold text-muted-foreground">About the artist</h2>
             <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">{profile.bio ?? (profile.isYou ? "Add a few lines about your work in Edit profile." : `${profile.name} has not written about their work yet.`)}</p>
+            {profile.commissions && (
+              <p className="mt-3 flex items-start gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
+                <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" aria-hidden />
+                <span>
+                  <span className="font-semibold">Open for commissions.</span> {profile.commissions.note}
+                </span>
+              </p>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-4">
             {actions ?? (!profile.blockedByYou && <FollowButton userId={profile._id} following={profile.following} />)}
             {!actions && !profile.isYou && !profile.blockedByYou && <MessageButton userId={profile._id} />}
+            {!actions && !profile.isYou && !profile.blockedByYou && profile.commissions && <CommissionButton userId={profile._id} name={profile.name} note={profile.commissions.note} />}
             {profile.portfolioUrl && (
               <a href={profile.portfolioUrl} target="_blank" rel="noreferrer" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
                 Portfolio
@@ -208,6 +219,10 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
           ))}
         </div>
       </section>
+
+      <div className="pb-12">
+        <ProfileExtras id={profile._id} credits={profile.credits} />
+      </div>
 
       <nav aria-label="Profile sections" className="flex gap-7 border-b">
         {tabs.map((item) => (

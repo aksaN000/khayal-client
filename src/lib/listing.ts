@@ -36,6 +36,7 @@ export type Listing = {
   editionSize: number | null;
   stock: number;
   original: { artist: string; title: string; date: string; medium: string; holder: string; sourceUrl: string; license: string } | null;
+  credit?: { userId: string | null; name: string } | null;
   deliveryFee: number;
   rejectionReason: string | null;
   createdAt: string;

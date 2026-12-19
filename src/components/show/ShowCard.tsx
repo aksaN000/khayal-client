@@ -84,12 +84,12 @@ export function UpcomingShow({ show }: { show: ShowSummary }) {
   );
 }
 
-// Past: a quiet archive entry.
+// A show as one quiet line; past shows are greyed like the archive.
 export function PastShow({ show }: { show: ShowSummary }) {
   return (
     <Link href={`/shows/${show.slug}`} className="group flex items-center gap-4 border-b py-4 transition-colors hover:bg-soft/50">
       <span className="relative size-20 shrink-0 overflow-hidden bg-mat">
-        {show.cover && <Image src={show.cover.thumb ?? show.cover.url} alt="" fill sizes="80px" className="object-cover grayscale-[60%] transition duration-500 group-hover:grayscale-0" />}
+        {show.cover && <Image src={show.cover.thumb ?? show.cover.url} alt="" fill sizes="80px" className={cn("object-cover transition duration-500", show.state === "past" && "grayscale-[60%] group-hover:grayscale-0")} />}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-xs text-muted-foreground">
@@ -100,7 +100,7 @@ export function PastShow({ show }: { show: ShowSummary }) {
           {show.count} works · curated by {show.curator}
         </span>
       </span>
-      <span className="hidden text-sm font-semibold text-primary sm:block">Archive →</span>
+      <span className="hidden text-sm font-semibold text-primary sm:block">{show.state === "past" ? "Archive" : show.state === "upcoming" ? "Preview" : "Enter"} →</span>
     </Link>
   );
 }

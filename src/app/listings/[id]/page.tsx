@@ -119,6 +119,19 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
               {original ? `After ${original.artist}, ${original.date}` : `${listing.year ?? ""} ${listing.medium}`} · {sizeLabel(listing)} ·{" "}
               {listing.framed ? "framed, ready to hang" : "unframed"}
             </p>
+            {listing.credit && (
+              <p className="mt-2 text-[15px]">
+                {listing.kind === "print" ? "Printed by" : "Made by"}{" "}
+                {listing.credit.userId ? (
+                  <Link href={`/people/${listing.credit.userId}`} className="font-semibold underline-offset-4 hover:underline">
+                    {listing.credit.name}
+                  </Link>
+                ) : (
+                  <span className="font-semibold">{listing.credit.name}</span>
+                )}
+                {" "}at {studio}
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">

@@ -2,7 +2,9 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { usePathname, useRouter } from "next/navigation";
-import { workspaceBase } from "@/lib/workspace";
+import { useState } from "react";
+import { studioIdFrom, workspaceBase } from "@/lib/workspace";
+import CreditField, { type Credit } from "./CreditField";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -106,6 +108,9 @@ export default function ListingForm({ categories, listing, defaultLocation }: { 
       location: listing?.location ?? defaultLocation ?? "",
     },
   });
+  const studioId = studioIdFrom(pathname);
+  const [credit, setCredit] = useState<Credit>(listing?.credit ?? null);
+  const [creditChanged, setCreditChanged] = useState(false);
   const kind = form.watch("kind");
   const images = form.watch("images");
   const price = form.watch("price");
@@ -124,12 +129,15 @@ export default function ListingForm({ categories, listing, defaultLocation }: { 
       ...rest,
       editionSize: values.kind === "print" ? values.editionSize : null,
       ...(chosen === NEW_CATEGORY ? { newCategory: suggested } : { categoryId: chosen }),
+      ...(studioId ? { credit } : {}),
     };
     try {
       if (listing) {
         const dirty = form.formState.dirtyFields as Record<string, unknown>;
         const changed = Object.fromEntries(
-          Object.entries(all).filter(([key]) => dirty[key] || (key === "editionSize" && dirty.kind) || (key === "newCategory" && dirty.categoryId) || (key === "categoryId" && dirty.categoryId)),
+          Object.entries(all).filter(
+            ([key]) => dirty[key] || (key === "editionSize" && dirty.kind) || (key === "newCategory" && dirty.categoryId) || (key === "categoryId" && dirty.categoryId) || (key === "credit" && creditChanged),
+          ),
         );
         if (Object.keys(changed).length === 0) {
           toast.info("Nothing was changed");
@@ -306,6 +314,17 @@ export default function ListingForm({ categories, listing, defaultLocation }: { 
             />
           )}
         </div>
+
+        {studioId && (
+          <CreditField
+            studioId={studioId}
+            value={credit}
+            onChange={(next) => {
+              setCredit(next);
+              setCreditChanged(true);
+            }}
+          />
+        )}
 
         <FieldSeparator>Price and delivery</FieldSeparator>
         <div className="grid gap-5 sm:grid-cols-3">
