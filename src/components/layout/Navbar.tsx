@@ -1,32 +1,22 @@
 "use client";
 
-import { Info, LayoutDashboard, LogOut, Mail, Menu, MessageCircle, Package, Palette, Search, Settings, Sparkles, Store, UserRound } from "lucide-react";
+import { Menu, Search, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import NotificationBell from "@/components/layout/NotificationBell";
 import { Skeleton } from "@/components/ui/skeleton";
 import { signOut, useSession } from "@/lib/auth-client";
-import { dashboardPath, type SessionUser } from "@/lib/types";
-import { cn, initials } from "@/lib/utils";
+import { type SessionUser } from "@/lib/types";
+import { cn } from "@/lib/utils";
 import { clearClientSession } from "@/lib/client-session";
 import Logo from "./Logo";
 import MessagesLink from "./MessagesLink";
-import { useUnreadMessages } from "@/lib/messages";
 import { startLive, stopLive } from "@/lib/realtime";
-import { useMyStudios } from "@/lib/studio";
+import AccountMenu from "./AccountMenu";
 import ArtMenu from "./ArtMenu";
 import SearchDialog from "./SearchDialog";
 import ThemePicker from "./ThemePicker";
@@ -90,8 +80,6 @@ export default function Navbar() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   const user = session?.user as SessionUser | undefined;
-  const unreadMessages = useUnreadMessages();
-  const studios = useMyStudios(Boolean(user) && user?.role !== "admin");
   const userId = user?.id ?? null;
   useEffect(() => {
     if (userId) startLive(userId);
@@ -129,92 +117,7 @@ export default function Navbar() {
             <>
             {user.role !== "admin" && <MessagesLink className="hidden sm:flex" />}
             <NotificationBell />
-            <DropdownMenu>
-              <DropdownMenuTrigger className="relative rounded-full focus-visible:ring-2 focus-visible:ring-ring" aria-label={unreadMessages ? `Account menu, ${unreadMessages} unread messages` : "Account menu"}>
-                <Avatar className="size-10 border">
-                  {user.image && <AvatarImage src={user.image} alt="" />}
-                  <AvatarFallback className="bg-soft text-sm font-semibold">{initials(user.name)}</AvatarFallback>
-                </Avatar>
-                {unreadMessages > 0 && <span className="absolute right-0 top-0 size-3 rounded-full border-2 border-background bg-primary sm:hidden" aria-hidden />}
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-60">
-                <DropdownMenuLabel className="font-normal">
-                  <span className="block font-semibold">{user.name}</span>
-                  <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {user.role !== "admin" && (
-                  <DropdownMenuItem asChild>
-                    <Link href={`/people/${user.id}`}>
-                      <UserRound /> My profile
-                    </Link>
-                  </DropdownMenuItem>
-                )}
-                {studios?.map((studio) => (
-                  <DropdownMenuItem key={studio._id} asChild>
-                    <Link href={`/dashboard/studio/${studio._id}`}>
-                      <Store /> <span className="truncate">{studio.name}</span>
-                    </Link>
-                  </DropdownMenuItem>
-                ))}
-                {user.role !== "admin" && (
-                  <DropdownMenuItem asChild>
-                    <Link href="/messages">
-                      <MessageCircle /> Messages
-                      {unreadMessages > 0 && <span className="ml-auto rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-5 text-primary-foreground">{unreadMessages}</span>}
-                    </Link>
-                  </DropdownMenuItem>
-                )}
-                <DropdownMenuItem asChild>
-                  <Link href={dashboardPath(user.role)}>
-                    <LayoutDashboard /> Dashboard
-                  </Link>
-                </DropdownMenuItem>
-                {user.role === "seller" && (
-                  <DropdownMenuItem asChild>
-                    <Link href="/dashboard/seller/listings">
-                      <Palette /> My Listings
-                    </Link>
-                  </DropdownMenuItem>
-                )}
-                {user.role !== "admin" && (
-                  <DropdownMenuItem asChild>
-                    <Link href={user.role === "seller" ? "/dashboard/seller/purchases" : "/dashboard/user/orders"}>
-                      <Package /> My Orders
-                    </Link>
-                  </DropdownMenuItem>
-                )}
-                {user.role !== "admin" && (
-                  <>
-                    <DropdownMenuItem asChild>
-                      <Link href={`${dashboardPath(user.role)}/settings`}>
-                        <Settings /> Settings
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href={`${dashboardPath(user.role)}/settings#appearance`}>
-                        <Palette /> Theme
-                      </Link>
-                    </DropdownMenuItem>
-                  </>
-                )}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/about">
-                    <Info /> About Khayal
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/contact">
-                    <Mail /> Contact
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={logout}>
-                  <LogOut /> Logout
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <AccountMenu user={user} onLogout={logout} />
             </>
           ) : (
             <div className="hidden items-center gap-2 sm:flex">

@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Check, ChevronRight, ChevronsUpDown, Search } from "lucide-react";
+import { Building2, ChevronRight, ChevronsUpDown, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -20,7 +20,8 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { MenuFace, MenuLink, MenuSection } from "@/components/ui/menu-parts";
 import { type MyStudio, useMyStudios } from "@/lib/studio";
 import { dashboardPath, type Role } from "@/lib/types";
 import { authedFetch } from "@/lib/use-api";
@@ -176,34 +177,28 @@ function WorkspaceSwitcher({ studios, current, personal }: { studios: MyStudio[]
           </span>
           <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-64">
-          <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Switch to</DropdownMenuLabel>
-          <DropdownMenuItem asChild>
-            <Link href={personal.href}>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate">{personal.name} (you)</span>
-                <span className="block truncate text-xs text-muted-foreground">{personal.label}</span>
-              </span>
-              {!current && <Check className="size-4" aria-label="Current" />}
-            </Link>
-          </DropdownMenuItem>
-          {studios.map((item) => (
-            <DropdownMenuItem key={item._id} asChild>
-              <Link href={`/dashboard/studio/${item._id}`}>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate">{item.name}</span>
-                  <span className="block truncate text-xs text-muted-foreground">{item.roleName}</span>
-                </span>
-                {current?._id === item._id && <Check className="size-4" aria-label="Current" />}
-              </Link>
-            </DropdownMenuItem>
-          ))}
-          <DropdownMenuSeparator />
-          <DropdownMenuItem asChild>
-            <Link href="/dashboard/studios">
-              <Building2 /> Studios and invitations
-            </Link>
-          </DropdownMenuItem>
+        <DropdownMenuContent align="start" className="w-72 p-3">
+          <MenuSection title="Switch to">
+            <MenuLink
+              href={personal.href}
+              lead={<MenuFace name={personal.name} image={personal.image} size={28} />}
+              title={`${personal.name} (you)`}
+              text={personal.label}
+              className={!current ? "bg-soft" : undefined}
+            />
+            {studios.map((item) => (
+              <MenuLink
+                key={item._id}
+                href={`/dashboard/studio/${item._id}`}
+                lead={<MenuFace name={item.name} image={item.image} size={28} />}
+                title={item.name}
+                text={item.roleName}
+                className={current?._id === item._id ? "bg-soft" : undefined}
+              />
+            ))}
+          </MenuSection>
+          <DropdownMenuSeparator className="my-2" />
+          <MenuLink href="/dashboard/studios" icon={Building2} title="Studios and invitations" text="Join, open or manage a studio" />
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

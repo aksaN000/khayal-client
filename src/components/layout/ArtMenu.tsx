@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { MenuLink, MenuSection } from "@/components/ui/menu-parts";
 import { loadCatalog } from "@/lib/catalog";
 import type { Category } from "@/lib/listing";
 import { type ShowSummary, showDates } from "@/lib/show";
@@ -17,8 +18,6 @@ const WAYS = [
   { href: "/listings?kind=original", title: "Originals", text: "One of a kind, from the artist's hand" },
   { href: "/listings?kind=print", title: "Numbered prints", text: "Small signed editions" },
 ];
-
-const eyebrow = "px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground";
 
 export default function ArtMenu() {
   const pathname = usePathname();
@@ -42,43 +41,26 @@ export default function ArtMenu() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="center" sideOffset={14} className="w-[min(860px,calc(100vw-2rem))] p-0">
         <div className="grid gap-6 p-5 md:grid-cols-[0.95fr_1.45fr_0.9fr]">
-          <div className="flex flex-col gap-1">
-            <p className={eyebrow}>Browse</p>
+          <MenuSection title="Browse">
             {WAYS.map((way) => (
-              <DropdownMenuItem key={way.href} asChild className="flex-col items-start gap-0 rounded-lg px-2 py-2">
-                <Link href={way.href}>
-                  <span className="font-display text-lg leading-tight">{way.title}</span>
-                  <span className="text-xs text-muted-foreground">{way.text}</span>
-                </Link>
-              </DropdownMenuItem>
+              <MenuLink key={way.href} href={way.href} title={way.title} text={way.text} display />
             ))}
-          </div>
+          </MenuSection>
 
-          <div className="flex flex-col gap-1 md:border-x md:px-5">
-            <p className={eyebrow}>Categories</p>
+          <MenuSection title="Categories" className="md:border-x md:px-5">
             <div className="grid grid-cols-2 gap-x-2">
               {(data?.categories ?? Array.from({ length: 8 }, () => null)).map((category, index) =>
                 category ? (
-                  <DropdownMenuItem key={category._id} asChild className="flex-col items-start gap-0 rounded-lg px-2 py-1.5">
-                    <Link href={`/categories/${category.slug}`}>
-                      <span className="text-sm">{category.name}</span>
-                      <span className="text-[11px] text-muted-foreground">{category.availableCount ?? 0} works</span>
-                    </Link>
-                  </DropdownMenuItem>
+                  <MenuLink key={category._id} href={`/categories/${category.slug}`} title={category.name} text={`${category.availableCount ?? 0} works`} className="py-1.5" />
                 ) : (
                   <span key={index} className="mx-2 my-2 h-7 animate-pulse rounded bg-soft" />
                 ),
               )}
             </div>
-            <DropdownMenuItem asChild className="mt-1 rounded-lg px-2 py-1.5 text-sm font-semibold text-primary">
-              <Link href="/categories">
-                All categories <ArrowRight className="size-3.5" />
-              </Link>
-            </DropdownMenuItem>
-          </div>
+            <MenuLink href="/categories" title="All categories" icon={ArrowRight} className="mt-1 font-semibold text-primary" />
+          </MenuSection>
 
-          <div className="flex flex-col gap-2">
-            <p className={eyebrow}>Shows</p>
+          <MenuSection title="Shows">
             {data?.show ? (
               <DropdownMenuItem asChild className="flex-col items-stretch gap-2 rounded-lg p-2">
                 <Link href={`/shows/${data.show.slug}`}>
@@ -96,12 +78,8 @@ export default function ArtMenu() {
             ) : (
               <span className="mx-2 aspect-[4/3] animate-pulse rounded bg-soft" />
             )}
-            <DropdownMenuItem asChild className="rounded-lg px-2 py-1.5 text-sm font-semibold text-primary">
-              <Link href="/shows">
-                All shows <ArrowRight className="size-3.5" />
-              </Link>
-            </DropdownMenuItem>
-          </div>
+            <MenuLink href="/shows" title="All shows" icon={ArrowRight} className="font-semibold text-primary" />
+          </MenuSection>
         </div>
       </DropdownMenuContent>
     </DropdownMenu>
