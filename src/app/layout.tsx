@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Cormorant_Garamond, Courier_Prime, Italiana, Manrope, Noto_Serif_Bengali, Old_Standard_TT } from "next/font/google";
+import DemoTour from "@/components/auth/DemoTour";
 import WelcomeToast from "@/components/auth/WelcomeToast";
 import Footer from "@/components/layout/Footer";
 import RubaiPanel from "@/components/rubai/RubaiPanel";
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <RubaiPanel />
           <Suspense fallback={null}>
             <WelcomeToast />
+            <DemoTour />
           </Suspense>
         </Providers>
       </body>
