@@ -21,7 +21,8 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MenuFace, MenuLink, MenuSection } from "@/components/ui/menu-parts";
+import { MenuLink } from "@/components/ui/menu-parts";
+import IdentityChoices, { type Personal } from "@/components/layout/IdentityChoices";
 import { type MyStudio, useMyStudios } from "@/lib/studio";
 import { dashboardPath, type Role } from "@/lib/types";
 import { authedFetch } from "@/lib/use-api";
@@ -79,7 +80,7 @@ export default function DashboardShell({
     <SidebarProvider className="min-h-[calc(100svh-5rem)] [--sidebar-width:15.5rem]!">
       <Sidebar className="top-20 !h-[calc(100svh-5rem)]">
         <SidebarContent className="gap-0 pt-2">
-          {studios && (studios.length > 0 || studioId) && <WorkspaceSwitcher studios={studios} current={studio ?? null} personal={{ name: user.name, image: user.image ?? null, href: dashboardPath(role), label: personal }} />}
+          {studios && (studios.length > 0 || studioId) && <WorkspaceSwitcher studios={studios} current={studio ?? null} personal={{ name: user.name, image: user.image ?? null, home: dashboardPath(role), label: personal }} />}
           <div className="px-3 pb-1 pt-2">
             <button
               type="button"
@@ -160,7 +161,7 @@ export default function DashboardShell({
   );
 }
 
-function WorkspaceSwitcher({ studios, current, personal }: { studios: MyStudio[]; current: MyStudio | null; personal: { name: string; image: string | null; href: string; label: string } }) {
+function WorkspaceSwitcher({ studios, current, personal }: { studios: MyStudio[]; current: MyStudio | null; personal: Personal }) {
   const shown = current ? { name: current.name, image: current.image, label: current.roleName } : personal;
   return (
     <div className="px-3 pt-2">
@@ -178,25 +179,7 @@ function WorkspaceSwitcher({ studios, current, personal }: { studios: MyStudio[]
           <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-72 p-3">
-          <MenuSection title="Switch to">
-            <MenuLink
-              href={personal.href}
-              lead={<MenuFace name={personal.name} image={personal.image} size={28} />}
-              title={`${personal.name} (you)`}
-              text={personal.label}
-              className={!current ? "bg-soft" : undefined}
-            />
-            {studios.map((item) => (
-              <MenuLink
-                key={item._id}
-                href={`/dashboard/studio/${item._id}`}
-                lead={<MenuFace name={item.name} image={item.image} size={28} />}
-                title={item.name}
-                text={item.roleName}
-                className={current?._id === item._id ? "bg-soft" : undefined}
-              />
-            ))}
-          </MenuSection>
+          <IdentityChoices personal={personal} studios={studios} current={current} title="Switch to" />
           <DropdownMenuSeparator className="my-2" />
           <MenuLink href="/dashboard/studios" icon={Building2} title="Studios and invitations" text="Join, open or manage a studio" />
         </DropdownMenuContent>

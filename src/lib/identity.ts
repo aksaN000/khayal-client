@@ -1,0 +1,49 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import { canIn, type MyStudio, type StudioPermission, useMyStudios } from "./studio";
+
+const KEY = "khayal-as";
+let current: string | null | undefined;
+const listeners = new Set<() => void>();
+
+function read() {
+  if (current === undefined) {
+    try {
+      current = localStorage.getItem(KEY);
+    } catch {
+      current = null;
+    }
+  }
+  return current;
+}
+
+export function setIdentity(id: string | null) {
+  if (read() === id) return;
+  current = id;
+  try {
+    if (id) localStorage.setItem(KEY, id);
+    else localStorage.removeItem(KEY);
+  } catch {
+    // private mode: the choice lasts for this page only
+  }
+  for (const listener of listeners) listener();
+}
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+
+// The studio the person is using Khayal as, or null for themselves.
+export function useIdentity(): MyStudio | null {
+  const id = useSyncExternalStore(subscribe, read, () => null);
+  const studios = useMyStudios(Boolean(id));
+  return (id && studios?.find((studio) => studio._id === id)) || null;
+}
+
+// The studio to act for when its role allows this kind of action.
+export function useVoice(permission: StudioPermission) {
+  const studio = useIdentity();
+  return canIn(studio, permission) ? studio : null;
+}

@@ -1,3 +1,5 @@
+import { closeAllChats } from "./chat-dock";
+import { setIdentity } from "./identity";
 import { resetLiveState } from "./live-state";
 import { stopLive } from "./realtime";
 import { resetStudios } from "./studio";
@@ -10,4 +12,6 @@ export function clearClientSession() {
   resetLiveState();
   resetStudios();
   stopLive();
+  closeAllChats();
+  setIdentity(null);
 }
