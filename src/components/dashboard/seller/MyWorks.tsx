@@ -4,6 +4,7 @@ import { Eye, ImagePlus, Palette, Pencil, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { workspaceBase } from "@/lib/workspace";
 import { useState } from "react";
 import { toast } from "sonner";
 import { DetailList, DetailSheet, downloadCsv, rowProps, SortHeader, TableToolbar } from "@/components/dashboard/table";
@@ -46,6 +47,7 @@ export default function MyWorks() {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
+  const base = workspaceBase(pathname);
   const status = params.get("status") ?? "";
   const page = Number(params.get("page") ?? "1") || 1;
   const sort = params.get("sort") ?? "newest";
@@ -111,7 +113,7 @@ export default function MyWorks() {
         </div>
       ) : data.items.length === 0 ? (
         <EmptyState icon={Palette} title={status ? "Nothing here" : "No works yet"} text={status ? "No works with this status." : "Add your first work. Our team reviews it, usually within two days."}>
-          <Link href="/dashboard/seller/listings/create" className="flex h-11 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground">
+          <Link href={`${base}/listings/create`} className="flex h-11 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground">
             <ImagePlus className="size-4" aria-hidden /> Add a work
           </Link>
         </EmptyState>
@@ -163,7 +165,7 @@ export default function MyWorks() {
                       </Link>
                       {work.status !== "sold" && (
                         <Link
-                          href={`/dashboard/seller/listings/${work._id}/edit`}
+                          href={`${base}/listings/${work._id}/edit`}
                           aria-label={`Edit ${work.title}`}
                           className="flex size-9 items-center justify-center rounded-full hover:bg-soft"
                         >
@@ -228,7 +230,7 @@ export default function MyWorks() {
                 Open public page
               </Link>
               {open.status !== "sold" && (
-                <Link href={`/dashboard/seller/listings/${open._id}/edit`} className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+                <Link href={`${base}/listings/${open._id}/edit`} className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
                   Edit
                 </Link>
               )}

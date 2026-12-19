@@ -1,7 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { workspaceBase } from "@/lib/workspace";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -82,6 +83,7 @@ const selectClass = "h-11 w-full rounded-xl border bg-background px-3.5 outline-
 
 export default function ListingForm({ categories, listing, defaultLocation }: { categories: Category[]; listing?: Listing; defaultLocation?: string }) {
   const router = useRouter();
+  const pathname = usePathname();
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -147,7 +149,7 @@ export default function ListingForm({ categories, listing, defaultLocation }: { 
             : "Your work was sent for review. We usually check new works within two days.",
         );
       }
-      router.push("/dashboard/seller/listings");
+      router.push(`${workspaceBase(pathname)}/listings`);
       router.refresh();
     } catch (error) {
       toast.error((error as Error).message);

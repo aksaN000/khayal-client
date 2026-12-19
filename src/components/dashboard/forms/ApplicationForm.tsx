@@ -25,7 +25,7 @@ const schema = z.object({
 
 type Values = z.infer<typeof schema>;
 
-export default function ApplicationForm({ type, verified, defaultName }: { type: "verify" | "shop"; verified: boolean; defaultName: string }) {
+export default function ApplicationForm({ type, verified, defaultName, studioOnly = false }: { type: "verify" | "shop"; verified: boolean; defaultName: string; studioOnly?: boolean }) {
   const router = useRouter();
   const { refetch } = useSession();
   const needsProof = !verified;
@@ -37,7 +37,7 @@ export default function ApplicationForm({ type, verified, defaultName }: { type:
         if (needsProof && value.authorshipProof.length < 2) ctx.addIssue({ code: "custom", path: ["authorshipProof"], message: "Add at least 2 photos of your work in progress or your studio" });
       }),
     ),
-    defaultValues: { sellAs: "self", businessName: "", businessDescription: "", nidOrDocument: "", authorshipProof: [], portfolioUrl: "" },
+    defaultValues: { sellAs: studioOnly ? "studio" : "self", businessName: "", businessDescription: "", nidOrDocument: "", authorshipProof: [], portfolioUrl: "" },
   });
 
   const sellAs = useWatch({ control: form.control, name: "sellAs" });
@@ -51,7 +51,7 @@ export default function ApplicationForm({ type, verified, defaultName }: { type:
         ...(needsProof ? { nidOrDocument: values.nidOrDocument, authorshipProof: values.authorshipProof } : {}),
         portfolioUrl: values.portfolioUrl,
       });
-      toast.success(type === "verify" ? "Your verification request was sent. We usually reply within two days." : "Your shop application was sent. We usually reply within two days.");
+      toast.success(type === "verify" ? "Your verification request was sent. We usually reply within two days." : studioOnly ? "Your studio application was sent. We usually reply within two days." : "Your shop application was sent. We usually reply within two days.");
       await refetch();
       router.refresh();
     } catch (error) {
@@ -62,7 +62,7 @@ export default function ApplicationForm({ type, verified, defaultName }: { type:
   return (
     <form onSubmit={form.handleSubmit(onSubmit, () => toast.error("Please fix the highlighted fields"))} noValidate className="max-w-2xl border bg-card p-6 sm:p-8">
       <FieldGroup>
-        {type === "shop" && (
+        {type === "shop" && !studioOnly && (
           <Controller
             control={form.control}
             name="sellAs"
@@ -73,7 +73,7 @@ export default function ApplicationForm({ type, verified, defaultName }: { type:
                   {(
                     [
                       ["self", `My own name (${defaultName})`, "Your works sit on your artist profile. Best if you make and sell your own work."],
-                      ["studio", "A studio name", "A separate studio page as your shop. Best for print studios, workshops or a brand."],
+                      ["studio", "A studio", "Its own page and a team you invite. Best for print studios, workshops, galleries or a brand."],
                     ] as const
                   ).map(([value, title, text]) => (
                     <button
@@ -89,7 +89,7 @@ export default function ApplicationForm({ type, verified, defaultName }: { type:
                     </button>
                   ))}
                 </div>
-                <FieldDescription>You can add or remove a studio name later in Shop settings.</FieldDescription>
+                <FieldDescription>You can open a studio later from Studios and still sell under your own name.</FieldDescription>
               </Field>
             )}
           />
