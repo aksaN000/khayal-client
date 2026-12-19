@@ -4,6 +4,7 @@ import { Check, Inbox as InboxIcon, Mail } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { EmptyState, StatusBadge } from "@/components/dashboard/ui";
+import Pagination from "@/components/Pagination";
 import { useApiData } from "@/lib/use-api-data";
 import { sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
@@ -13,12 +14,13 @@ type Message = { _id: string; name: string; email: string; topic: string; messag
 const when = (value: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(value));
 
 export default function Inbox() {
-  const { data, error, reload } = useApiData<Message[]>("/contact");
   const [filter, setFilter] = useState<"new" | "all">("new");
+  const [page, setPage] = useState(1);
+  const { data, error, reload } = useApiData<{ items: Message[]; unread: number; all: number; meta: { page: number; totalPages: number } }>(`/contact?show=${filter}&page=${page}`);
   const [busy, setBusy] = useState<string | null>(null);
 
-  const unread = data?.filter((m) => m.status === "new").length ?? 0;
-  const shown = data ? (filter === "new" ? data.filter((m) => m.status === "new") : data) : [];
+  const unread = data?.unread ?? 0;
+  const shown = data?.items ?? [];
 
   const markRead = async (message: Message, quiet = false) => {
     if (message.status === "read") return;
@@ -41,7 +43,7 @@ export default function Inbox() {
           {(
             [
               ["new", `Unread${data ? ` (${unread})` : ""}`],
-              ["all", `All${data ? ` (${data.length})` : ""}`],
+              ["all", `All${data ? ` (${data.all})` : ""}`],
             ] as const
           ).map(([value, label]) => (
             <button
@@ -49,7 +51,10 @@ export default function Inbox() {
               type="button"
               role="tab"
               aria-selected={filter === value}
-              onClick={() => setFilter(value)}
+              onClick={() => {
+                setFilter(value);
+                setPage(1);
+              }}
               className={cn("rounded-full border px-4 py-1.5 text-sm", filter === value ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}
             >
               {label}
@@ -116,6 +121,7 @@ export default function Inbox() {
           })}
         </ul>
       )}
+      {data && <Pagination page={data.meta.page} pages={data.meta.totalPages} onChange={setPage} />}
     </div>
   );
 }

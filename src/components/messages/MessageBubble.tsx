@@ -1,6 +1,6 @@
 "use client";
 
-import { CornerUpLeft, MoreHorizontal, Pencil, SmilePlus, Undo2 } from "lucide-react";
+import { CornerUpLeft, Flag, MoreHorizontal, Pencil, SmilePlus, Undo2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -33,7 +33,7 @@ function Photos({ images }: { images: MessagePhoto[] }) {
   );
 }
 
-export type BubbleActions = { onReply: () => void; onReact: (emoji: string | null) => void; onEdit: () => void; onUnsend: () => void };
+export type BubbleActions = { onReply: () => void; onReact: (emoji: string | null) => void; onEdit: () => void; onUnsend: () => void; onReport?: () => void };
 
 // One message: quote, photos, work, text, reactions, and the small actions that appear on hover or tap.
 export default function MessageBubble({
@@ -107,7 +107,7 @@ export default function MessageBubble({
             <button type="button" onClick={actions.onReply} className="flex size-7 items-center justify-center rounded-full text-muted-foreground hover:bg-soft hover:text-foreground" aria-label="Reply">
               <CornerUpLeft className="size-4" />
             </button>
-            {(message.canEdit || message.canUnsend) && (
+            {(message.canEdit || message.canUnsend || (actions.onReport && !mine && !message.unsent)) && (
               <DropdownMenu>
                 <DropdownMenuTrigger className="flex size-7 items-center justify-center rounded-full text-muted-foreground hover:bg-soft hover:text-foreground" aria-label="More">
                   <MoreHorizontal className="size-4" />
@@ -121,6 +121,11 @@ export default function MessageBubble({
                   {message.canUnsend && (
                     <DropdownMenuItem onSelect={actions.onUnsend} className="text-destructive">
                       <Undo2 className="size-4" aria-hidden /> Unsend for everyone
+                    </DropdownMenuItem>
+                  )}
+                  {actions.onReport && !mine && !message.unsent && (
+                    <DropdownMenuItem onSelect={actions.onReport}>
+                      <Flag className="size-4" aria-hidden /> Report this message
                     </DropdownMenuItem>
                   )}
                 </DropdownMenuContent>

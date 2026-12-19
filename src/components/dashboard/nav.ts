@@ -1,25 +1,4 @@
-import {
-  BadgeCheck,
-  Building2,
-  Brush,
-  ChartColumn,
-  Flag,
-  FolderTree,
-  GalleryHorizontalEnd,
-  Heart,
-  ImagePlus,
-  Inbox,
-  Palette,
-  ReceiptText,
-  Star,
-  Settings,
-  Store,
-  TrendingUp,
-  UserRound,
-  Users,
-  WalletCards,
-  type LucideIcon,
-} from "lucide-react";
+import { BadgeCheck, Brush, Building2, ChartColumn, Flag, FolderTree, GalleryHorizontalEnd, Heart, ImagePlus, Inbox, Mail, Palette, ReceiptText, Settings, Star, Store, TrendingUp, UserRound, Users, WalletCards, type LucideIcon } from "lucide-react";
 import type { MyStudio } from "@/lib/studio";
 import type { Role } from "@/lib/types";
 
@@ -115,6 +94,7 @@ export const NAV: Record<Role, { title: string; groups: NavGroup[] }> = {
           { href: "/dashboard/admin/reviews", label: "Reviews", icon: Star, description: "Hide abusive or fake reviews." },
           { href: "/dashboard/admin/reports", label: "Reports", icon: Flag, description: "Content people reported for a closer look." },
           { href: "/dashboard/admin/messages", label: "Contact notes", icon: Inbox, description: "Notes sent through the contact page." },
+          { href: "/dashboard/admin/letters", label: "Letters", icon: Mail, description: "Who signed up for Letters from Khayal." },
         ],
       },
     ],

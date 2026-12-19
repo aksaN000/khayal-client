@@ -19,17 +19,28 @@ export default function ReportDialog({
   className,
   labelClassName,
   ownerId,
+  open: openFrom,
+  onOpenChange,
+  actAs,
 }: {
-  targetType: "post" | "comment" | "user" | "listing";
+  targetType: "post" | "comment" | "user" | "listing" | "message" | "collection";
   targetId: string;
   label?: string;
   className?: string;
   labelClassName?: string;
   ownerId?: string;
+  // opened from a menu elsewhere (a message's More menu): no button of its own
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  // the studio whose inbox the report comes from
+  actAs?: string | null;
 }) {
   const { requireLogin, userId } = useLoginGate();
   const studios = useMyStudios(Boolean(userId && ownerId));
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const controlled = openFrom !== undefined;
+  const open = controlled ? openFrom : ownOpen;
+  const setOpen = (next: boolean) => (controlled ? onOpenChange?.(next) : setOwnOpen(next));
   const [reason, setReason] = useState<string>("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -37,7 +48,7 @@ export default function ReportDialog({
   const submit = async () => {
     setBusy(true);
     try {
-      const result = await sendJson<null>("/reports", "POST", { targetType, targetId, reason, ...(note.trim() ? { note: note.trim() } : {}) });
+      const result = await sendJson<null>("/reports", "POST", { targetType, targetId, reason, ...(note.trim() ? { note: note.trim() } : {}) }, actAs);
       void result;
       toast.success("Thank you. Our team will look at it, usually within a day.");
       setOpen(false);
@@ -54,9 +65,11 @@ export default function ReportDialog({
 
   return (
     <>
-      <button type="button" onClick={() => requireLogin() && setOpen(true)} className={cn("flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground", className)}>
-        <Flag className="size-4" aria-hidden /> <span className={labelClassName}>{label}</span>
-      </button>
+      {!controlled && (
+        <button type="button" onClick={() => requireLogin() && setOpen(true)} className={cn("flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground", className)}>
+          <Flag className="size-4" aria-hidden /> <span className={labelClassName}>{label}</span>
+        </button>
+      )}
       <Dialog open={open} onOpenChange={(next) => !busy && setOpen(next)}>
         <DialogContent>
           <DialogHeader>

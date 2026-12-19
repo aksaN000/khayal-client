@@ -28,17 +28,17 @@ import { cn } from "@/lib/utils";
 type Report = {
   _id: string;
   reporter: { name: string };
-  targetType: "post" | "comment" | "user" | "listing" | "message";
+  targetType: "post" | "comment" | "user" | "listing" | "message" | "collection";
   reason: string;
   note: string;
-  snapshot: { text: string; image: string | null; authorId: string | null; authorName: string | null; link: string };
+  snapshot: { text: string; image: string | null; authorId: string | null; authorName: string | null; link: string; writerId?: string | null; writerName?: string | null };
   status: "open" | "actioned" | "dismissed";
-  action: "hidden" | "banned" | "dismissed" | null;
+  action: "hidden" | "banned" | "dismissed" | "restored" | null;
   createdAt: string;
   resolvedAt: string | null;
 };
 
-const TARGET: Record<Report["targetType"], string> = { post: "Post", comment: "Comment", user: "Profile", listing: "Work", message: "Message" };
+const TARGET: Record<Report["targetType"], string> = { post: "Post", comment: "Comment", user: "Profile", listing: "Work", message: "Message", collection: "Collection" };
 const reasonLabel = (value: string) => REPORT_REASONS.find((item) => item.value === value)?.label ?? value;
 
 export default function AdminReports() {
@@ -52,6 +52,17 @@ export default function AdminReports() {
     try {
       await sendJson(`/reports/${report._id}`, "PATCH", { action, ...(note ? { note } : {}) });
       toast.success(action === "dismiss" ? "Report dismissed" : action === "hide" ? "The content is hidden" : "The account is banned");
+      reload();
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+
+  // a hide can be undone: the work, post, comment or collection comes back as it was
+  const restore = async (report: Report) => {
+    try {
+      await sendJson(`/reports/${report._id}/restore`, "PATCH");
+      toast.success("It is back on view");
       reload();
     } catch (e) {
       toast.error((e as Error).message);
@@ -104,7 +115,7 @@ export default function AdminReports() {
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge tone="muted">{TARGET[report.targetType]}</StatusBadge>
                     <StatusBadge tone={report.status === "open" ? "warning" : report.status === "actioned" ? "danger" : "muted"}>
-                      {report.status === "open" ? reasonLabel(report.reason) : report.action === "hidden" ? "Hidden" : report.action === "banned" ? "Account banned" : "Dismissed"}
+                      {report.status === "open" ? reasonLabel(report.reason) : report.action === "hidden" ? "Hidden" : report.action === "restored" ? "Put back" : report.action === "banned" ? "Account banned" : "Dismissed"}
                     </StatusBadge>
                     <span className="text-xs text-muted-foreground">
                       Reported by {report.reporter.name} · {ago(report.createdAt)}
@@ -112,13 +123,25 @@ export default function AdminReports() {
                   </div>
                   <p className="text-sm text-muted-foreground">
                     By <span className="font-semibold text-foreground">{report.snapshot.authorName ?? "unknown"}</span>
+                    {report.snapshot.writerName && (
+                      <>
+                        , written by <span className="font-semibold text-foreground">{report.snapshot.writerName}</span> for the studio
+                      </>
+                    )}
                   </p>
                   <p className="line-clamp-4 whitespace-pre-line text-[15px] leading-relaxed">{report.snapshot.text || "(no text)"}</p>
                   {report.note && <p className="rounded-lg bg-soft px-3 py-2 text-sm">Reporter&rsquo;s note: {report.note}</p>}
                   <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <Link href={report.snapshot.link} target="_blank" className="flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm hover:bg-soft">
-                      Open <ExternalLink className="size-3.5" aria-hidden />
-                    </Link>
+                    {report.targetType !== "message" && (
+                      <Link href={report.snapshot.link} target="_blank" className="flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm hover:bg-soft">
+                        Open <ExternalLink className="size-3.5" aria-hidden />
+                      </Link>
+                    )}
+                    {report.action === "hidden" && report.targetType !== "message" && (
+                      <button type="button" onClick={() => restore(report)} className="rounded-full border px-4 py-1.5 text-sm hover:bg-soft">
+                        Put it back
+                      </button>
+                    )}
                     {report.status === "open" && (
                       <>
                         {report.targetType !== "user" && (
@@ -128,7 +151,7 @@ export default function AdminReports() {
                         )}
                         {report.snapshot.authorId && (
                           <button type="button" onClick={() => setBanning(report)} className="rounded-full border border-destructive/40 px-4 py-1.5 text-sm text-destructive hover:bg-destructive/5">
-                            Ban account
+                            {report.snapshot.writerName ? `Ban ${report.snapshot.writerName}` : "Ban account"}
                           </button>
                         )}
                         <button type="button" onClick={() => resolve(report, "dismiss")} className="rounded-full px-4 py-1.5 text-sm text-muted-foreground hover:text-foreground">
@@ -161,8 +184,12 @@ export default function AdminReports() {
       <AlertDialog open={Boolean(banning)} onOpenChange={(next) => !next && setBanning(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Ban {banning?.snapshot.authorName ?? "this account"}?</AlertDialogTitle>
-            <AlertDialogDescription>Their posts, comments and works are hidden and they cannot sign in to act. You can reactivate the account later from Users.</AlertDialogDescription>
+            <AlertDialogTitle>Ban {banning?.snapshot.writerName ?? banning?.snapshot.authorName ?? "this account"}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {banning?.snapshot.writerName
+                ? `${banning.snapshot.writerName} wrote it for ${banning.snapshot.authorName ?? "a studio"}. Only they are banned; the studio and the rest of its team carry on. You can reactivate the account later from Users.`
+                : "Their posts, comments and works are hidden and they cannot sign in to act. You can reactivate the account later from Users."}
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep the account</AlertDialogCancel>

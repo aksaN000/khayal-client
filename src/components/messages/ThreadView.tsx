@@ -134,6 +134,7 @@ export default function ThreadView({
     ? canIn(sellingStudios?.find((studio) => studio._id === actingStudio), "works")
     : (session?.user as { role?: string; sellerStatus?: string } | undefined)?.role === "seller" && (session?.user as { sellerStatus?: string }).sellerStatus === "approved";
   const [editing, setEditing] = useState<Message | null>(null);
+  const [reporting, setReporting] = useState<Message | null>(null);
   const [typing, setTyping] = useState<string | null>(null);
   const typingTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const lastTyped = useRef(0);
@@ -296,6 +297,7 @@ export default function ThreadView({
     onUnsend: () => {
       if (window.confirm("Unsend this message for everyone?")) act(sendJson<Message>(`/messages/${conversationId}/messages/${message.seq}`, "DELETE", undefined, actAs));
     },
+    onReport: () => setReporting(message),
   });
   const preview = (message: Message) => message.text || (message.images.length ? "Photo" : (message.work?.title ?? ""));
 
@@ -431,6 +433,13 @@ export default function ThreadView({
       ) : (
         <p className="border-t bg-card p-4 text-center text-sm text-muted-foreground">{thread.reason}</p>
       )}
+      <ReportDialog
+        targetType="message"
+        targetId={reporting?._id ?? ""}
+        open={Boolean(reporting)}
+        onOpenChange={(open) => !open && setReporting(null)}
+        actAs={actingStudio}
+      />
     </>
   );
 }

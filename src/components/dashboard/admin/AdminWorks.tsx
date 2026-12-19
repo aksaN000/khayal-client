@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Eye, Palette, Search, Star, Trash2, X } from "lucide-react";
+import { Check, Eye, EyeOff, Palette, Search, Star, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -11,16 +11,6 @@ import ReasonDialog from "@/components/dashboard/ReasonDialog";
 import { DetailList, DetailSheet, downloadCsv, rowProps, SortHeader, TableToolbar } from "@/components/dashboard/table";
 import { EmptyState, StatusBadge, type Tone } from "@/components/dashboard/ui";
 import Pagination from "@/components/Pagination";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { CONDITION_LABEL, type Listing, type ListingStatus, type Page, SORT_OPTIONS, sizeLabel, taka, thumbOf, availabilityLabel, typeLabel } from "@/lib/listing";
 import type { SiteState } from "@/lib/site";
 import { useApiData } from "@/lib/use-api-data";
@@ -68,7 +58,6 @@ export default function AdminWorks() {
   const [featuredChoice, setFeaturedChoice] = useState<SiteState["featuredFor"] | null>(null);
   const featuredFor = featuredChoice ?? site.data?.featuredFor ?? "always";
   const [rejecting, setRejecting] = useState<Listing | null>(null);
-  const [removing, setRemoving] = useState<Listing | null>(null);
   const [open, setOpen] = useState<Listing | null>(null);
   const day = (value: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
   const exportRows = () =>
@@ -237,14 +226,18 @@ export default function AdminWorks() {
                           <Star className={cn("size-4", work.isFeatured && "fill-primary text-primary")} />
                         </button>
                       )}
-                      <button
-                        type="button"
-                        aria-label={`Remove ${work.title}`}
-                        onClick={() => setRemoving(work)}
-                        className="flex size-9 items-center justify-center rounded-full text-destructive hover:bg-destructive/10"
-                      >
-                        <Trash2 className="size-4" />
-                      </button>
+                      {/* taking a live work down is a rejection with a reason: the artist is told and can fix it */}
+                      {work.status === "approved" && (
+                        <button
+                          type="button"
+                          aria-label={`Take down ${work.title}`}
+                          title="Take down, with a reason"
+                          onClick={() => setRejecting(work)}
+                          className="flex size-9 items-center justify-center rounded-full text-destructive hover:bg-destructive/10"
+                        >
+                          <EyeOff className="size-4" />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -358,38 +351,21 @@ export default function AdminWorks() {
 
       <ReasonDialog
         open={Boolean(rejecting)}
-        title={`Reject "${rejecting?.title ?? ""}"?`}
-        description="The artist sees your reason and can fix the work and send it again."
-        confirmLabel="Reject work"
+        title={rejecting?.status === "approved" ? `Take down "${rejecting.title}"?` : `Reject "${rejecting?.title ?? ""}"?`}
+        description={
+          rejecting?.status === "approved"
+            ? "It leaves Khayal at once. The artist sees your reason, can fix the work and send it again; orders already placed are kept."
+            : "The artist sees your reason and can fix the work and send it again."
+        }
+        confirmLabel={rejecting?.status === "approved" ? "Take down" : "Reject work"}
         onClose={() => setRejecting(null)}
         onConfirm={async (reason) => {
           const target = rejecting;
           if (!target) return;
-          await act(target, sendJson(`/listings/${target._id}/review`, "PATCH", { decision: "reject", reason }), "The work was rejected and the artist was told why");
+          await act(target, sendJson(`/listings/${target._id}/review`, "PATCH", { decision: "reject", reason }), target.status === "approved" ? "The work was taken down and the artist was told why" : "The work was rejected and the artist was told why");
           setRejecting(null);
         }}
       />
-      <AlertDialog open={Boolean(removing)} onOpenChange={(open) => !open && setRemoving(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Remove &ldquo;{removing?.title}&rdquo;?</AlertDialogTitle>
-            <AlertDialogDescription>Use this for works that break the rules. It disappears from Khayal; any order history is kept.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive text-white hover:bg-destructive/90"
-              onClick={async () => {
-                const target = removing;
-                if (target) await act(target, sendJson(`/listings/${target._id}`, "DELETE"), "The work was removed");
-                setRemoving(null);
-              }}
-            >
-              Remove
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }

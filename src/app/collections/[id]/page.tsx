@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import ArtworkCard from "@/components/art/ArtworkCard";
 import { Face } from "@/components/community/PostCard";
+import ReportDialog from "@/components/community/ReportDialog";
 import CollectionOwnerBar, { RemoveFromCollection } from "@/components/collections/CollectionOwnerBar";
 import ShareLink from "@/components/collections/ShareLink";
 import { ApiError } from "@/lib/api";
@@ -48,6 +49,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ id:
         <div className="flex flex-wrap items-center gap-3">
           {collection.public && <ShareLink title={collection.name} />}
           {collection.mine && <CollectionOwnerBar collection={collection} />}
+          {!collection.mine && collection.public && <ReportDialog targetType="collection" targetId={collection._id} ownerId={collection.owner._id} />}
         </div>
       </section>
       {collection.works.length === 0 ? (

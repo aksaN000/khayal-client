@@ -2,20 +2,26 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { apiFetch } from "@/lib/api";
 
 export default function NewsletterForm() {
   const [email, setEmail] = useState("");
   return (
     <form
       className="flex flex-col gap-2.5"
-      onSubmit={(event) => {
+      onSubmit={async (event) => {
         event.preventDefault();
         if (!/^\S+@\S+\.\S+$/.test(email)) {
           toast.error("Please enter a valid email address");
           return;
         }
-        setEmail("");
-        toast.success("Thank you. Letters from Khayal will reach you once a month.");
+        try {
+          await apiFetch("/newsletter", { method: "POST", body: JSON.stringify({ email }) });
+          setEmail("");
+          toast.success("Thank you. Letters from Khayal will reach you once a month.");
+        } catch (error) {
+          toast.error((error as Error).message);
+        }
       }}
     >
       <label htmlFor="letters" className="text-sm font-semibold">
