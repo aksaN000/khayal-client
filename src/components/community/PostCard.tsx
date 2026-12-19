@@ -219,7 +219,7 @@ export default function PostCard({ post: initial, onDeleted, onPinned, expanded 
           <Eye className="size-4" aria-hidden /> {post.views ?? 0}
           <span className="hidden sm:inline">view{post.views === 1 ? "" : "s"}</span>
         </span>
-        {!mine && <ReportDialog targetType="post" targetId={post._id} />}
+        {!mine && <ReportDialog targetType="post" targetId={post._id} ownerId={post.authorId} />}
       </div>
 
       {!showComments && post.topComment && (

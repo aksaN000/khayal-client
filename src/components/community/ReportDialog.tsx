@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { REPORT_REASONS } from "@/lib/community";
+import { useMyStudios } from "@/lib/studio";
 import { sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 import { useLoginGate } from "./useLoginGate";
@@ -27,6 +28,7 @@ export default function ReportDialog({
   ownerId?: string;
 }) {
   const { requireLogin, userId } = useLoginGate();
+  const studios = useMyStudios(Boolean(userId && ownerId));
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<string>("");
   const [note, setNote] = useState("");
@@ -48,7 +50,7 @@ export default function ReportDialog({
     }
   };
 
-  if (ownerId && userId === ownerId) return null;
+  if (ownerId && (userId === ownerId || studios?.some((studio) => studio._id === ownerId))) return null;
 
   return (
     <>

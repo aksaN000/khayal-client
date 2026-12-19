@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
 import { ago, type Comment } from "@/lib/community";
+import { canIn, useMyStudios } from "@/lib/studio";
 import { sendJson } from "@/lib/use-api";
 import { cn, initials } from "@/lib/utils";
 import ReportDialog from "./ReportDialog";
@@ -103,7 +104,7 @@ function Row({
               <Trash2 className="size-3.5" aria-hidden /> Delete
             </button>
           )}
-          {canReport && <ReportDialog targetType="comment" targetId={comment._id} className="text-xs" />}
+          {canReport && <ReportDialog targetType="comment" targetId={comment._id} ownerId={comment.authorId} className="text-xs" />}
         </div>
       </div>
     </li>
@@ -129,6 +130,11 @@ export default function Comments({
   const [items, setItems] = useState<Comment[] | null>(null);
   const [replyTo, setReplyTo] = useState<string | null>(null);
   const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin";
+  const myStudios = useMyStudios(Boolean(userId));
+  const studio = myStudios?.find((item) => item._id === ownerId && canIn(item, "posts"));
+  const mine = (authorId: string) => authorId === userId || authorId === studio?._id;
+  const [asStudio, setAsStudio] = useState(true);
+  const voice = studio && asStudio ? studio._id : undefined;
 
   const load = useCallback(() => {
     apiFetch<Comment[]>(`/comments?targetType=${targetType}&targetId=${targetId}`)
@@ -146,7 +152,7 @@ export default function Comments({
   const send = async (text: string, parentId: string | null) => {
     if (!requireLogin()) return false;
     try {
-      await sendJson("/comments", "POST", { targetType, targetId, text, ...(parentId ? { parentId } : {}) });
+      await sendJson("/comments", "POST", { targetType, targetId, text, ...(parentId ? { parentId } : {}) }, voice);
       setReplyTo(null);
       load();
       return true;
@@ -158,7 +164,7 @@ export default function Comments({
 
   const remove = async (comment: Comment) => {
     try {
-      await sendJson(`/comments/${comment._id}`, "DELETE");
+      await sendJson(`/comments/${comment._id}`, "DELETE", undefined, studio && comment.authorId === studio._id ? studio._id : undefined);
       toast.success("Comment deleted");
       load();
     } catch (error) {
@@ -171,6 +177,25 @@ export default function Comments({
 
   return (
     <section className="flex flex-col gap-5" aria-label="Comments">
+      {studio && (
+        <div className="-mb-2 flex items-center gap-2 text-xs text-muted-foreground" role="group" aria-label="Comment as">
+          <span>Comment as</span>
+          {[
+            { on: true, label: studio.name },
+            { on: false, label: "You" },
+          ].map((choice) => (
+            <button
+              key={choice.label}
+              type="button"
+              aria-pressed={asStudio === choice.on}
+              onClick={() => setAsStudio(choice.on)}
+              className={cn("rounded-full border px-2.5 py-1 transition-colors", asStudio === choice.on ? "border-primary bg-primary/10 text-primary" : "hover:text-foreground")}
+            >
+              {choice.label}
+            </button>
+          ))}
+        </div>
+      )}
       <Composer placeholder={placeholder} onSend={(text) => send(text, null)} />
       {items === null ? (
         <div className="h-16 animate-pulse rounded-lg bg-soft" />
@@ -184,8 +209,8 @@ export default function Comments({
                 <Row
                   comment={comment}
                   ownerLabel={ownerId && comment.authorId === ownerId ? ownerLabel : null}
-                  canDelete={comment.authorId === userId || isAdmin}
-                  canReport={Boolean(userId) && comment.authorId !== userId}
+                  canDelete={mine(comment.authorId) || isAdmin}
+                  canReport={Boolean(userId)}
                   onReply={() => requireLogin() && setReplyTo(replyTo === comment._id ? null : comment._id)}
                   onRemove={() => remove(comment)}
                 />
@@ -198,8 +223,8 @@ export default function Comments({
                       comment={reply}
                       nested
                       ownerLabel={ownerId && reply.authorId === ownerId ? ownerLabel : null}
-                      canDelete={reply.authorId === userId || isAdmin}
-                      canReport={Boolean(userId) && reply.authorId !== userId}
+                      canDelete={mine(reply.authorId) || isAdmin}
+                      canReport={Boolean(userId)}
                       onReply={() => undefined}
                       onRemove={() => remove(reply)}
                     />
