@@ -72,7 +72,7 @@ export default function AccountMenu({ user, onLogout }: { user: User; onLogout: 
               {!admin && <MenuLink href={`/people/${user.id}`} icon={UserRound} title="My profile" text="How others see you" />}
               {!admin && <MenuLink href="/messages" icon={MessageCircle} title="Messages" text="Conversations with artists and collectors" badge={unread} />}
               <MenuLink href={home} icon={LayoutDashboard} title="Dashboard" text={admin ? "Run Khayal" : "Your works, orders and settings"} />
-              {!admin && <MenuLink href={user.role === "seller" ? "/dashboard/seller/purchases" : "/dashboard/user/orders"} icon={Package} title="My orders" text="Works you collected" />}
+              {!admin && <MenuLink href="/dashboard/user/orders" icon={Package} title="My purchases" text="Works you collected" />}
             </MenuSection>
           )}
           {studios && studios.length > 0 && <IdentityChoices personal={personal} studios={studios} current={studio} />}

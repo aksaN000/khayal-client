@@ -79,9 +79,9 @@ export default function SuccessView() {
     return (
       <div className="flex flex-col items-center gap-4 py-24 text-center">
         <h1 className="text-4xl">We could not confirm this payment</h1>
-        <p className="max-w-md text-muted-foreground">{view.message} If money left your account, it is safe: open My orders, or contact us and we will sort it out.</p>
+        <p className="max-w-md text-muted-foreground">{view.message} If money left your account, it is safe: open My purchases, or contact us and we will sort it out.</p>
         <Link href="/dashboard/user/orders" className="rounded-full border px-6 py-2.5 font-semibold hover:bg-soft">
-          My orders
+          My purchases
         </Link>
       </div>
     );

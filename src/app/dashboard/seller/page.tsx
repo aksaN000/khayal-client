@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import SellerOverviewBody from "@/components/dashboard/seller/SellerOverviewBody";
+import PersonalOverview from "@/components/dashboard/PersonalOverview";
+import ShopSnapshot from "@/components/dashboard/seller/ShopSnapshot";
 import { currentUser } from "@/lib/require-role";
 
-export const metadata: Metadata = { title: "Artist dashboard" };
+export const metadata: Metadata = { title: "Dashboard" };
 
-export default async function SellerOverview({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
-  const [{ range = "30d" }, user] = await Promise.all([searchParams, currentUser("/dashboard/seller")]);
-  return <SellerOverviewBody range={range} base="/dashboard/seller" title={`Your shop, ${user.name.split(" ")[0]}`} />;
+export default async function ArtistOverview() {
+  const user = await currentUser("/dashboard/seller");
+  return <PersonalOverview name={user.name} side={() => <ShopSnapshot />} />;
 }

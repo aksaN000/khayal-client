@@ -11,10 +11,10 @@ import {
   Inbox,
   Palette,
   ReceiptText,
-  ShoppingBag,
   Star,
   Settings,
   Store,
+  TrendingUp,
   UserRound,
   Users,
   WalletCards,
@@ -26,19 +26,22 @@ import type { Role } from "@/lib/types";
 export type NavItem = { href: string; label: string; icon: LucideIcon; description: string };
 export type NavGroup = { label: string; items: NavItem[] };
 
+// Everyone collects, artists with a shop included, so this group and its pages are shared.
+const COLLECTING: NavGroup = {
+  label: "Collecting",
+  items: [
+    { href: "/dashboard/user/orders", label: "My purchases", icon: ReceiptText, description: "Every work you collected, from payment to your wall." },
+    { href: "/dashboard/user/wishlist", label: "Wishlist", icon: Heart, description: "Works you saved, with price drops and sold alerts." },
+    { href: "/dashboard/user/reviews", label: "My reviews", icon: Star, description: "Reviews you wrote for studios after delivery." },
+  ],
+};
+
 export const NAV: Record<Role, { title: string; groups: NavGroup[] }> = {
   user: {
     title: "Explorer",
     groups: [
-      { label: "Home", items: [{ href: "/dashboard/user", label: "Overview", icon: ChartColumn, description: "Your orders, saved works and reviews at a glance." }] },
-      {
-        label: "Collecting",
-        items: [
-          { href: "/dashboard/user/orders", label: "My orders", icon: ReceiptText, description: "Track every order from payment to your wall." },
-          { href: "/dashboard/user/wishlist", label: "Wishlist", icon: Heart, description: "Works you saved, with price drops and sold alerts." },
-          { href: "/dashboard/user/reviews", label: "My reviews", icon: Star, description: "Reviews you wrote for studios after delivery." },
-        ],
-      },
+      { label: "Home", items: [{ href: "/dashboard/user", label: "Overview", icon: ChartColumn, description: "Your purchases, saved works and reviews at a glance." }] },
+      COLLECTING,
       {
         label: "You",
         items: [
@@ -52,7 +55,7 @@ export const NAV: Record<Role, { title: string; groups: NavGroup[] }> = {
   seller: {
     title: "Artist",
     groups: [
-      { label: "Home", items: [{ href: "/dashboard/seller", label: "Overview", icon: ChartColumn, description: "Sales, views, reviews and what needs your attention." }] },
+      { label: "Home", items: [{ href: "/dashboard/seller", label: "Overview", icon: ChartColumn, description: "What you collected and saved, and your shop in brief." }] },
       {
         label: "Your works",
         items: [
@@ -62,12 +65,13 @@ export const NAV: Record<Role, { title: string; groups: NavGroup[] }> = {
         ],
       },
       {
-        label: "Money",
+        label: "Business",
         items: [
+          { href: "/dashboard/seller/business", label: "Business overview", icon: TrendingUp, description: "Sales, earnings, views and reviews over time." },
           { href: "/dashboard/seller/sales", label: "Sales", icon: WalletCards, description: "Orders for your works: ship them and follow each one." },
-          { href: "/dashboard/seller/purchases", label: "My purchases", icon: ShoppingBag, description: "Works you collected from other studios." },
         ],
       },
+      COLLECTING,
       {
         label: "You",
         items: [
@@ -155,7 +159,7 @@ export function studioNav(studio: Pick<MyStudio, "_id" | "name" | "permissions">
         : [],
     },
     { label: "Shows", items: can("shows") ? [{ href: `${base}/shows`, label: "Shows", icon: GalleryHorizontalEnd, description: "Shows the studio curates, online or at its own space." }] : [] },
-    { label: "Money", items: can("orders") ? [{ href: `${base}/sales`, label: "Orders", icon: WalletCards, description: "Orders for the studio's works: ship them and follow each one." }] : [] },
+    { label: "Business", items: can("orders") ? [{ href: `${base}/sales`, label: "Orders", icon: WalletCards, description: "Orders for the studio's works: ship them and follow each one." }] : [] },
     { label: "People", items: can("messages") ? [{ href: `${base}/inbox`, label: "Inbox", icon: Inbox, description: "Messages to the studio, shared with everyone who answers them." }] : [] },
     {
       label: "Studio",
