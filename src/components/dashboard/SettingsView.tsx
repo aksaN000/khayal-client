@@ -1,6 +1,16 @@
 "use client";
 
-import { Bell, Download, EyeOff, KeyRound, Lock, LogOut, Palette, ShieldBan, UserX } from "lucide-react";
+import {
+  Bell,
+  Download,
+  EyeOff,
+  KeyRound,
+  Lock,
+  LogOut,
+  Palette,
+  ShieldBan,
+  UserX,
+} from "lucide-react";
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -28,7 +38,13 @@ import { authedFetch, sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
 type Rule = "everyone" | "following" | "nobody";
-type NotifyKey = "follows" | "comments" | "appreciations" | "newWorks" | "reviews" | "messages";
+type NotifyKey =
+  | "follows"
+  | "comments"
+  | "appreciations"
+  | "newWorks"
+  | "reviews"
+  | "messages";
 export type SettingsUser = {
   _id: string;
   email: string;
@@ -42,6 +58,8 @@ export type SettingsUser = {
   notify?: Partial<Record<NotifyKey, boolean>>;
   followerCount?: number;
   followingCount?: number;
+  makesArt?: boolean;
+  role?: string;
 };
 
 const SECTIONS = [
@@ -53,16 +71,57 @@ const SECTIONS = [
   ["close", "Close account", UserX],
 ] as const;
 
-const NOTIFY: { key: NotifyKey; label: string; text: string; shop?: boolean }[] = [
-  { key: "follows", label: "New followers", text: "When someone starts following you." },
-  { key: "messages", label: "New conversations", text: "When someone writes to you for the first time. New messages in a conversation show on the messages icon." },
-  { key: "comments", label: "Comments and replies", text: "On your posts and works, and replies to your comments." },
-  { key: "appreciations", label: "Appreciations", text: "When someone appreciates your post or work." },
-  { key: "newWorks", label: "New works from people you follow", text: "When an artist you follow offers a new work." },
-  { key: "reviews", label: "New reviews", text: "When a collector reviews a work from your shop.", shop: true },
+const NOTIFY: {
+  key: NotifyKey;
+  label: string;
+  text: string;
+  explorerText?: string;
+  shop?: boolean;
+  artist?: boolean;
+}[] = [
+  {
+    key: "follows",
+    label: "New followers",
+    text: "When someone starts following you.",
+  },
+  {
+    key: "messages",
+    label: "New conversations",
+    text: "When someone writes to you for the first time. New messages in a conversation show on the messages icon.",
+  },
+  {
+    key: "comments",
+    label: "Comments and replies",
+    text: "On your posts and works, and replies to your comments.",
+    explorerText: "Replies to your comments.",
+  },
+  {
+    key: "appreciations",
+    label: "Appreciations",
+    text: "When someone appreciates your post or work.",
+    artist: true,
+  },
+  {
+    key: "newWorks",
+    label: "New works from people you follow",
+    text: "When an artist you follow offers a new work.",
+  },
+  {
+    key: "reviews",
+    label: "New reviews",
+    text: "When a collector reviews a work from your shop.",
+    shop: true,
+  },
 ];
 
-export default function SettingsView({ me, shopOwner }: { me: SettingsUser; shopOwner: boolean }) {
+export default function SettingsView({
+  me,
+  shopOwner,
+}: {
+  me: SettingsUser;
+  shopOwner: boolean;
+}) {
+  const artist = shopOwner || Boolean(me.makesArt) || me.role === "seller";
   const [state, setState] = useState({
     hidden: Boolean(me.hidden),
     followersPublic: me.followersPublic !== false,
@@ -71,11 +130,23 @@ export default function SettingsView({ me, shopOwner }: { me: SettingsUser; shop
     personalize: me.personalize !== false,
     commentsFrom: me.commentsFrom ?? "everyone",
     messagesFrom: me.messagesFrom ?? "everyone",
-    notify: { follows: true, comments: true, appreciations: true, newWorks: true, reviews: true, messages: true, ...me.notify },
+    notify: {
+      follows: true,
+      comments: true,
+      appreciations: true,
+      newWorks: true,
+      reviews: true,
+      messages: true,
+      ...me.notify,
+    },
   });
   const [confirmHide, setConfirmHide] = useState(false);
 
-  const save = async (patch: Record<string, unknown>, apply: () => void, message = "Saved") => {
+  const save = async (
+    patch: Record<string, unknown>,
+    apply: () => void,
+    message = "Saved",
+  ) => {
     const before = state;
     apply();
     try {
@@ -87,82 +158,162 @@ export default function SettingsView({ me, shopOwner }: { me: SettingsUser; shop
     }
   };
 
-  const toggle = (key: "followersPublic" | "followingPublic" | "showCity" | "personalize") => (value: boolean) => save({ [key]: value }, () => setState((s) => ({ ...s, [key]: value })));
+  const toggle =
+    (key: "followersPublic" | "followingPublic" | "showCity" | "personalize") =>
+    (value: boolean) =>
+      save({ [key]: value }, () => setState((s) => ({ ...s, [key]: value })));
 
   return (
     <div className="grid max-w-4xl gap-8 lg:grid-cols-[180px_1fr]">
-      <nav aria-label="Settings sections" className="flex gap-2 overflow-x-auto lg:sticky lg:top-24 lg:flex-col lg:self-start">
+      <nav
+        aria-label="Settings sections"
+        className="flex gap-2 overflow-x-auto lg:sticky lg:top-24 lg:flex-col lg:self-start"
+      >
         {SECTIONS.map(([id, label, Icon]) => (
-          <a key={id} href={`#${id}`} className="flex shrink-0 items-center gap-2 rounded-full px-3 py-2 text-sm text-muted-foreground hover:bg-soft hover:text-foreground">
+          <a
+            key={id}
+            href={`#${id}`}
+            className="flex shrink-0 items-center gap-2 rounded-full px-3 py-2 text-sm text-muted-foreground hover:bg-soft hover:text-foreground"
+          >
             <Icon className="size-4" aria-hidden /> {label}
           </a>
         ))}
       </nav>
 
       <div className="flex min-w-0 flex-col gap-8">
-        <Section id="privacy" title="Privacy" text="Choose what people can see and who can reach you.">
+        <Section
+          id="privacy"
+          title="Privacy"
+          text="Choose what people can see and who can reach you."
+        >
           <Row
             icon={<EyeOff className="size-4" aria-hidden />}
             label="Hidden profile"
             text={
               shopOwner
-                ? "A studio with an open shop stays visible so collectors can find it."
-                : "Nobody can see your profile, find you in search or follow you, and you cannot follow anyone. Your posts are hidden from others. Orders, reviews and comments you already left stay as they are."
+                ? "While your shop is open your profile stays visible, so collectors can find your works."
+                : "Nobody can see your profile, find you in search, follow you or start a conversation with you, and you cannot follow anyone or start new conversations. Your posts are hidden from others. Orders, reviews, comments and conversations you already have stay as they are."
             }
           >
             <Switch
               checked={state.hidden}
               disabled={shopOwner}
               aria-label="Hidden profile"
-              onCheckedChange={(value) => (value ? setConfirmHide(true) : save({ hidden: false }, () => setState((s) => ({ ...s, hidden: false })), "Your profile is visible again"))}
+              onCheckedChange={(value) =>
+                value
+                  ? setConfirmHide(true)
+                  : save(
+                      { hidden: false },
+                      () => setState((s) => ({ ...s, hidden: false })),
+                      "Your profile is visible again",
+                    )
+              }
             />
           </Row>
-          <Row label="Show who follows me" text="Off means only you can open your followers list. The number still shows.">
-            <Switch checked={state.followersPublic} onCheckedChange={toggle("followersPublic")} aria-label="Show who follows me" disabled={state.hidden} />
+          <Row
+            label="Show who follows me"
+            text="Off means only you can open your followers list. The number still shows."
+          >
+            <Switch
+              checked={state.followersPublic}
+              onCheckedChange={toggle("followersPublic")}
+              aria-label="Show who follows me"
+              disabled={state.hidden}
+            />
           </Row>
-          <Row label="Show who I follow" text="Off means only you can open the list of people you follow.">
-            <Switch checked={state.followingPublic} onCheckedChange={toggle("followingPublic")} aria-label="Show who I follow" disabled={state.hidden} />
+          <Row
+            label="Show who I follow"
+            text="Off means only you can open the list of people you follow."
+          >
+            <Switch
+              checked={state.followingPublic}
+              onCheckedChange={toggle("followingPublic")}
+              aria-label="Show who I follow"
+              disabled={state.hidden}
+            />
           </Row>
-          <Row label="Show my city" text="Your city appears on your profile and your posts.">
-            <Switch checked={state.showCity} onCheckedChange={toggle("showCity")} aria-label="Show my city" />
+          <Row
+            label="Show my city"
+            text="Your city appears on your profile and your posts."
+          >
+            <Switch
+              checked={state.showCity}
+              onCheckedChange={toggle("showCity")}
+              aria-label="Show my city"
+            />
           </Row>
           <Row
             label="Personalised suggestions"
             text="Order Discover and suggest artists from the works you save, buy and appreciate, the artists and kinds of posts you engage with, and who the people you follow follow. Nobody else sees this. Off shows what is popular instead."
           >
-            <Switch checked={state.personalize} onCheckedChange={toggle("personalize")} aria-label="Personalised suggestions" />
+            <Switch
+              checked={state.personalize}
+              onCheckedChange={toggle("personalize")}
+              aria-label="Personalised suggestions"
+            />
           </Row>
-          <Audience
-            label="Who can comment on my posts"
-            value={state.commentsFrom}
-            onChange={(value) => save({ commentsFrom: value }, () => setState((s) => ({ ...s, commentsFrom: value })))}
-            note="Questions on works for sale stay open to everyone, so collectors can always ask about a piece."
-          />
+          {artist && (
+            <Audience
+              label="Who can comment on my posts"
+              value={state.commentsFrom}
+              onChange={(value) =>
+                save({ commentsFrom: value }, () =>
+                  setState((s) => ({ ...s, commentsFrom: value })),
+                )
+              }
+              note="Questions on works for sale stay open to everyone, so collectors can always ask about a piece."
+            />
+          )}
           <Audience
             label="Who can message me"
             value={state.messagesFrom}
-            onChange={(value) => save({ messagesFrom: value }, () => setState((s) => ({ ...s, messagesFrom: value })))}
+            onChange={(value) =>
+              save({ messagesFrom: value }, () =>
+                setState((s) => ({ ...s, messagesFrom: value })),
+              )
+            }
             note="This applies to new conversations. People can always ask you about one of your works, and conversations you already have carry on."
           />
         </Section>
 
-        <Section id="notifications" title="Notifications" text="Choose what lands in your bell. Orders, payments, refunds and decisions about your account always reach you.">
-          {NOTIFY.filter((item) => !item.shop || shopOwner).map((item) => (
-            <Row key={item.key} label={item.label} text={item.text}>
+        <Section
+          id="notifications"
+          title="Notifications"
+          text="Choose what lands in your bell. Orders, payments, refunds and decisions about your account always reach you."
+        >
+          {NOTIFY.filter(
+            (item) => (!item.shop || shopOwner) && (!item.artist || artist),
+          ).map((item) => (
+            <Row key={item.key} label={item.label} text={!artist && item.explorerText ? item.explorerText : item.text}>
               <Switch
                 checked={state.notify[item.key] !== false}
                 aria-label={item.label}
-                onCheckedChange={(value) => save({ notify: { [item.key]: value } }, () => setState((s) => ({ ...s, notify: { ...s.notify, [item.key]: value } })))}
+                onCheckedChange={(value) =>
+                  save({ notify: { [item.key]: value } }, () =>
+                    setState((s) => ({
+                      ...s,
+                      notify: { ...s.notify, [item.key]: value },
+                    })),
+                  )
+                }
               />
             </Row>
           ))}
         </Section>
 
-        <Section id="blocked" title="Blocked accounts" text="Blocked people cannot see your profile or posts, follow you or comment on your posts. They are not told.">
+        <Section
+          id="blocked"
+          title="Blocked accounts"
+          text="Blocked people cannot see your profile or posts, follow you, message you or comment on your posts. They are not told."
+        >
           <BlockedList />
         </Section>
 
-        <Section id="account" title="Account" text={`Signed in as ${me.email}.`}>
+        <Section
+          id="account"
+          title="Account"
+          text={`Signed in as ${me.email}.`}
+        >
           <PasswordForm />
           <div className="flex flex-wrap gap-3 border-t pt-5">
             <Button
@@ -170,26 +321,42 @@ export default function SettingsView({ me, shopOwner }: { me: SettingsUser; shop
               className="rounded-full"
               onClick={async () => {
                 const result = await authClient.revokeOtherSessions();
-                if (result.error) toast.error(result.error.message ?? "Could not sign out other devices");
+                if (result.error)
+                  toast.error(
+                    result.error.message ?? "Could not sign out other devices",
+                  );
                 else toast.success("Signed out on every other device");
               }}
             >
               <LogOut className="size-4" aria-hidden /> Sign out other devices
             </Button>
-            <Button variant="outline" className="rounded-full" onClick={download}>
+            <Button
+              variant="outline"
+              className="rounded-full"
+              onClick={download}
+            >
               <Download className="size-4" aria-hidden /> Download my data
             </Button>
           </div>
           <p className="text-sm text-muted-foreground">
-            Your download is a JSON file with your profile, posts, comments, follows, orders, reviews and applications.
+            Your download is a JSON file with your profile, posts, comments,
+            follows, orders, reviews and applications.
           </p>
         </Section>
 
-        <Section id="appearance" title="Appearance" text="Your theme is saved on this device.">
+        <Section
+          id="appearance"
+          title="Appearance"
+          text="Your theme is saved on this device."
+        >
           <ThemeGrid />
         </Section>
 
-        <Section id="close" title="Close account" text="Closing your account removes it for good. It cannot be undone.">
+        <Section
+          id="close"
+          title="Close account"
+          text="Closing your account removes it for good. It cannot be undone."
+        >
           <CloseAccount shopOwner={shopOwner} />
         </Section>
       </div>
@@ -199,13 +366,27 @@ export default function SettingsView({ me, shopOwner }: { me: SettingsUser; shop
           <AlertDialogHeader>
             <AlertDialogTitle>Hide your profile?</AlertDialogTitle>
             <AlertDialogDescription>
-              Your {me.followerCount ?? 0} follower{me.followerCount === 1 ? "" : "s"} and the {me.followingCount ?? 0} {me.followingCount === 1 ? "person" : "people"} you follow will be removed, and
-              nobody will be able to find or follow you. Turning it off later does not bring those follows back.
+              Your {me.followerCount ?? 0} follower
+              {me.followerCount === 1 ? "" : "s"} and the{" "}
+              {me.followingCount ?? 0}{" "}
+              {me.followingCount === 1 ? "person" : "people"} you follow will be
+              removed, and nobody will be able to find or follow you. Turning it
+              off later does not bring those follows back.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep visible</AlertDialogCancel>
-            <AlertDialogAction onClick={() => save({ hidden: true }, () => setState((s) => ({ ...s, hidden: true })), "Your profile is hidden")}>Hide my profile</AlertDialogAction>
+            <AlertDialogAction
+              onClick={() =>
+                save(
+                  { hidden: true },
+                  () => setState((s) => ({ ...s, hidden: true })),
+                  "Your profile is hidden",
+                )
+              }
+            >
+              Hide my profile
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -216,7 +397,9 @@ export default function SettingsView({ me, shopOwner }: { me: SettingsUser; shop
 async function download() {
   try {
     const data = await authedFetch<unknown>("/users/me/export");
-    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+    );
     const link = document.createElement("a");
     link.href = url;
     link.download = `khayal-data-${new Date().toISOString().slice(0, 10)}.json`;
@@ -227,9 +410,22 @@ async function download() {
   }
 }
 
-function Section({ id, title, text, children }: { id: string; title: string; text: string; children: React.ReactNode }) {
+function Section({
+  id,
+  title,
+  text,
+  children,
+}: {
+  id: string;
+  title: string;
+  text: string;
+  children: React.ReactNode;
+}) {
   return (
-    <section id={id} className="flex scroll-mt-24 flex-col gap-5 border bg-card p-6 sm:p-8">
+    <section
+      id={id}
+      className="flex scroll-mt-24 flex-col gap-5 border bg-card p-6 sm:p-8"
+    >
       <div>
         <h2 className="text-2xl">{title}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{text}</p>
@@ -245,11 +441,25 @@ const RULES: [Rule, string][] = [
   ["nobody", "No one"],
 ];
 
-function Audience({ label, value, onChange, note }: { label: string; value: Rule; onChange: (value: Rule) => void; note: string }) {
+function Audience({
+  label,
+  value,
+  onChange,
+  note,
+}: {
+  label: string;
+  value: Rule;
+  onChange: (value: Rule) => void;
+  note: string;
+}) {
   return (
     <div className="flex flex-col gap-3 border-t pt-5">
       <p className="font-semibold">{label}</p>
-      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={label}>
+      <div
+        className="flex flex-wrap gap-2"
+        role="radiogroup"
+        aria-label={label}
+      >
         {RULES.map(([rule, text]) => (
           <button
             key={rule}
@@ -257,7 +467,12 @@ function Audience({ label, value, onChange, note }: { label: string; value: Rule
             role="radio"
             aria-checked={value === rule}
             onClick={() => onChange(rule)}
-            className={cn("rounded-full border px-4 py-1.5 text-sm", value === rule ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}
+            className={cn(
+              "rounded-full border px-4 py-1.5 text-sm",
+              value === rule
+                ? "border-foreground bg-foreground text-background"
+                : "hover:border-foreground/40",
+            )}
           >
             {text}
           </button>
@@ -268,7 +483,17 @@ function Audience({ label, value, onChange, note }: { label: string; value: Rule
   );
 }
 
-function Row({ icon, label, text, children }: { icon?: React.ReactNode; label: string; text: string; children: React.ReactNode }) {
+function Row({
+  icon,
+  label,
+  text,
+  children,
+}: {
+  icon?: React.ReactNode;
+  label: string;
+  text: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="flex items-start justify-between gap-6 border-t pt-5 first:border-0 first:pt-0">
       <div>
@@ -291,7 +516,13 @@ function BlockedList() {
       .catch(() => setPeople([]));
   }, []);
   if (!people) return <div className="h-16 animate-pulse bg-soft" />;
-  if (people.length === 0) return <p className="text-sm text-muted-foreground">You have not blocked anyone. You can block someone from the menu on their profile.</p>;
+  if (people.length === 0)
+    return (
+      <p className="text-sm text-muted-foreground">
+        You have not blocked anyone. You can block someone from the menu on
+        their profile.
+      </p>
+    );
   return (
     <div className="flex flex-col">
       {people.map((person) => (
@@ -299,22 +530,24 @@ function BlockedList() {
           key={person._id}
           person={person}
           action={
-          <Button
-            variant="outline"
-            size="sm"
-            className="rounded-full"
-            onClick={async () => {
-              try {
-                await sendJson(`/users/${person._id}/block`, "DELETE");
-                setPeople((list) => (list ?? []).filter((p) => p._id !== person._id));
-                toast.success(`${person.name} is unblocked`);
-              } catch (error) {
-                toast.error((error as Error).message);
-              }
-            }}
-          >
-            Unblock
-          </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-full"
+              onClick={async () => {
+                try {
+                  await sendJson(`/users/${person._id}/block`, "DELETE");
+                  setPeople((list) =>
+                    (list ?? []).filter((p) => p._id !== person._id),
+                  );
+                  toast.success(`${person.name} is unblocked`);
+                } catch (error) {
+                  toast.error((error as Error).message);
+                }
+              }}
+            >
+              Unblock
+            </Button>
           }
         />
       ))}
@@ -347,10 +580,16 @@ function CloseAccount({ shopOwner }: { shopOwner: boolean }) {
     setBusy(false);
     if (result.error) {
       const expired = result.error.code === "SESSION_EXPIRED";
-      toast.error(expired ? "For your safety, enter your password, or sign out and sign in again, then try once more." : (result.error.message ?? "Your account could not be closed"));
+      toast.error(
+        expired
+          ? "For your safety, enter your password, or sign out and sign in again, then try once more."
+          : (result.error.message ?? "Your account could not be closed"),
+      );
       return;
     }
-    toast.success("Your account is closed. Thank you for spending time on Khayal.");
+    toast.success(
+      "Your account is closed. Thank you for spending time on Khayal.",
+    );
     clearClientSession();
     router.push("/");
     router.refresh();
@@ -359,12 +598,31 @@ function CloseAccount({ shopOwner }: { shopOwner: boolean }) {
   return (
     <>
       <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm text-muted-foreground">
-        <li>Your profile, posts, comments, appreciations, follows, saved works and notifications are deleted.</li>
-        <li>Orders you placed stay with the artist for their records, with your name and address removed. Your reviews stay as &ldquo;Former collector&rdquo;.</li>
-        <li>You can download your data first from the Account section above.</li>
-        {shopOwner && <li>Your shop is open, so write to us from the Contact page first. We will help you close it and look after your works and orders.</li>}
+        <li>
+          Your profile, posts, comments, appreciations, follows, saved works and
+          notifications are deleted.
+        </li>
+        <li>
+          Orders you placed stay with the artist for their records, with your
+          name and address removed. Your reviews stay as &ldquo;Former
+          collector&rdquo;.
+        </li>
+        <li>
+          You can download your data first from the Account section above.
+        </li>
+        {shopOwner && (
+          <li>
+            Your shop is open, so write to us from the Contact page first. We
+            will help you close it and look after your works and orders.
+          </li>
+        )}
       </ul>
-      <Button variant="outline" className="w-fit rounded-full border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive" disabled={shopOwner} onClick={() => reset(true)}>
+      <Button
+        variant="outline"
+        className="w-fit rounded-full border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+        disabled={shopOwner}
+        onClick={() => reset(true)}
+      >
         <UserX className="size-4" aria-hidden /> Close my account
       </Button>
 
@@ -374,23 +632,44 @@ function CloseAccount({ shopOwner }: { shopOwner: boolean }) {
             <AlertDialogHeader>
               <AlertDialogTitle>Close your account?</AlertDialogTitle>
               <AlertDialogDescription>
-                This removes your profile and everything you shared. If you have an order on its way, we will ask you to wait until it arrives.
+                This removes your profile and everything you shared. If you have
+                an order on its way, we will ask you to wait until it arrives.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <div className="flex flex-col gap-2">
               <Label htmlFor="close-password">Your password</Label>
-              <Input id="close-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-              <p className="text-xs text-muted-foreground">Signed in with Google? Leave this empty.</p>
+              <Input
+                id="close-password"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">
+                Signed in with Google? Leave this empty.
+              </p>
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="close-confirm">
-                Type <span className="font-mono">{CONFIRM_WORD}</span> to confirm
+                Type <span className="font-mono">{CONFIRM_WORD}</span> to
+                confirm
               </Label>
-              <Input id="close-confirm" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} />
+              <Input
+                id="close-confirm"
+                autoComplete="off"
+                value={typed}
+                onChange={(e) => setTyped(e.target.value)}
+              />
             </div>
             <AlertDialogFooter>
-              <AlertDialogCancel type="button">Keep my account</AlertDialogCancel>
-              <Button type="submit" className="bg-destructive text-white hover:bg-destructive/90" disabled={busy || typed.trim().toLowerCase() !== CONFIRM_WORD}>
+              <AlertDialogCancel type="button">
+                Keep my account
+              </AlertDialogCancel>
+              <Button
+                type="submit"
+                className="bg-destructive text-white hover:bg-destructive/90"
+                disabled={busy || typed.trim().toLowerCase() !== CONFIRM_WORD}
+              >
                 {busy ? "Closing..." : "Close account"}
               </Button>
             </AlertDialogFooter>
@@ -406,13 +685,19 @@ function PasswordForm() {
   const [next, setNext] = useState("");
   const [others, setOthers] = useState(true);
   const [busy, setBusy] = useState(false);
-  const weak = next.length > 0 && (next.length < 6 || !/[A-Z]/.test(next) || !/[a-z]/.test(next));
+  const weak =
+    next.length > 0 &&
+    (next.length < 6 || !/[A-Z]/.test(next) || !/[a-z]/.test(next));
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (weak || !current || !next) return;
     setBusy(true);
-    const result = await authClient.changePassword({ currentPassword: current, newPassword: next, revokeOtherSessions: others });
+    const result = await authClient.changePassword({
+      currentPassword: current,
+      newPassword: next,
+      revokeOtherSessions: others,
+    });
     setBusy(false);
     if (result.error) {
       toast.error(result.error.message ?? "Your password could not be changed");
@@ -427,18 +712,44 @@ function PasswordForm() {
     <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
       <div className="flex flex-col gap-2">
         <Label htmlFor="current-password">Current password</Label>
-        <Input id="current-password" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
+        <Input
+          id="current-password"
+          type="password"
+          autoComplete="current-password"
+          value={current}
+          onChange={(e) => setCurrent(e.target.value)}
+        />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="new-password">New password</Label>
-        <Input id="new-password" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} aria-invalid={weak} />
-        {weak && <p className="text-xs text-destructive">At least 6 characters with an uppercase and a lowercase letter.</p>}
+        <Input
+          id="new-password"
+          type="password"
+          autoComplete="new-password"
+          value={next}
+          onChange={(e) => setNext(e.target.value)}
+          aria-invalid={weak}
+        />
+        {weak && (
+          <p className="text-xs text-destructive">
+            At least 6 characters with an uppercase and a lowercase letter.
+          </p>
+        )}
       </div>
       <label className="flex items-center gap-2 text-sm text-muted-foreground sm:col-span-2">
-        <input type="checkbox" checked={others} onChange={(e) => setOthers(e.target.checked)} className="size-4 accent-[var(--primary)]" />
+        <input
+          type="checkbox"
+          checked={others}
+          onChange={(e) => setOthers(e.target.checked)}
+          className="size-4 accent-[var(--primary)]"
+        />
         Sign out of other devices too
       </label>
-      <Button type="submit" className="w-fit rounded-full" disabled={busy || weak || !current || !next}>
+      <Button
+        type="submit"
+        className="w-fit rounded-full"
+        disabled={busy || weak || !current || !next}
+      >
         {busy ? "Changing..." : "Change password"}
       </Button>
     </form>
@@ -460,13 +771,29 @@ function ThemeGrid() {
           type="button"
           onClick={() => setTheme(item.key)}
           aria-pressed={mounted && theme === item.key}
-          className={cn("overflow-hidden rounded-xl border text-left transition-colors", mounted && theme === item.key ? "border-primary ring-2 ring-primary/30" : "hover:border-foreground/30")}
+          className={cn(
+            "overflow-hidden rounded-xl border text-left transition-colors",
+            mounted && theme === item.key
+              ? "border-primary ring-2 ring-primary/30"
+              : "hover:border-foreground/30",
+          )}
         >
-          <span className="flex h-14 items-end gap-1.5 p-2.5" style={{ background: item.swatch.bg }}>
-            <span className="h-6 flex-1 rounded" style={{ background: item.swatch.surface }} />
-            <span className="size-6 rounded-full" style={{ background: item.swatch.accent }} />
+          <span
+            className="flex h-14 items-end gap-1.5 p-2.5"
+            style={{ background: item.swatch.bg }}
+          >
+            <span
+              className="h-6 flex-1 rounded"
+              style={{ background: item.swatch.surface }}
+            />
+            <span
+              className="size-6 rounded-full"
+              style={{ background: item.swatch.accent }}
+            />
           </span>
-          <span className="block px-3 py-2 text-sm font-semibold">{item.name}</span>
+          <span className="block px-3 py-2 text-sm font-semibold">
+            {item.name}
+          </span>
         </button>
       ))}
     </div>
