@@ -26,6 +26,7 @@ import { clearClientSession } from "@/lib/client-session";
 import Logo from "./Logo";
 import MessagesLink from "./MessagesLink";
 import { useUnreadMessages } from "@/lib/messages";
+import { useMyStudios } from "@/lib/studio";
 import ThemePicker from "./ThemePicker";
 
 const LINKS = [
@@ -100,6 +101,7 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const user = session?.user as SessionUser | undefined;
   const unreadMessages = useUnreadMessages();
+  const studios = useMyStudios(Boolean(user) && user?.role !== "admin");
 
   const logout = async () => {
     await signOut();
@@ -155,13 +157,13 @@ export default function Navbar() {
                     </Link>
                   </DropdownMenuItem>
                 )}
-                {user.role === "seller" && user.sellerStatus === "approved" && (user as { businessName?: string | null }).businessName && (
-                  <DropdownMenuItem asChild>
-                    <Link href={`/artists/${user.id}`}>
-                      <Store /> My studio page
+                {studios?.map((studio) => (
+                  <DropdownMenuItem key={studio._id} asChild>
+                    <Link href={`/dashboard/studio/${studio._id}`}>
+                      <Store /> <span className="truncate">{studio.name}</span>
                     </Link>
                   </DropdownMenuItem>
-                )}
+                ))}
                 {user.role !== "admin" && (
                   <DropdownMenuItem asChild>
                     <Link href="/messages">

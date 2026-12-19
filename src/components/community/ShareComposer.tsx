@@ -12,7 +12,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { BUILT_IN_KINDS, kindName, POST_KIND_LABEL, type Post, type PostKind } from "@/lib/community";
 import type { Listing, ListingImage, Page } from "@/lib/listing";
+import { canIn, useMyStudios } from "@/lib/studio";
 import { authedFetch, sendJson } from "@/lib/use-api";
+import { actAsHeader } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
 import PostCard from "./PostCard";
 import { useKindSuggestions } from "./useKindSuggestions";
@@ -37,12 +39,12 @@ type Props = {
   isArtist: boolean;
   verified: boolean;
   canPost: boolean;
-  studioName: string | null;
   onPosted: (post: Post) => void;
 };
 
-export default function ShareComposer({ open, onOpenChange, isArtist, verified, canPost, studioName, onPosted }: Props) {
+export default function ShareComposer({ open, onOpenChange, isArtist, verified, canPost, onPosted }: Props) {
   const { session } = useLoginGate();
+  const postable = (useMyStudios(Boolean(session)) ?? []).filter((studio) => canIn(studio, "posts"));
   const [initial] = useState(readDraft);
   const [restoredNote, setRestoredNote] = useState(Boolean(initial));
   const [alts, setAlts] = useState<string[]>(initial?.alts ?? []);
@@ -58,20 +60,20 @@ export default function ShareComposer({ open, onOpenChange, isArtist, verified, 
   const cleanKind = customKind.trim().replace(/\s+/g, " ").toLowerCase();
   const [works, setWorks] = useState<Listing[]>([]);
   const [busy, setBusy] = useState(false);
-  const [chosenAs, setPostAs] = useState<"self" | "studio" | null>(null);
-  const postAs = chosenAs ?? (studioName ? "studio" : "self");
-  const asStudio = Boolean(studioName) && postAs === "studio";
+  const [postAs, setPostAs] = useState<string>("self");
+  const studio = postable.find((item) => item._id === postAs) ?? null;
+  const asStudio = Boolean(studio);
 
   useEffect(() => {
-    if (!open || !isArtist || !canPost) return;
+    if (!open || (!isArtist && !studio) || !canPost) return;
     let active = true;
-    authedFetch<Page<Listing>>("/listings/mine?status=approved&limit=48")
+    authedFetch<Page<Listing>>("/listings/mine?status=approved&limit=48", studio ? { headers: actAsHeader(studio._id) } : {})
       .then((page) => active && setWorks(page.items))
-      .catch(() => null);
+      .catch(() => active && setWorks([]));
     return () => {
       active = false;
     };
-  }, [open, isArtist, canPost]);
+  }, [open, isArtist, canPost, studio]);
 
   useEffect(() => {
     const draft: Draft = { kind, customKind, images, labels, alts, caption, linked };
@@ -107,7 +109,7 @@ export default function ShareComposer({ open, onOpenChange, isArtist, verified, 
   const submit = async () => {
     setBusy(true);
     try {
-      const post = await sendJson<Post>("/posts", "POST", {
+      const post = await authedFetch<Post>("/posts", { method: "POST", headers: studio ? actAsHeader(studio._id) : {}, body: JSON.stringify({
         kind,
         ...(kind === "other" ? { customKind: cleanKind } : {}),
         caption: caption.trim(),
@@ -121,7 +123,7 @@ export default function ShareComposer({ open, onOpenChange, isArtist, verified, 
         })),
         postAs: asStudio ? "studio" : "self",
         ...(linked ? { linkedListingId: linked } : {}),
-      });
+      }) });
       toast.success("Shared with your followers");
       onPosted(post);
       reset();
@@ -167,20 +169,21 @@ export default function ShareComposer({ open, onOpenChange, isArtist, verified, 
               <DialogTitle>Share with Khayal</DialogTitle>
               <DialogDescription>A thought, work in progress, a sketch, a finished piece or an exhibition you visited. Sharing needs no approval and nothing is for sale.</DialogDescription>
             </DialogHeader>
-            {studioName && session && (
+            {postable.length > 0 && session && (
               <div className="grid min-w-0 grid-cols-2 gap-2" role="radiogroup" aria-label="Post as">
-                {(
-                  [
-                    ["studio", studioName, "Studio", Store],
-                    ["self", session.user.name, "Yourself", Brush],
-                  ] as const
-                ).map(([value, name, hint, Icon]) => (
+                {[
+                  ["self", session.user.name, "Yourself", Brush] as const,
+                  ...postable.map((item) => [item._id, item.name, "Studio", Store] as const),
+                ].map(([value, name, hint, Icon]) => (
                   <button
                     key={value}
                     type="button"
                     role="radio"
                     aria-checked={postAs === value}
-                    onClick={() => setPostAs(value)}
+                    onClick={() => {
+                      setPostAs(value);
+                      setLinked("");
+                    }}
                     className={cn("flex min-w-0 items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left", postAs === value ? "border-primary bg-primary/5" : "hover:border-foreground/30")}
                   >
                     <Icon className="size-4 shrink-0 text-primary" aria-hidden />
@@ -319,7 +322,7 @@ export default function ShareComposer({ open, onOpenChange, isArtist, verified, 
                   post={{
                     _id: "preview",
                     authorId: session.user.id,
-                    author: { id: session.user.id, name: asStudio && studioName ? studioName : session.user.name, image: session.user.image ?? null, businessName: asStudio ? studioName : null, isArtist: verified, type: asStudio ? "studio" : "artist", city: null },
+                    author: { id: studio?._id ?? session.user.id, name: studio?.name ?? session.user.name, image: studio ? studio.image : (session.user.image ?? null), businessName: studio?.name ?? null, isArtist: verified || asStudio, type: asStudio ? "studio" : "artist", city: null },
                     kind,
                     customKind: kind === "other" ? cleanKind : null,
                     caption: caption.trim(),

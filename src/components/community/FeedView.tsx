@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { BUILT_IN_KINDS, type FeedItem, kindName, POST_KIND_LABEL, type Post, type PostKind } from "@/lib/community";
 import { useLiveVersion } from "@/lib/live-state";
+import { canIn, useMyStudios } from "@/lib/studio";
 import { askRubai } from "@/lib/rubai";
 import { authedFetch } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
@@ -31,7 +32,8 @@ export default function FeedView() {
   const followVersion = useLiveVersion();
   const user = session?.user as { id: string; name: string; image?: string | null; role?: string; sellerStatus?: string | null; businessName?: string | null; makesArt?: boolean | null; artistVerified?: boolean | null } | undefined;
   const isArtist = user?.role === "seller" && user.sellerStatus === "approved";
-  const canPost = Boolean(user && (user.role === "seller" || user.sellerStatus || user.makesArt));
+  const postsForStudio = (useMyStudios(Boolean(user)) ?? []).some((studio) => canIn(studio, "posts"));
+  const canPost = Boolean(user && (user.role === "seller" || user.sellerStatus || user.makesArt || postsForStudio));
   const [tab, setTab] = useState<"following" | "discover" | null>(null);
   const [items, setItems] = useState<FeedItem[] | null>(null);
   const [cursor, setCursor] = useState<{ before?: string | null; page?: number | null }>({});
@@ -392,7 +394,7 @@ export default function FeedView() {
         </blockquote>
       </aside>
 
-      <ShareComposer open={composer} onOpenChange={setComposer} isArtist={isArtist} verified={isArtist || Boolean(user?.artistVerified)} canPost={canPost} studioName={isArtist ? (user?.businessName ?? null) : null} onPosted={(post: Post) => setItems((current) => [{ type: "post", at: post.createdAt, post }, ...(current ?? [])])} />
+      <ShareComposer open={composer} onOpenChange={setComposer} isArtist={isArtist} verified={isArtist || Boolean(user?.artistVerified)} canPost={canPost} onPosted={(post: Post) => setItems((current) => [{ type: "post", at: post.createdAt, post }, ...(current ?? [])])} />
     </div>
   );
 }

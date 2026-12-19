@@ -4,7 +4,7 @@ import { DEMO_ACCOUNTS } from "../src/lib/auth-errors";
 
 const ACCOUNTS = [
   { ...DEMO_ACCOUNTS.user, name: "Nusrat Jahan", role: "user", sellerStatus: null, city: "Dhaka", address: "House 12, Road 4, Dhanmondi, Dhaka" },
-  { ...DEMO_ACCOUNTS.seller, name: "Tahmina Rahman", role: "seller", sellerStatus: "approved", city: "Rajshahi", address: "Rong Atelier, Shaheb Bazar, Rajshahi" },
+  { ...DEMO_ACCOUNTS.seller, name: "Tahmina Rahman", role: "user", sellerStatus: null, city: "Rajshahi", address: "Rong Atelier, Shaheb Bazar, Rajshahi" },
   {
     email: process.env.ADMIN_EMAIL ?? "",
     password: process.env.ADMIN_PASSWORD ?? "",
