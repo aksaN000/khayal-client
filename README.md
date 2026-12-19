@@ -77,12 +77,12 @@ The login page has three one-click demo accounts: Nusrat, an explorer who collec
 
 **Collecting**
 - Checkout holds a work for 30 minutes. Payment is confirmed on the server (Stripe test mode: card 4242 4242 4242 4242, any future date, any CVC).
-- The artist ships with a photo of the packed parcel. An order that is not shipped within 5 days is cancelled and refunded automatically. Problems can be reported with photos within 48 hours of delivery, and the team decides after hearing both sides.
+- The artist ships with a photo of the packed parcel, which the buyer sees with the order. An order that is not shipped within 5 days is cancelled and refunded automatically. Problems can be reported with photos within 48 hours of delivery, and the team decides after hearing both sides.
 - Reviews come only from people who received the work.
 
 **Rubai**, the assistant, finds works by mood, room, light and budget (text and image embeddings), or by a photo you show it (a room, a sunset, a fabric; made small in the browser and never saved), and answers questions about how the site works, with links to the right page.
 
-**Roles:** explorer, artist (an explorer with "I make art" on), shop owner (an artist with an approved shop under their own name), studio member (with the rights of their role) and admin. Admins review works, applications, show proposals, reports and reviews, curate shows, feature works on the home page (and choose whether a feature lasts until removed or one week), and can pick the work of the week.
+**Roles:** explorer, artist (an explorer with "I make art" on), shop owner (an artist with an approved shop under their own name), studio member (with the rights of their role) and admin. Admins review works, applications, show proposals, reports and reviews, curate shows, feature works on the home page (and choose whether a feature lasts until removed or one week), and can pick the work of the week. They can verify an artist or remove a tick with a reason, open or close a shop, take a work down with a reason, put hidden content back, read the Letters sign-ups, and see a Team log of every action the team takes.
 
 **Screens.** Responsive from phones to very wide monitors: pages widen in steps (1240, 1408 and 1664 px, the `page-width` utility), grids gain a column on the widest screens, reading columns such as the feed stay narrow on purpose, and dashboards use the full width.
 
