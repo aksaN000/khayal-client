@@ -12,7 +12,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { apiFetch } from "@/lib/api";
 import {
   BUILT_IN_KINDS,
@@ -44,7 +44,7 @@ type Person = {
   verified?: boolean;
   reason?: string;
 };
-type FeedPage = {
+export type FeedPage = {
   items: FeedItem[];
   nextBefore?: string | null;
   nextPage?: number | null;
@@ -71,7 +71,8 @@ function setRailHidden(hidden: boolean) {
   for (const listener of railListeners) listener();
 }
 
-export default function FeedView() {
+// first: the opening page of Discover, rendered on the server for signed-out visitors so its images load at once
+export default function FeedView({ first = null }: { first?: FeedPage | null }) {
   const [kind, setKind] = useState<PostKind | null>(null);
   const [custom, setCustom] = useState<string | null>(null);
   const [from, setFrom] = useState<"artist" | "studio" | null>(null);
@@ -104,11 +105,12 @@ export default function FeedView() {
       postsForStudio),
   );
   const [tab, setTab] = useState<"following" | "discover" | null>(null);
-  const [items, setItems] = useState<FeedItem[] | null>(null);
+  const [items, setItems] = useState<FeedItem[] | null>(first?.items ?? null);
   const [cursor, setCursor] = useState<{
     before?: string | null;
     page?: number | null;
-  }>({});
+  }>(first ? { before: first.nextBefore ?? null, page: first.nextPage ?? null } : {});
+  const firstShown = useRef(Boolean(first));
   const [loadingMore, setLoadingMore] = useState(false);
   const [following, setFollowing] = useState<Person[]>([]);
   const [suggested, setSuggested] = useState<Person[]>([]);
@@ -135,6 +137,12 @@ export default function FeedView() {
   );
 
   useEffect(() => {
+    // the server already sent this exact page
+    if (firstShown.current && activeTab === "discover" && !user && !kind && !from) {
+      firstShown.current = false;
+      return;
+    }
+    firstShown.current = false;
     let active = true;
     fetchPage(activeTab)
       .then((page) => {
@@ -161,7 +169,7 @@ export default function FeedView() {
     return () => {
       active = false;
     };
-  }, [activeTab, fetchPage, tab, kind, custom, from]);
+  }, [activeTab, fetchPage, tab, kind, custom, from, user]);
 
   useEffect(() => {
     let active = true;
