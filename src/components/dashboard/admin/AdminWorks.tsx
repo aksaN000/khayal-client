@@ -53,6 +53,8 @@ export default function AdminWorks() {
   const [text, setText] = useState(search);
   const query = new URLSearchParams({ page: String(page), limit: "10", sort, ...(status ? { status } : {}), ...(search ? { search } : {}) });
   const { data, error, reload } = useApiData<Page<Listing>>(`/listings/admin/all?${query}`);
+  const week = useApiData<{ work: Listing; chosen: boolean } | null>("/listings/week");
+  const weekId = week.data?.chosen ? week.data.work._id : null;
   const [rejecting, setRejecting] = useState<Listing | null>(null);
   const [removing, setRemoving] = useState<Listing | null>(null);
   const [open, setOpen] = useState<Listing | null>(null);
@@ -167,7 +169,7 @@ export default function AdminWorks() {
                         </span>
                         <span className="block text-xs text-muted-foreground">
                           {work.category.name}
-                          {work.isFeatured ? " · featured" : ""}
+                          {work._id === weekId ? " · work of the week" : work.isFeatured ? " · featured" : ""}
                         </span>
                         {work.categoryPending && <span className="mt-1 inline-block rounded-full bg-primary/12 px-2 py-0.5 text-[11px] font-medium text-primary">New category suggested</span>}
                       </span>
@@ -250,7 +252,7 @@ export default function AdminWorks() {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge tone={STATUS[open.status].tone}>{STATUS[open.status].label}</StatusBadge>
-              {open.isFeatured && <StatusBadge tone="info">Featured on the home page</StatusBadge>}
+              {open._id === weekId ? <StatusBadge tone="info">Work of the week</StatusBadge> : open.isFeatured && <StatusBadge tone="info">Featured on the home page</StatusBadge>}
               <span className="text-sm text-muted-foreground">{open.images.length} photo{open.images.length === 1 ? "" : "s"}</span>
             </div>
             {open.rejectionReason && <p className="border border-destructive/40 bg-destructive/5 p-3 text-sm">Rejected: {open.rejectionReason}</p>}
@@ -317,6 +319,19 @@ export default function AdminWorks() {
                   }}
                 >
                   {open.isFeatured ? "Stop featuring" : "Feature on home page"}
+                </button>
+              )}
+              {open.status === "approved" && open._id !== weekId && (
+                <button
+                  type="button"
+                  className="rounded-full border px-4 py-2 text-sm hover:bg-soft"
+                  onClick={async () => {
+                    await act(open, sendJson(`/listings/${open._id}/week`, "PATCH"), "This is now the work of the week on the home page");
+                    week.reload();
+                    setOpen(null);
+                  }}
+                >
+                  Make work of the week
                 </button>
               )}
             </div>

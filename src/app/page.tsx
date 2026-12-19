@@ -10,15 +10,17 @@ function fetchWorks(query: string) {
 }
 
 export default async function HomePage() {
-  const [featured, latest, trending, categories, artists] = await Promise.all([
+  const [featured, week, latest, trending, categories, artists] = await Promise.all([
     fetchWorks("featured=true&sort=popular&limit=5"),
+    apiFetch<{ work: Listing; chosen: boolean } | null>("/listings/week").catch(() => null),
     fetchWorks("sort=newest&limit=4"),
     fetchWorks("sort=popular&limit=4"),
     apiFetch<Category[]>("/categories").catch(() => [] as Category[]),
     apiFetch<ArtistSummary[]>("/artists?limit=4").catch(() => [] as ArtistSummary[]),
   ]);
 
-  const [workOfTheWeek, ...featuredRest] = featured.items;
+  const workOfTheWeek = week?.work ?? featured.items[0] ?? null;
+  const featuredRest = featured.items.filter((item) => item._id !== workOfTheWeek?._id).slice(0, 4);
   const latestIds = new Set(latest.items.map((item) => item._id));
 
   return (
