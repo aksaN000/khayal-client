@@ -19,14 +19,14 @@ import type { PublicProfile } from "@/lib/community";
 import { serverFetch } from "@/lib/server-api";
 import { cn, initials } from "@/lib/utils";
 
-type Artist = ArtistSummary & { coverImage?: string | null; businessDescription?: string | null; portfolioUrl?: string | null; createdAt: string };
+type Artist = ArtistSummary & { coverImage?: string | null; businessDescription?: string | null; portfolioUrl?: string | null; createdAt: string; noIndex?: boolean };
 
 const getArtist = cache((id: string) => apiFetch<Artist>(`/artists/${id}`).catch(() => null));
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const artist = await getArtist((await params).id);
   if (!artist) return { title: "Artist not found" };
-  return { title: artist.businessName ?? artist.name, description: artist.bio ?? undefined };
+  return { title: artist.businessName ?? artist.name, description: artist.bio ?? undefined, ...(artist.noIndex ? { robots: { index: false, follow: false } } : {}) };
 }
 
 const TABS = [

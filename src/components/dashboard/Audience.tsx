@@ -8,16 +8,19 @@ const RULES: [Rule, string][] = [
   ["nobody", "No one"],
 ];
 
-export default function Audience({
+// A labelled choice of a few options; by default, who can do something.
+export default function Audience<T extends string = Rule>({
   label,
   value,
   onChange,
   note,
+  options = RULES as [T, string][],
 }: {
   label: string;
-  value: Rule;
-  onChange: (value: Rule) => void;
+  value: T;
+  onChange: (value: T) => void;
   note: string;
+  options?: [T, string][];
 }) {
   return (
     <div className="flex flex-col gap-3 border-t pt-5">
@@ -27,7 +30,7 @@ export default function Audience({
         role="radiogroup"
         aria-label={label}
       >
-        {RULES.map(([rule, text]) => (
+        {options.map(([rule, text]) => (
           <button
             key={rule}
             type="button"

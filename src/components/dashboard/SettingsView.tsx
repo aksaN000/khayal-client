@@ -55,6 +55,11 @@ export type SettingsUser = {
   personalize?: boolean;
   commentsFrom?: Rule;
   messagesFrom?: Rule;
+  invitesFrom?: Rule;
+  readReceipts?: boolean;
+  reviewsAs?: "name" | "city";
+  showStudios?: boolean;
+  noIndex?: boolean;
   notify?: Partial<Record<NotifyKey, boolean>>;
   followerCount?: number;
   followingCount?: number;
@@ -130,6 +135,11 @@ export default function SettingsView({
     personalize: me.personalize !== false,
     commentsFrom: me.commentsFrom ?? "everyone",
     messagesFrom: me.messagesFrom ?? "everyone",
+    invitesFrom: me.invitesFrom ?? "everyone",
+    readReceipts: me.readReceipts !== false,
+    reviewsAs: me.reviewsAs ?? "name",
+    showStudios: me.showStudios !== false,
+    noIndex: Boolean(me.noIndex),
     notify: {
       follows: true,
       comments: true,
@@ -159,7 +169,7 @@ export default function SettingsView({
   };
 
   const toggle =
-    (key: "followersPublic" | "followingPublic" | "showCity" | "personalize") =>
+    (key: "followersPublic" | "followingPublic" | "showCity" | "personalize" | "readReceipts" | "showStudios" | "noIndex") =>
     (value: boolean) =>
       save({ [key]: value }, () => setState((s) => ({ ...s, [key]: value })));
 
@@ -274,6 +284,60 @@ export default function SettingsView({
             }
             note="This applies to new conversations. People can always ask you about one of your works, and conversations you already have carry on."
           />
+          <Row
+            label="Read receipts"
+            text="Show people when you have read their messages. Turn it off and you will not see when others read yours either."
+          >
+            <Switch
+              checked={state.readReceipts}
+              onCheckedChange={toggle("readReceipts")}
+              aria-label="Read receipts"
+            />
+          </Row>
+          <Audience
+            label="How my reviews are signed"
+            value={state.reviewsAs}
+            options={[
+              ["name", "With my name"],
+              ["city", state.showCity ? "As a collector in my city" : "As a collector"],
+            ]}
+            onChange={(value) =>
+              save({ reviewsAs: value }, () =>
+                setState((s) => ({ ...s, reviewsAs: value })),
+              )
+            }
+            note="Applies to every review you have written and will write. Studios still see who you are on the order."
+          />
+          <Audience
+            label="Who can invite me to a studio"
+            value={state.invitesFrom}
+            onChange={(value) =>
+              save({ invitesFrom: value }, () =>
+                setState((s) => ({ ...s, invitesFrom: value })),
+              )
+            }
+            note="People I follow also covers studios you follow."
+          />
+          <Row
+            label="Show my studios on my profile"
+            text="The studios you run or work at appear on your profile, and you appear on their pages. Studio owners always appear on their own studio's page."
+          >
+            <Switch
+              checked={state.showStudios}
+              onCheckedChange={toggle("showStudios")}
+              aria-label="Show my studios on my profile"
+            />
+          </Row>
+          <Row
+            label="Keep my profile out of search engines"
+            text="Asks Google and other search engines not to list your profile. People on Khayal can still find you unless your profile is hidden."
+          >
+            <Switch
+              checked={state.noIndex}
+              onCheckedChange={toggle("noIndex")}
+              aria-label="Keep my profile out of search engines"
+            />
+          </Row>
         </Section>
 
         <Section

@@ -89,6 +89,7 @@ export type Comment = {
 
 export type PublicProfile = {
   _id: string;
+  noIndex?: boolean;
   name: string;
   image: string | null;
   coverImage: string | null;

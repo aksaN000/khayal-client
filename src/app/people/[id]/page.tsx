@@ -29,7 +29,7 @@ const getProfile = cache(async (id: string) => {
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const profile = await getProfile((await params).id);
-  return profile ? { title: profile.name, description: profile.bio ?? `${profile.name} on Khayal` } : { title: "Not found" };
+  return profile ? { title: profile.name, description: profile.bio ?? `${profile.name} on Khayal`, ...(profile.noIndex ? { robots: { index: false, follow: false } } : {}) } : { title: "Not found" };
 }
 
 export default async function PersonPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; page?: string; stars?: string }> }) {
