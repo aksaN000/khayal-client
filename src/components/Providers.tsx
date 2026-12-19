@@ -16,7 +16,8 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     >
       <TooltipProvider delayDuration={150}>
         {children}
-        <Toaster position="top-center" />
+        {/* below the 80px header, so a message never covers the menu or blocks its clicks */}
+        <Toaster position="top-center" offset={{ top: 92 }} mobileOffset={{ top: 92 }} />
       </TooltipProvider>
     </ThemeProvider>
   );
