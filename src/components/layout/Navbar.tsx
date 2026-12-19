@@ -27,6 +27,7 @@ import MessagesLink from "./MessagesLink";
 import { useUnreadMessages } from "@/lib/messages";
 import { startLive, stopLive } from "@/lib/realtime";
 import { useMyStudios } from "@/lib/studio";
+import SearchDialog from "./SearchDialog";
 import ThemePicker from "./ThemePicker";
 
 const ART_LINKS = [
@@ -99,37 +100,21 @@ function NavLinks({ vertical = false, onNavigate }: { vertical?: boolean; onNavi
   });
 }
 
-function SearchBox({ className, onSearch }: { className?: string; onSearch?: () => void }) {
-  const router = useRouter();
-  const [query, setQuery] = useState("");
-  return (
-    <form
-      role="search"
-      className={cn("relative", className)}
-      onSubmit={(event) => {
-        event.preventDefault();
-        const q = query.trim();
-        router.push(q ? `/listings?search=${encodeURIComponent(q)}` : "/listings");
-        onSearch?.();
-      }}
-    >
-      <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-      <input
-        type="search"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        placeholder="Search art"
-        aria-label="Search art"
-        className="h-10 w-full rounded-full border bg-card pl-10 pr-4 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
-      />
-    </form>
-  );
-}
-
 export default function Navbar() {
   const { data: session, isPending } = useSession();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || target?.closest("input, textarea, [contenteditable=true]")) return;
+      event.preventDefault();
+      setSearchOpen(true);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const user = session?.user as SessionUser | undefined;
   const unreadMessages = useUnreadMessages();
   const studios = useMyStudios(Boolean(user) && user?.role !== "admin");
@@ -158,12 +143,10 @@ export default function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2.5">
-          <SearchBox className="hidden w-44 2xl:block" />
-          <Button asChild variant="ghost" size="icon" className="rounded-full 2xl:hidden" aria-label="Search art">
-            <Link href="/listings">
-              <Search className="size-5" />
-            </Link>
+          <Button variant="ghost" size="icon" className="rounded-full" aria-label="Search (press /)" onClick={() => setSearchOpen(true)}>
+            <Search className="size-5" />
           </Button>
+          <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
 
           {isPending ? (
             <Skeleton className="size-10 rounded-full" />
@@ -284,7 +267,16 @@ export default function Navbar() {
                 </SheetTitle>
               </SheetHeader>
               <div className="flex flex-col gap-1 px-4">
-                <SearchBox className="mb-3" onSearch={() => setMenuOpen(false)} />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setSearchOpen(true);
+                  }}
+                  className="mb-3 flex h-10 items-center gap-2 rounded-full border bg-card px-4 text-sm text-muted-foreground"
+                >
+                  <Search className="size-4" aria-hidden /> Search works, artists and shows
+                </button>
                 <NavLinks vertical onNavigate={() => setMenuOpen(false)} />
                 <Link
                   href="/rubai"
