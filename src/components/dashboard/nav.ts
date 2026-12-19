@@ -125,8 +125,17 @@ const APPLICATION_ITEM: NavItem = { href: "/dashboard/user/become-seller", label
 export function navFor(role: Role, pendingSeller: boolean, artist: ArtistState = { makesArt: false, verified: false }) {
   if (role !== "user" && !pendingSeller) return NAV[role];
   const extra = pendingSeller ? APPLICATION_ITEM : artist.makesArt ? (artist.verified ? SELL_ITEM : VERIFY_ITEM) : null;
-  if (!extra) return NAV.user;
-  return { ...NAV.user, groups: NAV.user.groups.map((group) => (group.label === "You" ? { ...group, items: [...group.items, extra] } : group)) };
+  const title = artist.makesArt || pendingSeller ? "Artist" : NAV.user.title;
+  if (!extra) return { ...NAV.user, title };
+  return { ...NAV.user, title, groups: NAV.user.groups.map((group) => (group.label === "You" ? { ...group, items: [...group.items, extra] } : group)) };
+}
+
+export function personalLabel(role: Role, pendingSeller: boolean, artist: ArtistState) {
+  if (role === "admin") return "Administrator";
+  if (pendingSeller) return "Artist, waiting for approval";
+  if (role === "seller") return "Artist with a shop";
+  if (artist.verified) return "Verified artist";
+  return artist.makesArt ? "Artist" : "Explorer";
 }
 
 export function studioNav(studio: Pick<MyStudio, "_id" | "name" | "permissions">): { title: string; groups: NavGroup[] } {

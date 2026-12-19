@@ -26,8 +26,8 @@ export function safeRedirect(value: string | null) {
 
 const DEMOS = [
   ["user", Compass, "Nusrat follows artists, saves works and collects."],
-  ["artist", Palette, "Nadia shares her work and sells prints under her own name."],
-  ["studio", Store, "Tahmina runs Rong Atelier with a team of five."],
+  ["artist", Palette, "Nadia sells her own watercolour prints and works as a printmaker at Nodi Print Studio."],
+  ["studio", Store, "Tahmina runs her family's Rong Atelier with a team, and sells her own calligraphy too."],
 ] as const;
 
 export default function LoginForm() {

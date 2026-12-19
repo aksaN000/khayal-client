@@ -26,10 +26,9 @@ import { dashboardPath, type Role } from "@/lib/types";
 import { authedFetch } from "@/lib/use-api";
 import { initials } from "@/lib/utils";
 import CommandPalette from "./CommandPalette";
-import { type ArtistState, findIn, navFor, studioNav } from "./nav";
+import { type ArtistState, findIn, navFor, personalLabel, studioNav } from "./nav";
 import { sellerHref, studioIdFrom, workspaceBase } from "@/lib/workspace";
 
-const ROLE_LABEL: Record<Role, string> = { user: "Explorer", seller: "Artist", admin: "Administrator" };
 
 function useBadges(pathname: string) {
   const [badges, setBadges] = useState<Record<string, number>>({});
@@ -68,6 +67,7 @@ export default function DashboardShell({
   const studio = studios?.find((item) => item._id === studioId);
   const nav = studioId ? studioNav(studio ?? { _id: studioId, name: "Studio", permissions: [] }) : navFor(role, pendingSeller, artist);
   const current = findIn(nav.groups, pathname);
+  const personal = personalLabel(role, pendingSeller, artist);
   const base = workspaceBase(pathname);
   const badges = Object.fromEntries(Object.entries(useBadges(pathname)).map(([href, n]) => [studioId ? sellerHref(href, base) : href, n]));
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -78,7 +78,7 @@ export default function DashboardShell({
     <SidebarProvider className="min-h-[calc(100svh-5rem)] [--sidebar-width:15.5rem]!">
       <Sidebar className="top-20 !h-[calc(100svh-5rem)]">
         <SidebarContent className="gap-0 pt-2">
-          {studios && (studios.length > 0 || studioId) && <WorkspaceSwitcher studios={studios} current={studio ?? null} personal={{ name: user.name, image: user.image ?? null, href: dashboardPath(role), label: pendingSeller ? "Explorer" : ROLE_LABEL[role] }} />}
+          {studios && (studios.length > 0 || studioId) && <WorkspaceSwitcher studios={studios} current={studio ?? null} personal={{ name: user.name, image: user.image ?? null, href: dashboardPath(role), label: personal }} />}
           <div className="px-3 pb-1 pt-2">
             <button
               type="button"
@@ -122,7 +122,7 @@ export default function DashboardShell({
             </Avatar>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">{studio?.name ?? user.name}</p>
-              <p className="truncate text-xs text-muted-foreground">{studio ? `${user.name.split(" ")[0]}, ${studio.roleName}` : pendingSeller ? "Artist, waiting for approval" : ROLE_LABEL[role]}</p>
+              <p className="truncate text-xs text-muted-foreground">{studio ? `${user.name.split(" ")[0]}, ${studio.roleName}` : personal}</p>
             </div>
           </Link>
         </SidebarFooter>
@@ -132,7 +132,7 @@ export default function DashboardShell({
           <SidebarTrigger className="md:hidden" />
           <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
             <Link href={nav.groups[0].items[0].href} className="shrink-0 hover:text-foreground">
-              {studioId ? nav.title : `${pendingSeller ? "Explorer" : nav.title} dashboard`}
+              {studioId ? nav.title : `${nav.title} dashboard`}
             </Link>
             {current && current.href !== nav.groups[0].items[0].href && (
               <>
@@ -180,7 +180,10 @@ function WorkspaceSwitcher({ studios, current, personal }: { studios: MyStudio[]
           <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Switch to</DropdownMenuLabel>
           <DropdownMenuItem asChild>
             <Link href={personal.href}>
-              <span className="flex-1 truncate">{personal.name} (you)</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate">{personal.name} (you)</span>
+                <span className="block truncate text-xs text-muted-foreground">{personal.label}</span>
+              </span>
               {!current && <Check className="size-4" aria-label="Current" />}
             </Link>
           </DropdownMenuItem>
