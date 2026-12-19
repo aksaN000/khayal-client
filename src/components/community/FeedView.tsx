@@ -3,15 +3,14 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { BadgeCheck, ChevronDown, SlidersHorizontal, Sparkles, UserRound, X } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { BUILT_IN_KINDS, type FeedItem, kindName, POST_KIND_LABEL, type Post, type PostKind } from "@/lib/community";
 import { useLiveVersion } from "@/lib/live-state";
 import { canIn, useMyStudios } from "@/lib/studio";
-import { askRubai } from "@/lib/rubai";
 import { authedFetch } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
+import { FeedLinks, FeedShow, JustAdded } from "./FeedExtras";
 import FollowButton from "./FollowButton";
 import PostCard, { Face, WorkFeedCard } from "./PostCard";
 import ShareComposer from "./ShareComposer";
@@ -22,7 +21,6 @@ type Person = { _id: string; name: string; image: string | null; businessName: s
 type FeedPage = { items: FeedItem[]; nextBefore?: string | null; nextPage?: number | null; followingCount?: number; personal?: boolean };
 
 export default function FeedView() {
-  const router = useRouter();
   const [kind, setKind] = useState<PostKind | null>(null);
   const [custom, setCustom] = useState<string | null>(null);
   const [from, setFrom] = useState<"artist" | "studio" | null>(null);
@@ -42,7 +40,6 @@ export default function FeedView() {
   const [suggested, setSuggested] = useState<Person[]>([]);
   const [composer, setComposer] = useState(false);
   const [personal, setPersonal] = useState(false);
-  const [ask, setAsk] = useState("");
 
   const activeTab = tab ?? (user ? "following" : "discover");
 
@@ -334,33 +331,8 @@ export default function FeedView() {
         )}
       </main>
 
-      <aside className="hidden flex-col gap-6 lg:flex">
-        <section className="flex flex-col gap-3 border bg-card p-6">
-          <span className="eyebrow flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-            <Sparkles className="size-3.5 text-primary" aria-hidden /> Ask Rubai
-          </span>
-          <p className="font-display text-2xl leading-tight">Looking for something for your wall?</p>
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (!ask.trim()) return;
-              askRubai(ask);
-              router.push("/rubai");
-            }}
-          >
-            <input
-              value={ask}
-              onChange={(event) => setAsk(event.target.value.slice(0, 600))}
-              placeholder="Calm blues for a bedroom, under ৳15,000"
-              aria-label="Ask Rubai"
-              className="h-11 w-full rounded-full border bg-background px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            />
-          </form>
-          <Link href="/rubai" className="w-fit border-b text-sm">
-            Open Rubai
-          </Link>
-        </section>
-
+      <aside className="hidden flex-col gap-5 lg:sticky lg:top-24 lg:flex lg:max-h-[calc(100svh-7rem)] lg:self-start lg:overflow-y-auto lg:pb-2 [scrollbar-width:none]">
+        <FeedShow />
 
         {suggested.length > 0 && (
           <section className="flex flex-col gap-4 border bg-card p-6">
@@ -388,10 +360,13 @@ export default function FeedView() {
           </section>
         )}
 
+        <JustAdded />
+
         <blockquote className="border p-6">
           <p className="font-display text-[21px] italic leading-snug">&ldquo;Every beauty is loved by the one who perceives beauty.&rdquo;</p>
           <footer className="mt-3 text-[13px] text-muted-foreground">al-Ghazali, Ihya&rsquo; &lsquo;Ulum al-Din · translated from the Arabic</footer>
         </blockquote>
+        <FeedLinks />
       </aside>
 
       <ShareComposer open={composer} onOpenChange={setComposer} isArtist={isArtist} verified={isArtist || Boolean(user?.artistVerified)} canPost={canPost} onPosted={(post: Post) => setItems((current) => [{ type: "post", at: post.createdAt, post }, ...(current ?? [])])} />

@@ -107,27 +107,30 @@ export function FeaturedArtists({ artists }: { artists: ArtistSummary[] }) {
   if (artists.length === 0) return null;
   return (
     <section className="border-t py-24">
-      <SectionHeading title="Studios to know" text="Verified artists and studios, with the works they offer and what collectors say." />
+      <SectionHeading title="Artists and studios to know" text="Verified artists who offer their own work, and studios with their teams, with what collectors say." />
       <Stagger className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         {artists.map((artist) => {
           const name = artist.businessName ?? artist.name;
+          const studio = artist.kind === "studio";
           return (
             <StaggerItem key={artist._id} className="h-full">
-              <Link href={`/artists/${artist._id}`} className="group flex h-full flex-col gap-4 bg-card p-6">
+              <Link href={studio ? `/artists/${artist._id}` : `/people/${artist._id}?tab=works`} className="group flex h-full flex-col gap-4 bg-card p-6">
                 <div className="flex items-center gap-3">
                   <span className="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-soft font-semibold">
                     {artist.image ? <Image src={artist.image} alt="" fill sizes="56px" className="object-cover" /> : initials(name)}
                   </span>
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate font-semibold group-hover:underline">{name}</span>
-                    <span className="text-sm text-muted-foreground">{artist.city ?? "Bangladesh"}</span>
+                    <span className="text-sm text-muted-foreground">
+                      {studio ? "Studio" : "Artist"} · {artist.city ?? "Bangladesh"}
+                    </span>
                   </span>
                 </div>
                 {artist.bio && <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{artist.bio}</p>}
                 <p className="mt-auto flex flex-wrap gap-x-4 gap-y-1 text-sm">
                   <span>{artist.availableCount} works</span>
                   <span>{artist.collectedCount ?? artist.soldCount} prints collected</span>
-                  <span>{artist.rating ? `${artist.rating.toFixed(1)} ★ (${artist.reviewCount})` : "New studio"}</span>
+                  <span>{artist.rating ? `${artist.rating.toFixed(1)} ★ (${artist.reviewCount})` : "No reviews yet"}</span>
                 </p>
               </Link>
             </StaggerItem>
