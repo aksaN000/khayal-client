@@ -102,7 +102,9 @@ export default function DemoTour() {
   const done = steps.filter((step) => state.done.includes(step.id)).length;
   const first = session!.user.name.split(" ")[0];
   // beside the dashboard's sidebar rather than over it
-  const place = cn("fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-5 z-40 print:hidden", pathname.startsWith("/dashboard") && "md:left-[calc(15.5rem+1.25rem)]");
+  // and out of the way of the message box on a phone
+  const writing = pathname.startsWith("/messages") || pathname.endsWith("/inbox");
+  const place = cn("fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-5 z-40 print:hidden", pathname.startsWith("/dashboard") && "md:left-[calc(15.5rem+1.25rem)]", writing && "max-md:hidden");
 
   if (!state.open)
     return (
