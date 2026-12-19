@@ -33,6 +33,20 @@ const TYPING_SHOW_MS = 4500;
 // In a small chat window the thread brings its own header and acts for whoever the window belongs to.
 type WindowOptions = { actAs?: string; header?: ComponentType<HeaderProps>; compact?: boolean };
 
+// Numbers are handed out before a message is saved, so a later one can appear first.
+// Moving past a gap only once it is old means the missing message is fetched on the next look.
+const GAP_MS = 15_000;
+function contiguousSeq(from: number, incoming: Thread) {
+  const now = new Date(incoming.now).getTime();
+  let seq = from;
+  for (const message of incoming.messages) {
+    if (message.seq <= seq) continue;
+    if (message.seq !== seq + 1 && now - new Date(message.createdAt).getTime() < GAP_MS) break;
+    seq = message.seq;
+  }
+  return seq;
+}
+
 const mergeBySeq = (current: Message[], incoming: Message[]) => {
   const bySeq = new Map(current.map((m) => [m.seq, m]));
   for (const message of incoming) bySeq.set(message.seq, message);
@@ -113,7 +127,8 @@ export default function ThreadView({
   const [offering, setOffering] = useState(false);
   const { data: session } = useSession();
   const pathname = usePathname();
-  const actingStudio = actAs || studioIdFrom(pathname);
+  // an explicit empty actAs means "as yourself", even inside a studio's pages
+  const actingStudio = actAs !== undefined ? actAs || null : studioIdFrom(pathname);
   const sellingStudios = useMyStudios(Boolean(actingStudio));
   const canOffer = actingStudio
     ? canIn(sellingStudios?.find((studio) => studio._id === actingStudio), "works")
@@ -130,8 +145,7 @@ export default function ThreadView({
   const checkNow = useRef<() => void>(() => undefined);
 
   const absorb = (incoming: Thread, replace = false) => {
-    const newest = incoming.messages.at(-1)?.seq ?? 0;
-    lastSeq.current = Math.max(lastSeq.current, newest);
+    lastSeq.current = contiguousSeq(replace ? (incoming.messages[0]?.seq ?? 1) - 1 : lastSeq.current, incoming);
     since.current = incoming.now;
     // new messages and older ones that were edited, unsent or reacted to
     const fresh = [...(incoming.changed ?? []), ...incoming.messages];
@@ -141,42 +155,54 @@ export default function ThreadView({
 
   useEffect(() => {
     let alive = true;
-    authedFetch<Thread>(`/messages/${conversationId}`, as)
-      .then((data) => alive && absorb(data, true))
-      .catch((err: Error) => alive && setError(err.message));
-    let timer: ReturnType<typeof setTimeout>;
-    checkNow.current = () => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // one request at a time; a nudge that arrives mid-request runs straight after it
+    let busy = false;
+    let again = false;
+    const seen = () => (document.visibilityState === "visible" ? 1 : 0);
+    const schedule = () => {
       clearTimeout(timer);
+      timer = setTimeout(() => check(false), isLive() ? Math.max(20_000, pollDelay(quiet.current)) : pollDelay(quiet.current));
+    };
+    const check = async (urgent: boolean) => {
+      if (busy) {
+        again = true;
+        return;
+      }
+      if (!urgent && document.visibilityState !== "visible") return schedule();
+      busy = true;
+      clearTimeout(timer);
+      const data = await authedFetch<Thread>(`/messages/${conversationId}?after=${lastSeq.current}&seen=${seen()}${since.current ? `&since=${encodeURIComponent(since.current)}` : ""}`, as).catch(() => null);
+      busy = false;
+      if (!alive) return;
+      if (data) {
+        quiet.current = data.messages.length || data.changed?.length ? 0 : quiet.current + 1;
+        absorb(data);
+      }
+      if (again) {
+        again = false;
+        return check(true);
+      }
+      schedule();
+    };
+    authedFetch<Thread>(`/messages/${conversationId}?seen=${seen()}`, as)
+      .then((data) => {
+        if (!alive) return;
+        absorb(data, true);
+        schedule();
+      })
+      .catch((err: Error) => alive && setError(err.message));
+    checkNow.current = () => {
       quiet.current = 0;
-      authedFetch<Thread>(`/messages/${conversationId}?after=${lastSeq.current}${since.current ? `&since=${encodeURIComponent(since.current)}` : ""}`, as)
-        .then((data) => alive && absorb(data))
-        .catch(() => null)
-        .finally(() => alive && poll());
+      check(true);
     };
-    const poll = () => {
-      timer = setTimeout(
-        async () => {
-          if (document.visibilityState === "visible") {
-            const data = await authedFetch<Thread>(`/messages/${conversationId}?after=${lastSeq.current}${since.current ? `&since=${encodeURIComponent(since.current)}` : ""}`, as).catch(() => null);
-            if (!alive) return;
-            if (data) {
-              quiet.current = data.messages.length || data.changed?.length ? 0 : quiet.current + 1;
-              absorb(data);
-            }
-          }
-          if (alive) poll();
-        },
-        isLive() ? Math.max(20_000, pollDelay(quiet.current)) : pollDelay(quiet.current),
-      );
-    };
-    poll();
-    const wake = () => {
-      if (document.visibilityState === "visible") quiet.current = 0;
-    };
+    // coming back to the tab reads what arrived meanwhile
+    const wake = () => document.visibilityState === "visible" && checkNow.current();
     document.addEventListener("visibilitychange", wake);
     return () => {
       alive = false;
       clearTimeout(timer);
+      checkNow.current = () => undefined;
       document.removeEventListener("visibilitychange", wake);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -233,7 +259,7 @@ export default function ThreadView({
         { text: item.text, clientId: item.clientId, workId: item.work?._id, images: item.images, ...(item.replyTo ? { replyTo: item.replyTo } : {}) },
         actAs,
       );
-      lastSeq.current = Math.max(lastSeq.current, message.seq);
+      if (message.seq === lastSeq.current + 1) lastSeq.current = message.seq;
       quiet.current = 0;
       setThread((prev) => (prev ? { ...prev, messages: mergeBySeq(prev.messages, [message]) } : prev));
       setPending((list) => list.filter((p) => p.clientId !== item.clientId));
@@ -301,7 +327,7 @@ export default function ThreadView({
     state: { pinned: thread.pinned, muted: thread.muted, archived: thread.archived, onChange: changeState, onOffer: canOffer && thread.canReply ? () => setOffering(true) : undefined },
     blocked: thread.blockedByYou,
     onBlockChange: () =>
-      authedFetch<Thread>(`/messages/${conversationId}`, as)
+      authedFetch<Thread>(`/messages/${conversationId}?seen=0`, as)
         .then((data) => absorb(data, true))
         .catch(() => null),
   };

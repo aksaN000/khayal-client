@@ -35,7 +35,24 @@ function write(next: ChatWindow[]) {
 const update = (key: string, change: Partial<ChatWindow>) => write(read().map((chat) => (chat.key === key ? { ...chat, ...change } : chat)));
 
 // Small windows need room beside the page; phones open the full Messages page instead.
-export const chatWindowsFit = () => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
+const FITS = "(min-width: 1024px)";
+const ROOMY = "(min-width: 1536px)";
+export const chatWindowsFit = () => typeof window !== "undefined" && window.matchMedia(FITS).matches;
+
+function watchWidth(onChange: () => void) {
+  const queries = [window.matchMedia(FITS), window.matchMedia(ROOMY)];
+  for (const query of queries) query.addEventListener("change", onChange);
+  return () => queries.forEach((query) => query.removeEventListener("change", onChange));
+}
+
+// How many windows fit side by side: none on small screens, two on laptops, three on wide screens.
+export function useDockRoom() {
+  return useSyncExternalStore(
+    watchWidth,
+    () => (window.matchMedia(ROOMY).matches ? 3 : window.matchMedia(FITS).matches ? 2 : 0),
+    () => 0,
+  );
+}
 
 export function openChat(to: { conversation?: string; person?: string; work?: string }, as: string | null) {
   const list = read();
@@ -60,7 +77,14 @@ export function openChat(to: { conversation?: string; person?: string; work?: st
 
 export const closeChat = (key: string) => write(read().filter((chat) => chat.key !== key));
 export const toggleChat = (key: string) => write(read().map((chat) => (chat.key === key ? { ...chat, minimized: !chat.minimized } : chat)));
-export const settleChat = (key: string, conversation: string) => update(key, { conversation, work: null });
+// A new chat that turns out to be one already open in another window joins it.
+export function settleChat(key: string, conversation: string) {
+  const list = read();
+  const chat = list.find((item) => item.key === key);
+  const twin = chat && list.find((item) => item !== chat && item.as === chat.as && item.conversation === conversation);
+  if (twin) write(list.filter((item) => item !== chat).map((item) => (item === twin ? { ...item, minimized: false } : item)));
+  else update(key, { conversation, work: null });
+}
 export const describeChat = (key: string, face: ChatFace) => {
   const chat = read().find((item) => item.key === key);
   if (chat && (chat.face?.name !== face.name || chat.face?.image !== face.image)) update(key, { face });

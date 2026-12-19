@@ -42,6 +42,13 @@ export function useIdentity(): MyStudio | null {
   return (id && studios?.find((studio) => studio._id === id)) || null;
 }
 
+// False while a chosen studio is still being looked up, so nothing acts for the wrong account meanwhile.
+export function useIdentityReady() {
+  const id = useSyncExternalStore(subscribe, read, () => null);
+  const studios = useMyStudios(Boolean(id));
+  return id === null || studios !== null;
+}
+
 // The studio to act for when its role allows this kind of action.
 export function useVoice(permission: StudioPermission) {
   const studio = useIdentity();

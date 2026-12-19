@@ -5,8 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect } from "react";
 import { MenuFace } from "@/components/ui/menu-parts";
-import { type ChatWindow, closeChat, describeChat, settleChat, toggleChat, useChats } from "@/lib/chat-dock";
-import { useMessagingAs } from "@/lib/identity";
+import { type ChatWindow, closeChat, describeChat, settleChat, toggleChat, useChats, useDockRoom } from "@/lib/chat-dock";
+import { useIdentityReady, useMessagingAs } from "@/lib/identity";
 import { messagesPath, refreshUnread } from "@/lib/messages";
 import { inboxFor } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
@@ -98,12 +98,17 @@ function Window({ chat }: { chat: ChatWindow }) {
 export default function ChatDock() {
   const pathname = usePathname();
   const voice = useMessagingAs().studio?._id ?? null;
-  const chats = useChats().filter((chat) => chat.as === voice);
-  if (chats.length === 0 || HIDDEN.some((pattern) => pattern.test(pathname))) return null;
+  const ready = useIdentityReady();
+  const room = useDockRoom();
+  // only windows that fit are mounted, so a hidden one never marks a conversation as read
+  const chats = useChats()
+    .filter((chat) => chat.as === voice)
+    .slice(-Math.max(room, 1));
+  if (!ready || room === 0 || chats.length === 0 || HIDDEN.some((pattern) => pattern.test(pathname))) return null;
   return (
-    <div className="pointer-events-none fixed bottom-0 right-[5.5rem] z-40 hidden items-end gap-3 lg:flex print:hidden">
-      {chats.map((chat, index) => (
-        <div key={chat.key} className={cn("pointer-events-auto", index < chats.length - 2 && "hidden 2xl:block")}>
+    <div className="pointer-events-none fixed bottom-0 right-[5.5rem] z-40 flex items-end gap-3 print:hidden">
+      {chats.map((chat) => (
+        <div key={chat.key} className="pointer-events-auto">
           <Window chat={chat} />
         </div>
       ))}

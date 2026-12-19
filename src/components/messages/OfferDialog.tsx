@@ -51,6 +51,8 @@ export default function OfferDialog({
   const [busy, setBusy] = useState(false);
   const [piece, setPiece] = useState({ title: "", price: "", deliveryFee: "150", medium: "", widthCm: "", heightCm: "", framed: false, categoryId: "", description: "" });
   const picker = useRef<HTMLInputElement>(null);
+  // kept until the offer goes through, so trying again after a lost reply never makes a second piece
+  const attempt = useRef<string | null>(null);
 
   useEffect(() => {
     if (open) loadCatalog().then((catalog) => setCategories(catalog.categories));
@@ -73,6 +75,7 @@ export default function OfferDialog({
 
   const offer = async () => {
     setBusy(true);
+    attempt.current ??= newClientId();
     try {
       const result = await sendJson<{ listingId: string; message: Message }>(
         `/messages/${conversationId}/offer`,
@@ -88,12 +91,15 @@ export default function OfferDialog({
           framed: piece.framed,
           categoryId: piece.categoryId,
           images: photos,
-          clientId: newClientId(),
+          clientId: attempt.current,
         },
         actAs,
       );
       toast.success(`Offered to ${first}. It is kept for them alone.`);
       onOffered(result.message);
+      attempt.current = null;
+      setPhotos([]);
+      setPiece({ title: "", price: "", deliveryFee: "150", medium: "", widthCm: "", heightCm: "", framed: false, categoryId: "", description: "" });
       onOpenChange(false);
     } catch (error) {
       toast.error((error as Error).message);
