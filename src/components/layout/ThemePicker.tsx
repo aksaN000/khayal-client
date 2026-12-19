@@ -69,7 +69,6 @@ export default function ThemePicker({ className }: { className?: string }) {
           <span className="flex size-7 items-center justify-center rounded-full bg-mat shadow-[inset_0_0_0_1px_rgb(128_128_128/0.35)]">
             <span className="size-2.5 rounded-full bg-primary" />
           </span>
-          <span className="hidden sm:inline xl:hidden 2xl:inline">Theme</span>
           <ChevronDown className="size-3.5" aria-hidden />
         </button>
       </PopoverTrigger>

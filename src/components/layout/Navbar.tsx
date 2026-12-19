@@ -108,15 +108,16 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur print:hidden">
-      <div className="mx-auto flex h-20 max-w-[1400px] items-center justify-between gap-6 px-5 sm:px-8">
-        <Logo />
+      <div className="mx-auto flex h-20 max-w-[1400px] items-center justify-between gap-6 px-5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+        <Logo className="justify-self-start" />
 
         <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
           <ArtMenu />
           <NavLinks />
         </nav>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 justify-self-end">
+          <ThemePicker className="hidden sm:flex" />
           <Button variant="ghost" size="icon" className="rounded-full" aria-label="Search (press /)" onClick={() => setSearchOpen(true)}>
             <Search className="size-5" />
           </Button>
