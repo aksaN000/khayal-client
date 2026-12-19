@@ -7,6 +7,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
     <DashboardShell
       role={user.role}
       pendingSeller={user.role === "seller" && user.sellerStatus !== "approved"}
+      artist={{ makesArt: user.makesArt, verified: user.artistVerified }}
       user={{ name: user.name, email: user.email, image: user.image }}
     >
       {children}

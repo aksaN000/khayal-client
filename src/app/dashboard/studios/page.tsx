@@ -101,7 +101,7 @@ export default async function StudiosPage() {
             <p className="max-w-2xl text-muted-foreground">
               A studio can offer work by its own artists, artists it represents, or artists who are not on Khayal, credited by name. Print rooms and galleries are welcome too. You become its owner and can invite your team after approval.
             </p>
-            <ApplicationForm type="shop" verified={verified} defaultName={user.name} studioOnly />
+            <ApplicationForm type="shop" verified={verified} studioOnly />
           </>
         )}
       </section>

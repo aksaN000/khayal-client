@@ -26,7 +26,7 @@ import { dashboardPath, type Role } from "@/lib/types";
 import { authedFetch } from "@/lib/use-api";
 import { initials } from "@/lib/utils";
 import CommandPalette from "./CommandPalette";
-import { findIn, navFor, studioNav } from "./nav";
+import { type ArtistState, findIn, navFor, studioNav } from "./nav";
 import { sellerHref, studioIdFrom, workspaceBase } from "@/lib/workspace";
 
 const ROLE_LABEL: Record<Role, string> = { user: "Explorer", seller: "Artist", admin: "Administrator" };
@@ -52,11 +52,13 @@ function useBadges(pathname: string) {
 export default function DashboardShell({
   role,
   pendingSeller,
+  artist,
   user,
   children,
 }: {
   role: Role;
   pendingSeller: boolean;
+  artist: ArtistState;
   user: { name: string; email: string; image?: string | null };
   children: React.ReactNode;
 }) {
@@ -64,7 +66,7 @@ export default function DashboardShell({
   const studioId = studioIdFrom(pathname);
   const studios = useMyStudios(role !== "admin");
   const studio = studios?.find((item) => item._id === studioId);
-  const nav = studioId ? studioNav(studio ?? { _id: studioId, name: "Studio", permissions: [] }) : navFor(role, pendingSeller);
+  const nav = studioId ? studioNav(studio ?? { _id: studioId, name: "Studio", permissions: [] }) : navFor(role, pendingSeller, artist);
   const current = findIn(nav.groups, pathname);
   const base = workspaceBase(pathname);
   const badges = Object.fromEntries(Object.entries(useBadges(pathname)).map(([href, n]) => [studioId ? sellerHref(href, base) : href, n]));

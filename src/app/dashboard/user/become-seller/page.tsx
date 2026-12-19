@@ -30,12 +30,12 @@ const STEPS = {
     ["3. We review", "Usually within two days, then the tick appears on your profile and posts."],
   ],
   shop: [
-    ["1. Choose how you sell", "Under your own name, or a studio name."],
-    ["2. Show it is your work", "An ID and a few photos from your studio."],
+    ["1. Tell collectors about your work", "A short statement shown with your works."],
+    ["2. Show it is your work", "An ID and a few photos of work in progress."],
     ["3. We review", "Usually within two days, then you can offer work."],
   ],
   openShop: [
-    ["1. Choose how you sell", "Under your own name, or a studio name."],
+    ["1. Tell collectors about your work", "A short statement shown with your works."],
     ["2. We review", "Usually within two days, then you can offer work."],
   ],
 } as const;
@@ -79,6 +79,22 @@ export default async function BecomeSellerPage({ searchParams }: { searchParams:
             </div>
           )}
         </Card>
+      ) : !user.makesArt ? (
+        <Card icon={<Brush className="size-8 text-primary" aria-hidden />} title="Verification is for artists">
+          <p className="text-muted-foreground">
+            The tick shows that the work someone shares is their own, so it is for people who make art, hobbyists included. Switch on &ldquo;I make art&rdquo; in your profile and you can
+            share your work and ask to be verified.
+          </p>
+          <p className="text-muted-foreground">Running a gallery, print room or studio instead? You can open a studio without being an artist yourself.</p>
+          <div className="flex flex-wrap gap-4 text-sm font-semibold">
+            <Link href="/dashboard/user/profile" className="text-primary hover:underline">
+              Switch on &ldquo;I make art&rdquo;
+            </Link>
+            <Link href="/dashboard/studios" className="hover:underline">
+              Open a studio
+            </Link>
+          </div>
+        </Card>
       ) : (
         <>
           {verified && (
@@ -116,7 +132,7 @@ export default async function BecomeSellerPage({ searchParams }: { searchParams:
                 active={chosen === "shop"}
                 icon={<Store className="size-5 text-primary" aria-hidden />}
                 title="Get verified and sell"
-                text="The tick, plus a shop under your own name or a studio name where collectors can buy your work."
+                text="The tick, plus a shop under your own name where collectors can collect your work. Studios open from Dashboard > Studios."
               />
             </div>
           )}
@@ -128,7 +144,7 @@ export default async function BecomeSellerPage({ searchParams }: { searchParams:
               </li>
             ))}
           </ul>
-          <ApplicationForm key={chosen} type={chosen} verified={verified} defaultName={user.name} />
+          <ApplicationForm key={chosen} type={chosen} verified={verified} />
         </>
       )}
     </div>

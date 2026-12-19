@@ -45,7 +45,6 @@ export const NAV: Record<Role, { title: string; groups: NavGroup[] }> = {
           { href: "/dashboard/user/profile", label: "My profile", icon: UserRound, description: "What people see on your profile, and your details for delivery." },
           { href: "/dashboard/user/settings", label: "Settings", icon: Settings, description: "Privacy, notifications, blocked accounts and your account." },
           { href: "/dashboard/studios", label: "Studios", icon: Building2, description: "Studios you are part of, invitations, and opening a studio." },
-          { href: "/dashboard/user/become-seller", label: "Get verified", icon: Brush, description: "Get the verified artist tick, and open a shop if you want to sell." },
         ],
       },
     ],
@@ -117,8 +116,17 @@ export const NAV: Record<Role, { title: string; groups: NavGroup[] }> = {
   },
 };
 
-export function navFor(role: Role, pendingSeller: boolean) {
-  return pendingSeller ? NAV.user : NAV[role];
+export type ArtistState = { makesArt: boolean; verified: boolean };
+
+const VERIFY_ITEM: NavItem = { href: "/dashboard/user/become-seller", label: "Get verified", icon: Brush, description: "Get the verified artist tick, and open a shop if you want to sell." };
+const SELL_ITEM: NavItem = { href: "/dashboard/user/become-seller", label: "Sell your work", icon: Store, description: "Open a shop under your own name and offer your work to collectors." };
+const APPLICATION_ITEM: NavItem = { href: "/dashboard/user/become-seller", label: "Your application", icon: Brush, description: "Where your verification or shop application stands." };
+
+export function navFor(role: Role, pendingSeller: boolean, artist: ArtistState = { makesArt: false, verified: false }) {
+  if (role !== "user" && !pendingSeller) return NAV[role];
+  const extra = pendingSeller ? APPLICATION_ITEM : artist.makesArt ? (artist.verified ? SELL_ITEM : VERIFY_ITEM) : null;
+  if (!extra) return NAV.user;
+  return { ...NAV.user, groups: NAV.user.groups.map((group) => (group.label === "You" ? { ...group, items: [...group.items, extra] } : group)) };
 }
 
 export function studioNav(studio: Pick<MyStudio, "_id" | "name" | "permissions">): { title: string; groups: NavGroup[] } {
@@ -149,10 +157,5 @@ export function studioNav(studio: Pick<MyStudio, "_id" | "name" | "permissions">
 
 export function findIn(groups: NavGroup[], pathname: string) {
   const items = groups.flatMap((group) => group.items.map((item) => ({ ...item, group: group.label })));
-  return items.filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`)).sort((a, b) => b.href.length - a.href.length)[0] ?? null;
-}
-
-export function findItem(role: Role, pendingSeller: boolean, pathname: string) {
-  const items = navFor(role, pendingSeller).groups.flatMap((group) => group.items.map((item) => ({ ...item, group: group.label })));
   return items.filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`)).sort((a, b) => b.href.length - a.href.length)[0] ?? null;
 }

@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { useSession } from "@/lib/auth-client";
 import { sendJson } from "@/lib/use-api";
-import { cn } from "@/lib/utils";
 
 const schema = z.object({
   sellAs: z.enum(["self", "studio"]),
@@ -25,7 +24,7 @@ const schema = z.object({
 
 type Values = z.infer<typeof schema>;
 
-export default function ApplicationForm({ type, verified, defaultName, studioOnly = false }: { type: "verify" | "shop"; verified: boolean; defaultName: string; studioOnly?: boolean }) {
+export default function ApplicationForm({ type, verified, studioOnly = false }: { type: "verify" | "shop"; verified: boolean; studioOnly?: boolean }) {
   const router = useRouter();
   const { refetch } = useSession();
   const needsProof = !verified;
@@ -62,47 +61,15 @@ export default function ApplicationForm({ type, verified, defaultName, studioOnl
   return (
     <form onSubmit={form.handleSubmit(onSubmit, () => toast.error("Please fix the highlighted fields"))} noValidate className="max-w-2xl border bg-card p-6 sm:p-8">
       <FieldGroup>
-        {type === "shop" && !studioOnly && (
-          <Controller
-            control={form.control}
-            name="sellAs"
-            render={({ field }) => (
-              <Field>
-                <FieldLabel>Sell under</FieldLabel>
-                <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Sell under">
-                  {(
-                    [
-                      ["self", `My own name (${defaultName})`, "Your works sit on your artist profile. Best if you make and sell your own work."],
-                      ["studio", "A studio", "Its own page and a team you invite. Best for print studios, workshops, galleries or a brand."],
-                    ] as const
-                  ).map(([value, title, text]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      role="radio"
-                      aria-checked={field.value === value}
-                      onClick={() => field.onChange(value)}
-                      className={cn("rounded-xl border p-4 text-left", field.value === value ? "border-primary bg-primary/5" : "hover:border-foreground/30")}
-                    >
-                      <span className="block font-semibold">{title}</span>
-                      <span className="mt-0.5 block text-sm text-muted-foreground">{text}</span>
-                    </button>
-                  ))}
-                </div>
-                <FieldDescription>You can open a studio later from Studios and still sell under your own name.</FieldDescription>
-              </Field>
-            )}
-          />
-        )}
         {type === "shop" && sellAs === "studio" && (
           <TextField control={form.control} name="businessName" label="Studio name" placeholder="e.g. Nodi Print Studio" />
         )}
         <TextField
           control={form.control}
           name="businessDescription"
-          label="Artist statement"
+          label={studioOnly ? "About the studio" : "Artist statement"}
           multiline
-          placeholder={type === "shop" ? "What do you make, how, and why? Collectors read this on your shop." : "What do you make, how, and why? People read this on your profile."}
+          placeholder={studioOnly ? "What the studio makes or shows, who is behind it, and what collectors can expect." : type === "shop" ? "What do you make, how, and why? Collectors read this on your shop." : "What do you make, how, and why? People read this on your profile."}
         />
         {needsProof && (
           <>
@@ -123,7 +90,7 @@ export default function ApplicationForm({ type, verified, defaultName, studioOnl
         )}
         <TextField control={form.control} name="portfolioUrl" label="Portfolio or social link (optional)" type="url" placeholder="https://" />
         <Button type="submit" className="h-12 rounded-full text-base" disabled={form.formState.isSubmitting}>
-          {form.formState.isSubmitting ? "Sending..." : type === "verify" ? "Ask to be verified" : "Apply for a shop"}
+          {form.formState.isSubmitting ? "Sending..." : type === "verify" ? "Ask to be verified" : studioOnly ? "Apply to open the studio" : "Apply for a shop"}
         </Button>
       </FieldGroup>
     </form>

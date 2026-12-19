@@ -25,7 +25,7 @@ type Overview = {
 
 const day = (value: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
 
-function ArtistCard({ application, verified, userId }: { application: Overview["application"]; verified: boolean; userId: string }) {
+function ArtistCard({ application, verified, makesArt, userId }: { application: Overview["application"]; verified: boolean; makesArt: boolean; userId: string }) {
   const what = application?.type === "verify" ? "verification request" : "shop application";
   if (application?.status === "pending") {
     return (
@@ -73,13 +73,15 @@ function ArtistCard({ application, verified, userId }: { application: Overview["
   return (
     <section className="border bg-card p-5">
       <h2 className="flex items-center gap-2 font-sans text-base font-semibold">
-        <Brush className="size-4 text-primary" aria-hidden /> Do you make art?
+        <Brush className="size-4 text-primary" aria-hidden /> {makesArt ? "Get the verified tick" : "Do you make art?"}
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        Switch on &ldquo;I make art&rdquo; in your profile to share your work. Get verified for a tick that shows it is your own, and open a shop only if you want to sell.
+        {makesArt
+          ? "Get verified for a tick that shows your work is your own. Open a shop as well only if you want to sell."
+          : "Switch on \u201cI make art\u201d in your profile to share your work. After that you can get verified, and open a shop only if you want to sell."}
       </p>
-      <Link href="/dashboard/user/become-seller" className="mt-3 inline-block text-sm font-semibold text-primary hover:underline">
-        Get verified
+      <Link href={makesArt ? "/dashboard/user/become-seller" : "/dashboard/user/profile"} className="mt-3 inline-block text-sm font-semibold text-primary hover:underline">
+        {makesArt ? "Get verified" : "Switch on \u201cI make art\u201d"}
       </Link>
     </section>
   );
@@ -211,7 +213,7 @@ export default async function UserOverview() {
             ]}
           />
 
-          <ArtistCard application={data.application} verified={user.artistVerified} userId={user.id} />
+          <ArtistCard application={data.application} verified={user.artistVerified} makesArt={user.makesArt} userId={user.id} />
 
           <section className="border bg-card p-5">
             <div className="flex items-center justify-between gap-3">
