@@ -16,6 +16,7 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSepar
 import { Switch } from "@/components/ui/switch";
 import { type Category, CONDITION_LABEL, type Condition, type Listing } from "@/lib/listing";
 import { sendJson } from "@/lib/use-api";
+import { extractPalette } from "@/components/art/inspector/palette";
 
 const year = new Date().getFullYear();
 const NEW_CATEGORY = "__new__";
@@ -131,9 +132,19 @@ export default function ListingForm({ categories, listing, defaultLocation }: { 
       ...(chosen === NEW_CATEGORY ? { newCategory: suggested } : { categoryId: chosen }),
       ...(studioId ? { credit } : {}),
     };
+    const dirtyImages = Boolean((form.formState.dirtyFields as Record<string, unknown>).images);
+    // the first photo's main colours let people find the work by colour; a photo that cannot be read just goes without
+    if (!listing || dirtyImages) {
+      const cover = values.images[0];
+      all.palette = cover
+        ? await extractPalette(cover.thumb ?? cover.url)
+            .then((swatches) => swatches.map(({ hex, share }) => ({ hex, share: Math.round(share * 1000) / 1000 })))
+            .catch(() => null)
+        : null;
+    }
     try {
       if (listing) {
-        const dirty = form.formState.dirtyFields as Record<string, unknown>;
+        const dirty: Record<string, unknown> = { ...form.formState.dirtyFields, palette: dirtyImages };
         const changed = Object.fromEntries(
           Object.entries(all).filter(
             ([key]) => dirty[key] || (key === "editionSize" && dirty.kind) || (key === "newCategory" && dirty.categoryId) || (key === "categoryId" && dirty.categoryId) || (key === "credit" && creditChanged),
