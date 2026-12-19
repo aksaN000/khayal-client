@@ -3,17 +3,18 @@
 import { Info } from "lucide-react";
 import Link from "next/link";
 import SaveButton from "@/components/art/SaveButton";
+import AddToCollection from "@/components/collections/AddToCollection";
 import { useLoginGate } from "@/components/community/useLoginGate";
 import MessageButton from "@/components/messages/MessageButton";
 import { useSession } from "@/lib/auth-client";
 import { isDemoEmail } from "@/lib/auth-errors";
 import { canIn, useMyStudios } from "@/lib/studio";
 
-type Props = { listingId: string; sellerId: string; kind: "print" | "original"; live: boolean; sold: boolean; sampleOnly: boolean; askLabel: string; saveable?: boolean };
+type Props = { title?: string; listingId: string; sellerId: string; kind: "print" | "original"; live: boolean; sold: boolean; sampleOnly: boolean; askLabel: string; saveable?: boolean };
 
 const primary = "flex h-12 flex-1 items-center justify-center rounded-full bg-primary px-8 font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:flex-none";
 
-export default function WorkActions({ listingId, sellerId, kind, live, sold, sampleOnly: demoShop, askLabel, saveable = true }: Props) {
+export default function WorkActions({ title = "this work", listingId, sellerId, kind, live, sold, sampleOnly: demoShop, askLabel, saveable = true }: Props) {
   const { userId } = useLoginGate();
   // the page is shared by everyone, so it learns here whether this visitor is a demo account that may try the demo shops
   const { data: session } = useSession();
@@ -36,6 +37,7 @@ export default function WorkActions({ listingId, sellerId, kind, live, sold, sam
           </Link>
         ) : null}
         {!inside && saveable && (live || sold) && <SaveButton listingId={listingId} />}
+        {!inside && saveable && (live || sold) && <AddToCollection listingId={listingId} title={title} />}
         {!inside && <MessageButton userId={sellerId} workId={listingId} label={askLabel} className="h-12" />}
       </div>
       {live && sampleOnly && !inside && (

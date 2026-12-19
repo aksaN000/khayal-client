@@ -28,7 +28,7 @@ function Face({ name, image, size = 44 }: { name: string; image: string | null; 
   );
 }
 
-async function shareLink(path: string, title: string) {
+export async function shareLink(path: string, title: string) {
   const url = `${window.location.origin}${path}`;
   if (typeof navigator.share === "function") {
     try {

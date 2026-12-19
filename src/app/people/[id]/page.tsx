@@ -109,6 +109,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
             </p>
           )}
         </div>
+        <ProfileExtras id={profile._id} />
       </div>
     );
   }

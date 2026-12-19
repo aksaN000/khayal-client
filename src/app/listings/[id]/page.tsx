@@ -171,6 +171,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           </p>
 
           <WorkActions
+            title={listing.title}
             listingId={listing._id}
             sellerId={listing.sellerId}
             kind={listing.kind}
