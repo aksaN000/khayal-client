@@ -20,6 +20,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { Page } from "@/lib/listing";
 import type { Role, SellerStatus } from "@/lib/types";
+import ReasonDialog from "@/components/dashboard/ReasonDialog";
 import { useApiData } from "@/lib/use-api-data";
 import { taka } from "@/lib/listing";
 import { sendJson } from "@/lib/use-api";
@@ -35,29 +36,88 @@ type AdminUser = {
   businessName?: string | null;
   city?: string | null;
   isBanned?: boolean;
+  artistVerified?: boolean;
+  makesArt?: boolean;
+  kind?: "person" | "studio";
   createdAt: string;
 };
 
-type Pending = { user: AdminUser; action: "ban" | "unban" | "promote" };
+type Action = "verify" | "unverify" | "openShop" | "closeShop" | "ban" | "unban";
+type Pending = { user: AdminUser; action: Action };
+
+const hasShop = (user: AdminUser) => user.role === "seller" && user.sellerStatus === "approved";
+
+// What the team can do for each person, in one place for the table and the detail panel
+function actionsFor(user: AdminUser): Action[] {
+  if (user.role === "admin") return [];
+  const list: Action[] = [];
+  if (user.kind !== "studio") {
+    if (hasShop(user)) list.push("closeShop");
+    else {
+      list.push(user.artistVerified ? "unverify" : "verify");
+      list.push("openShop");
+    }
+  }
+  list.push(user.isBanned ? "unban" : "ban");
+  return list;
+}
+
+const ACTION: Record<Action, { label: string; title: (name: string) => string; text: string; reason?: boolean; danger?: boolean; done: (name: string) => string }> = {
+  verify: { label: "Verify", title: (n) => `Verify ${n} as an artist?`, text: "They get the verified tick. Opening a shop stays a separate step.", done: (n) => `${n} is a verified artist` },
+  unverify: { label: "Remove tick", title: (n) => `Remove ${n}'s verified tick?`, text: "They keep their account and posts; they are told your reason.", reason: true, danger: true, done: (n) => `${n} is no longer verified` },
+  openShop: { label: "Open a shop", title: (n) => `Open a shop for ${n}?`, text: "They can offer works straight away, without the usual application, and get the verified tick.", done: (n) => `${n} now has a shop` },
+  closeShop: { label: "Close shop", title: (n) => `Close ${n}'s shop?`, text: "Only once no order is still open. Their works leave public view and come back if the shop reopens; they are told your reason.", reason: true, danger: true, done: (n) => `${n}'s shop is closed` },
+  ban: { label: "Suspend", title: (n) => `Suspend ${n}?`, text: "They are logged out, cannot log in, and their works are hidden from the collection.", danger: true, done: (n) => `${n} is suspended` },
+  unban: { label: "Reactivate", title: (n) => `Reactivate ${n}?`, text: "They can log in again and their works return to the collection.", done: (n) => `${n} is active again` },
+};
+
+function request(user: AdminUser, action: Action, reason?: string) {
+  if (action === "verify" || action === "unverify") return sendJson(`/users/${user._id}/artist`, "PATCH", { verified: action === "verify", ...(reason ? { reason } : {}) });
+  if (action === "openShop") return sendJson(`/users/${user._id}/promote`, "PATCH");
+  if (action === "closeShop") return sendJson(`/users/${user._id}/shop`, "PATCH", { reason });
+  return sendJson(`/users/${user._id}/ban`, "PATCH", { isBanned: action === "ban" });
+}
 
 const day = (value: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
 
+// what the person is on Khayal: a studio, a shop, a verified artist, an artist, or an explorer
 function roleBadge(user: AdminUser) {
   if (user.role === "admin") return <StatusBadge tone="info">Admin</StatusBadge>;
-  if (user.role === "seller") {
-    return user.sellerStatus === "approved" ? <StatusBadge tone="success">Artist</StatusBadge> : <StatusBadge tone="warning">Artist, {user.sellerStatus ?? "pending"}</StatusBadge>;
-  }
+  if (user.kind === "studio") return <StatusBadge tone="info">Studio</StatusBadge>;
+  if (hasShop(user)) return <StatusBadge tone="success">Shop</StatusBadge>;
+  if (user.sellerStatus === "pending") return <StatusBadge tone="warning">Shop, waiting</StatusBadge>;
+  if (user.artistVerified) return <StatusBadge tone="success">Verified artist</StatusBadge>;
+  if (user.makesArt) return <StatusBadge tone="muted">Artist</StatusBadge>;
   return <StatusBadge tone="muted">Explorer</StatusBadge>;
 }
 
-export default function UsersTable({ fixedRole }: { fixedRole?: Role }) {
+function ActionButtons({ user, onPick, size = "sm" }: { user: AdminUser; onPick: (pending: Pending) => void; size?: "sm" | "md" }) {
+  return (
+    <>
+      {actionsFor(user).map((action) => (
+        <button
+          key={action}
+          type="button"
+          onClick={() => onPick({ user, action })}
+          className={`rounded-full border ${size === "sm" ? "px-3 py-1" : "px-4 py-2 text-sm"} ${ACTION[action].danger ? "border-destructive/40 text-destructive hover:bg-destructive/10" : "hover:bg-soft"}`}
+        >
+          {ACTION[action].label}
+        </button>
+      ))}
+    </>
+  );
+}
+
+type Group = "explorer" | "artist" | "shop" | "studio" | "admin";
+
+export default function UsersTable({ fixedGroup }: { fixedGroup?: Group }) {
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
-  const [role, setRole] = useState<string>(fixedRole ?? "");
+  const [group, setGroup] = useState<string>(fixedGroup ?? "");
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<"newest" | "oldest" | "name">("newest");
   const [openId, setOpenId] = useState<string | null>(null);
-  const params = new URLSearchParams({ page: String(page), limit: "12", sort, ...(query ? { search: query } : {}), ...(role ? { role } : {}) });
+  const params = new URLSearchParams({ page: String(page), limit: "12", sort, ...(query ? { search: query } : {}), ...(group ? { group } : {}) });
   const { data, error, reload } = useApiData<Page<AdminUser>>(`/users?${params}`);
   const [pending, setPending] = useState<Pending | null>(null);
   const details = useApiData<AdminUser & { phone?: string | null; address?: string | null; bio?: string | null; listingCount: number; orders: { _id: string; amount: number; status: string; createdAt: string; listing?: { title: string } }[] }>(
@@ -71,13 +131,12 @@ export default function UsersTable({ fixedRole }: { fixedRole?: Role }) {
       data.items.map((u) => [u.name, u.businessName ?? "", u.email, u.role ?? "user", u.city ?? "", u.createdAt.slice(0, 10), u.isBanned ? "yes" : "no"]),
     );
 
-  const confirm = async () => {
+  const confirm = async (reason?: string) => {
     if (!pending) return;
     const { user, action } = pending;
     try {
-      if (action === "promote") await sendJson(`/users/${user._id}/promote`, "PATCH");
-      else await sendJson(`/users/${user._id}/ban`, "PATCH", { isBanned: action === "ban" });
-      toast.success(action === "promote" ? `${user.name} is now a verified artist` : action === "ban" ? `${user.name} is suspended` : `${user.name} is active again`);
+      await request(user, action, reason);
+      toast.success(ACTION[action].done(user.businessName ?? user.name));
       reload();
     } catch (e) {
       toast.error((e as Error).message);
@@ -108,19 +167,21 @@ export default function UsersTable({ fixedRole }: { fixedRole?: Role }) {
             className="h-11 w-72 max-w-full rounded-full border bg-card pl-10 pr-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </form>
-        {!fixedRole && (
+        {!fixedGroup && (
           <select
-            value={role}
+            value={group}
             onChange={(event) => {
-              setRole(event.target.value);
+              setGroup(event.target.value);
               setPage(1);
             }}
             aria-label="Filter by role"
             className="h-11 rounded-full border bg-card px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <option value="">Everyone</option>
-            <option value="user">Explorers</option>
-            <option value="seller">Artists</option>
+            <option value="explorer">Explorers</option>
+            <option value="artist">Artists</option>
+            <option value="shop">Shops</option>
+            <option value="studio">Studios</option>
             <option value="admin">Admins</option>
           </select>
         )}
@@ -173,20 +234,7 @@ export default function UsersTable({ fixedRole }: { fixedRole?: Role }) {
                           Studio
                         </Link>
                       )}
-                      {user.role === "user" && (
-                        <button type="button" onClick={() => setPending({ user, action: "promote" })} className="rounded-full border px-3 py-1 hover:bg-soft">
-                          Make artist
-                        </button>
-                      )}
-                      {user.role !== "admin" && (
-                        <button
-                          type="button"
-                          onClick={() => setPending({ user, action: user.isBanned ? "unban" : "ban" })}
-                          className={user.isBanned ? "rounded-full border px-3 py-1 hover:bg-soft" : "rounded-full border border-destructive/40 px-3 py-1 text-destructive hover:bg-destructive/10"}
-                        >
-                          {user.isBanned ? "Reactivate" : "Suspend"}
-                        </button>
-                      )}
+                      <ActionButtons user={user} onPick={setPending} />
                     </div>
                   </td>
                 </tr>
@@ -253,42 +301,37 @@ export default function UsersTable({ fixedRole }: { fixedRole?: Role }) {
                   Open studio page
                 </Link>
               )}
-              {details.data.role === "user" && (
-                <button type="button" className="rounded-full border px-4 py-2 text-sm hover:bg-soft" onClick={() => { setPending({ user: details.data!, action: "promote" }); setOpenId(null); }}>
-                  Make artist
-                </button>
-              )}
-              {details.data.role !== "admin" && (
-                <button
-                  type="button"
-                  className={details.data.isBanned ? "rounded-full border px-4 py-2 text-sm hover:bg-soft" : "rounded-full border border-destructive/40 px-4 py-2 text-sm text-destructive"}
-                  onClick={() => { setPending({ user: details.data!, action: details.data!.isBanned ? "unban" : "ban" }); setOpenId(null); }}
-                >
-                  {details.data.isBanned ? "Reactivate" : "Suspend"}
-                </button>
-              )}
+              <ActionButtons
+                user={details.data}
+                size="md"
+                onPick={(next) => {
+                  setPending(next);
+                  setOpenId(null);
+                }}
+              />
             </div>
           </>
         )}
       </DetailSheet>
 
-      <AlertDialog open={Boolean(pending)} onOpenChange={(open) => !open && setPending(null)}>
+      {/* actions that tell the person why ask for a reason first; the rest only ask to confirm */}
+      <ReasonDialog
+        open={Boolean(pending && ACTION[pending.action].reason)}
+        title={pending ? ACTION[pending.action].title(pending.user.businessName ?? pending.user.name) : ""}
+        description={pending ? ACTION[pending.action].text : ""}
+        confirmLabel={pending ? ACTION[pending.action].label : "Confirm"}
+        onClose={() => setPending(null)}
+        onConfirm={(reason) => confirm(reason)}
+      />
+      <AlertDialog open={Boolean(pending && !ACTION[pending.action].reason)} onOpenChange={(open) => !open && setPending(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>
-              {pending?.action === "promote" ? `Make ${pending.user.name} a verified artist?` : pending?.action === "ban" ? `Suspend ${pending?.user.name}?` : `Reactivate ${pending?.user.name}?`}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {pending?.action === "promote"
-                ? "They can offer works straight away, without the usual application."
-                : pending?.action === "ban"
-                  ? "They are logged out, cannot log in, and their works are hidden from the collection."
-                  : "They can log in again and their works return to the collection."}
-            </AlertDialogDescription>
+            <AlertDialogTitle>{pending ? ACTION[pending.action].title(pending.user.businessName ?? pending.user.name) : ""}</AlertDialogTitle>
+            <AlertDialogDescription>{pending ? ACTION[pending.action].text : ""}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirm} className={pending?.action === "ban" ? "bg-destructive text-white hover:bg-destructive/90" : undefined}>
+            <AlertDialogAction onClick={() => confirm()} className={pending && ACTION[pending.action].danger ? "bg-destructive text-white hover:bg-destructive/90" : undefined}>
               Confirm
             </AlertDialogAction>
           </AlertDialogFooter>
