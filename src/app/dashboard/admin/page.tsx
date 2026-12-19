@@ -15,8 +15,8 @@ export const metadata: Metadata = { title: "Admin overview" };
 type Overview = {
   range: string;
   unit: string;
-  kpis: { people: Metric; works: Metric; orders: Metric; revenue: Metric };
-  attention: { pendingWorks: number; oldestPendingSince: string | null; pendingApplications: number; newMessages: number; openReports: number; lateShipments: number; openProblems: number };
+  kpis: { people: Metric; works: Metric; orders: Metric; revenue: Metric; fees: Metric };
+  attention: { pendingWorks: number; oldestPendingSince: string | null; pendingApplications: number; newMessages: number; openReports: number; lateShipments: number; openProblems: number; failedRefunds: number };
   listingStatus: { status: string; n: number }[];
   topCategories: { name: string; slug: string; n: number; views: number }[];
   activity: ActivityEvent[];
@@ -56,7 +56,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
           value={taka(data.kpis.revenue.current)}
           metric={data.kpis.revenue}
           range={data.range}
-          info={`Total of paid orders in the ${period}, not counting refunds. Khayal keeps 12%: ${taka(Math.round(data.kpis.revenue.current * 0.12))}.`}
+          info={`What buyers paid in the ${period}, less refunds; orders waiting for a refund by hand are left out. Khayal's 12% fee on the prices: ${taka(Math.round(data.kpis.fees.current))}.`}
           href="/dashboard/admin/transactions"
         />
       </div>
@@ -77,6 +77,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
               { count: attention.pendingApplications, title: "Artist applications", text: "Check the ID and proof of work, then approve or reject.", href: "/dashboard/admin/sellers" },
               { count: attention.lateShipments, title: "Orders not shipped after 3 days", text: "Remind the studio, or cancel and refund after 5 days.", href: "/dashboard/admin/orders", tone: "urgent" },
               { count: attention.openProblems, title: "Problems to decide", text: "Buyers reported damage or a mismatch. Read both sides and decide on a refund.", href: "/dashboard/admin/orders?status=problem", tone: "urgent" },
+              { count: attention.failedRefunds, title: "Refunds to finish", text: "Cancelled orders whose refund the payment provider did not confirm. Refund them by hand.", href: "/dashboard/admin/orders?status=cancelled&payment=paid", tone: "urgent" },
               { count: attention.openReports, title: "Open reports", text: "Content people flagged for a closer look.", href: "/dashboard/admin/reports", tone: "urgent" },
               { count: attention.newMessages, title: "Unread contact notes", text: "Questions sent through the contact page.", href: "/dashboard/admin/messages" },
             ]}

@@ -10,7 +10,10 @@ import { taka } from "@/lib/listing";
 import { type Order, orderCode } from "@/lib/order";
 import { authedFetch, sendJson } from "@/lib/use-api";
 
-type State = { kind: "checking" } | { kind: "paid"; order: Order } | { kind: "waiting"; order: Order } | { kind: "error"; message: string };
+type State = { kind: "checking" } | { kind: "paid"; order: Order } | { kind: "waiting"; order: Order } | { kind: "refunded"; order: Order } | { kind: "error"; message: string };
+
+// the order as the page should tell it: paid, refunded straight away because the work was gone, or still on its way
+const stateOf = (order: Order): State => (order.paymentStatus === "paid" ? { kind: "paid", order } : order.paymentStatus === "refunded" ? { kind: "refunded", order } : { kind: "waiting", order });
 
 function Petals() {
   const reduce = useReducedMotion();
@@ -47,7 +50,7 @@ export default function SuccessView() {
     if (!sessionId) {
       if (orderId) {
         authedFetch<Order>(`/orders/${orderId}`)
-          .then((order) => setState(order.paymentStatus === "paid" ? { kind: "paid", order } : { kind: "waiting", order }))
+          .then((order) => setState(stateOf(order)))
           .catch((e: Error) => setState({ kind: "error", message: e.message }));
       }
       return;
@@ -56,7 +59,7 @@ export default function SuccessView() {
     const check = () =>
       sendJson<{ order: Order; paid: boolean }>("/payments/stripe/confirm", "POST", { sessionId })
         .then(({ order, paid }) => {
-          if (paid) setState({ kind: "paid", order });
+          if (paid || order.paymentStatus === "refunded") setState(stateOf(order));
           else if (tries++ < 4) setTimeout(check, 2000);
           else setState({ kind: "waiting", order });
         })
@@ -83,6 +86,25 @@ export default function SuccessView() {
         <Link href="/dashboard/user/orders" className="rounded-full border px-6 py-2.5 font-semibold hover:bg-soft">
           My purchases
         </Link>
+      </div>
+    );
+  }
+
+  if (view.kind === "refunded") {
+    return (
+      <div className="flex flex-col items-center gap-4 py-24 text-center">
+        <h1 className="text-4xl">Your payment was refunded</h1>
+        <p className="max-w-md text-muted-foreground">
+          &ldquo;{view.order.listing.title}&rdquo; found a home with someone else just before your payment arrived, so the full {taka(view.order.amount)} is on its way back to you. Nothing else is needed.
+        </p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Link href={`/dashboard/user/orders/${view.order._id}`} className="rounded-full border px-6 py-2.5 font-semibold hover:bg-soft">
+            See the order
+          </Link>
+          <Link href="/listings" className="rounded-full px-6 py-2.5 font-semibold text-primary hover:underline">
+            Keep exploring
+          </Link>
+        </div>
       </div>
     );
   }

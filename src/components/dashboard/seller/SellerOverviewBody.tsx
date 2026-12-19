@@ -51,7 +51,7 @@ export default async function SellerOverviewBody({ range, base, title, studioId 
           value={taka(Math.round(data.kpis.earnings.current))}
           metric={data.kpis.earnings}
           range={data.range}
-          info={`What you receive from paid orders in the ${period}: 88% of each sale, after the 12% Khayal fee.`}
+          info={`What you receive from orders paid in the ${period} once they are shipped or delivered: the price less Khayal's 12% fee, plus the delivery fee, less any refund.`}
           href={to("/dashboard/seller/sales")}
         />
         <KpiCard icon={Palette} label="Works added" value={String(data.kpis.works.current)} metric={data.kpis.works} range={data.range} info={`Works you sent for review in the ${period}.`} href={to("/dashboard/seller/listings")} />
