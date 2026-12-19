@@ -3,16 +3,18 @@ import { cn } from "@/lib/utils";
 
 export default function Logo({ className, size = "md" }: { className?: string; size?: "md" | "lg" }) {
   const large = size === "lg";
-  const line = cn("h-px bg-primary/70 transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]", large ? "w-5 group-hover:w-9" : "w-3.5 group-hover:w-6");
   return (
-    <Link href="/" aria-label="Khayal home" className={cn("group inline-flex w-fit flex-col items-center", className)}>
-      <span className={cn("font-[family-name:var(--font-cormorant)] font-semibold italic tracking-[0.01em]", large ? "text-[40px] leading-[0.95]" : "text-[30px] leading-[0.95]")}>Khayal</span>
-      <span aria-hidden className={cn("flex items-center text-primary", large ? "mt-1 gap-2" : "mt-0.5 gap-1.5")}>
-        <span className={line} />
-        <span lang="bn" className={cn("font-signature leading-none", large ? "text-[17px]" : "text-[13px]")}>
-          খেয়াল
-        </span>
-        <span className={line} />
+    <Link href="/" aria-label="Khayal home" className={cn("group relative inline-block w-fit", large ? "pb-4" : "pb-3", className)}>
+      <span className={cn("font-wordmark block uppercase leading-none tracking-[0.16em]", large ? "text-[34px]" : "text-[26px]")}>Khayal</span>
+      <span
+        lang="bn"
+        aria-hidden
+        className={cn(
+          "absolute right-[0.24em] inline-block font-light leading-none text-primary transition-transform duration-500 [font-family:var(--font-noto-bengali)] group-hover:-translate-y-px",
+          large ? "top-[2.35rem] text-[16px]" : "top-[1.85rem] text-[13px]",
+        )}
+      >
+        খেয়াল
       </span>
     </Link>
   );
