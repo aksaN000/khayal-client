@@ -2,9 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Pagination from "@/components/Pagination";
-import { apiFetch } from "@/lib/api";
 import type { FeedItem } from "@/lib/community";
-import { authedFetch } from "@/lib/use-api";
+import { viewerFetch } from "@/lib/use-api";
 import PostCard from "./PostCard";
 import { useLoginGate } from "./useLoginGate";
 
@@ -15,7 +14,7 @@ export default function ProfilePosts({ authorId, as, emptyText }: { authorId: st
 
   const load = useCallback(() => {
     const path = `/posts/feed?author=${authorId}${as ? `&as=${as}` : ""}&page=${page}&limit=6`;
-    (session ? authedFetch<typeof data>(path) : apiFetch<typeof data>(path)).then(setData).catch(() => setData({ items: [], meta: { page: 1, totalPages: 1 } }));
+    viewerFetch<typeof data>(path, Boolean(session)).then(setData).catch(() => setData({ items: [], meta: { page: 1, totalPages: 1 } }));
   }, [authorId, as, page, session]);
 
   useEffect(() => {

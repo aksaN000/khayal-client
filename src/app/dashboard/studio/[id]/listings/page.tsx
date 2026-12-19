@@ -4,13 +4,13 @@ import Link from "next/link";
 import { Suspense } from "react";
 import MyWorks from "@/components/dashboard/seller/MyWorks";
 import { PageTitle } from "@/components/dashboard/ui";
-import { studioProfile } from "../studio";
+import { studioFor } from "../studio";
 
 export const metadata: Metadata = { title: "Studio works" };
 
 export default async function StudioWorksPage({ params }: PageProps<"/dashboard/studio/[id]/listings">) {
   const { id } = await params;
-  const studio = await studioProfile(id);
+  const studio = await studioFor(id, "works");
   return (
     <div className="flex flex-col gap-8">
       <PageTitle title="Works" description={`Everything ${studio.name} offers on Khayal, with its review status and views.`}>

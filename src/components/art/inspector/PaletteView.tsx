@@ -28,12 +28,14 @@ export default function PaletteView({
   alt,
   swatches,
   failed,
+  families,
   onUseAsWall,
 }: {
   image: string;
   alt: string;
   swatches: Swatch[] | null;
   failed: boolean;
+  families?: string[];
   onUseAsWall?: (hex: string) => void;
 }) {
   const [copied, setCopied] = useState<string | null>(null);
@@ -92,7 +94,7 @@ export default function PaletteView({
                   </li>
                 ))}
               </ul>
-              <ColourLinks swatches={swatches} />
+              <ColourLinks swatches={swatches} families={families} />
             </>
           )}
         </div>
@@ -102,8 +104,9 @@ export default function PaletteView({
 }
 
 // Leads from one work's colours to every work that shares them.
-function ColourLinks({ swatches }: { swatches: Swatch[] }) {
-  const families = familiesOf(swatches);
+function ColourLinks({ swatches, families: filed }: { swatches: Swatch[]; families?: string[] }) {
+  // a work links to the families it is filed under, so the link always finds it; a post photo is read on the spot
+  const families = filed?.length ? filed : familiesOf(swatches);
   if (!families.length) return null;
   const leave = () => {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});

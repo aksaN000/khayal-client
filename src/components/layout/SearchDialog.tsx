@@ -7,11 +7,13 @@ import { useEffect, useRef, useState } from "react";
 import { Face } from "@/components/community/PostCard";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { apiFetch } from "@/lib/api";
+import { useSession } from "@/lib/auth-client";
 import { loadCatalog } from "@/lib/catalog";
 import { showDates } from "@/lib/show";
 import { type PersonCard, personLabel } from "@/lib/community";
 import { artistOf, type Listing, type Page, thumbOf } from "@/lib/listing";
 import { askRubai } from "@/lib/rubai";
+import { viewerFetch } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
 type Result = { key: string; href: string; group: string; title: string; text: string; image?: string | null; face?: PersonCard; icon?: "show" | "rubai" | "all"; verified?: boolean };
@@ -19,6 +21,7 @@ const matches = (q: string, ...values: (string | null | undefined)[]) => values.
 
 export default function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const router = useRouter();
+  const signedIn = Boolean(useSession().data);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<{ q: string; items: Result[] }>({ q: "", items: [] });
   const [start, setStart] = useState<Result[]>([]);
@@ -53,7 +56,7 @@ export default function SearchDialog({ open, onOpenChange }: { open: boolean; on
       const needle = q.toLowerCase();
       const [works, people, { categories, shows }] = await Promise.all([
         apiFetch<Page<Listing>>(`/listings?search=${encodeURIComponent(q)}&limit=5`).catch(() => null),
-        apiFetch<{ items: PersonCard[] }>(`/users/directory?type=everyone&limit=5&q=${encodeURIComponent(q)}`).catch(() => null),
+        viewerFetch<{ items: PersonCard[] }>(`/users/directory?type=everyone&limit=5&q=${encodeURIComponent(q)}`, signedIn).catch(() => null),
         loadCatalog(),
       ]);
       if (!alive) return;
@@ -84,7 +87,7 @@ export default function SearchDialog({ open, onOpenChange }: { open: boolean; on
       alive = false;
       clearTimeout(timer);
     };
-  }, [q]);
+  }, [q, signedIn]);
 
   const searching = q.length >= 2;
   const found = searching && results.q === q ? results.items : [];

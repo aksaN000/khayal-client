@@ -31,7 +31,8 @@ function load() {
 function set(next: State) {
   state = next;
   try {
-    sessionStorage.setItem(KEY, JSON.stringify(next.messages.filter((m) => !m.error)));
+    // a photo someone showed Rubai stays on screen only; it is never written to the browser's storage
+    sessionStorage.setItem(KEY, JSON.stringify(next.messages.filter((m) => !m.error).map(({ photo: _photo, ...message }) => message)));
   } catch {
     // Storage can be full or blocked; the chat still works for this page.
   }

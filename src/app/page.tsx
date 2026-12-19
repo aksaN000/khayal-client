@@ -31,20 +31,24 @@ export default async function HomePage() {
 
   return (
     <div className="mx-auto page-width px-5 sm:px-8">
-      <Hero work={workOfTheWeek ?? latest.items[0] ?? null} />
+      {/* chosen by the team or featured; otherwise the newest work opens the page under its own name */}
+      <Hero work={workOfTheWeek ?? latest.items[0] ?? null} label={week?.chosen || workOfTheWeek?.isFeatured ? "Work of the week" : "New on Khayal"} />
       <Quote
         bordered
         text="Colour or brick and stone, harp or word and sound: the miracle of art is born of the heart's blood."
         by="Allama Iqbal, Masjid-e-Qurtuba, 1935 · translated from the Urdu"
       />
-      <WorksGrid
-        title="Featured works"
-        text={site.featuredFor === "week" ? "Chosen by our team this week, from miniatures to woodblocks." : "Chosen by our team, from miniatures to woodblocks."}
-        href="/listings"
-        linkLabel="See the whole collection"
-        works={featuredRest.length ? featuredRest : latest.items}
-        empty="Featured works will appear here soon."
-      />
+      {/* only works the team really featured; with none, the section waits rather than repeat Just listed */}
+      {featuredRest.length > 0 && (
+        <WorksGrid
+          title="Featured works"
+          text={site.featuredFor === "week" ? "Chosen by our team this week, from miniatures to woodblocks." : "Chosen by our team, from miniatures to woodblocks."}
+          href="/listings"
+          linkLabel="See the whole collection"
+          works={featuredRest}
+          empty=""
+        />
+      )}
       <HowItWorks />
       <CategoryStrip categories={categories.filter((category) => category.availableCount > 0).slice(0, 6)} />
       <ColourStrip />

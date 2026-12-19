@@ -21,6 +21,8 @@ export type InspectorWork = {
   heightCm: number;
   framed: boolean;
   medium: string;
+  // the families a work is filed under; post photos have none and are read from the photo
+  colours?: string[];
 };
 
 export type Tab = "detail" | "wall" | "colours" | "slow";
@@ -233,6 +235,7 @@ export default function ArtworkInspector({
                 alt={work.title}
                 swatches={swatches}
                 failed={paletteFailed}
+                families={work.colours}
                 onUseAsWall={(hex) => {
                   setWall(mix(hex, "#F4EFE6", 0.55));
                   setTab("wall");

@@ -27,6 +27,8 @@ export type Listing = {
   // a custom piece: who it was made for (only they and the artist's side can see it)
   madeFor?: { _id: string; name: string; you: boolean } | null;
   isFeatured: boolean;
+  // colour families of the first photo, worked out by the API
+  colours?: string[];
   featuredAt?: string | null;
   views: number;
   kind: "original" | "print";

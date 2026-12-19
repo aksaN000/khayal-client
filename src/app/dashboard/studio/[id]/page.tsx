@@ -9,5 +9,5 @@ export default async function StudioOverview({ params, searchParams }: PageProps
   const [{ id }, { range }] = await Promise.all([params, searchParams]);
   const studio = await studioProfile(id);
   if (!studio.me.permissions.includes("orders")) return <StudioMemberHome studio={studio} />;
-  return <SellerOverviewBody range={typeof range === "string" ? range : "30d"} base={`/dashboard/studio/${id}`} title={studio.name} studioId={id} />;
+  return <SellerOverviewBody range={typeof range === "string" ? range : "30d"} base={`/dashboard/studio/${id}`} title={studio.name} studioId={id} rights={studio.me.permissions} />;
 }

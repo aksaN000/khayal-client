@@ -7,6 +7,7 @@ import { type ActivityEvent, ActivityFeed, AttentionList, InfoTip, KpiCard, type
 import { PageTitle } from "@/components/dashboard/ui";
 import { type ListingImage, taka, thumbOf } from "@/lib/listing";
 import { serverFetch } from "@/lib/server-api";
+import type { StudioPermission } from "@/lib/studio";
 import { actAsHeader, sellerHref } from "@/lib/workspace";
 
 type Overview = {
@@ -21,8 +22,10 @@ type Overview = {
   activity: ActivityEvent[];
 };
 
-export default async function SellerOverviewBody({ range, base, title, studioId }: { range: string; base: string; title: string; studioId?: string }) {
+// rights: a studio member's rights there; an artist's own shop passes none and has them all
+export default async function SellerOverviewBody({ range, base, title, studioId, rights }: { range: string; base: string; title: string; studioId?: string; rights?: StudioPermission[] }) {
   const to = (href: string) => sellerHref(href, base);
+  const may = (right: StudioPermission) => !rights || rights.includes(right);
   const data = await serverFetch<Overview>(`/analytics/seller?range=${encodeURIComponent(range)}`, studioId ? { headers: actAsHeader(studioId) } : {});
   const period = RANGE_LABEL[data.range];
   const done = data.checklist.filter((item) => item.done).length;
@@ -37,9 +40,11 @@ export default async function SellerOverviewBody({ range, base, title, studioId 
           <Suspense>
             <RangeTabs />
           </Suspense>
-          <Link href={to("/dashboard/seller/listings/create")} className="flex h-11 items-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-foreground">
-            <ImagePlus className="size-4" aria-hidden /> Add a work
-          </Link>
+          {may("works") && (
+            <Link href={to("/dashboard/seller/listings/create")} className="flex h-11 items-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-foreground">
+              <ImagePlus className="size-4" aria-hidden /> Add a work
+            </Link>
+          )}
         </div>
       </PageTitle>
 
@@ -54,7 +59,7 @@ export default async function SellerOverviewBody({ range, base, title, studioId 
           info={`What you receive from orders paid in the ${period} once they are shipped or delivered: the price less Khayal's 12% fee, plus the delivery fee, less any refund.`}
           href={to("/dashboard/seller/sales")}
         />
-        <KpiCard icon={Palette} label="Works added" value={String(data.kpis.works.current)} metric={data.kpis.works} range={data.range} info={`Works you sent for review in the ${period}.`} href={to("/dashboard/seller/listings")} />
+        <KpiCard icon={Palette} label="Works added" value={String(data.kpis.works.current)} metric={data.kpis.works} range={data.range} info={`Works you sent for review in the ${period}.`} href={may("works") ? to("/dashboard/seller/listings") : undefined} />
         <div className="flex flex-col gap-3 border bg-card p-5">
           <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
             Views and sales <InfoTip text="All-time views of your live and sold works, and how many prints were collected." />
@@ -74,9 +79,11 @@ export default async function SellerOverviewBody({ range, base, title, studioId 
           <section className="border bg-card">
             <h2 className="flex items-center justify-between border-b px-5 py-4 font-sans text-base font-semibold">
               Most viewed works
-              <Link href={to("/dashboard/seller/listings")} className="text-sm font-semibold text-primary hover:underline">
-                All works
-              </Link>
+              {may("works") && (
+                <Link href={to("/dashboard/seller/listings")} className="text-sm font-semibold text-primary hover:underline">
+                  All works
+                </Link>
+              )}
             </h2>
             <ul className="divide-y">
               {data.topWorks.map((work) => (
@@ -105,11 +112,11 @@ export default async function SellerOverviewBody({ range, base, title, studioId 
         <div className="flex min-w-0 flex-col gap-4">
           <AttentionList
             items={[
-              { count: data.attention.problems, title: "Problems to reply to", text: "A buyer reported a problem. Reply with what happened and what you offer.", href: to("/dashboard/seller/sales?status=problem"), tone: "urgent" },
-              { count: data.attention.toShip, title: "Orders to ship", text: "Pack the work, photograph the parcel and mark it shipped within 5 days.", href: to("/dashboard/seller/sales"), tone: "urgent" },
+              { count: data.attention.problems, title: "Problems to reply to", text: "A buyer reported a problem. Reply with what happened and what you offer.", href: to("/dashboard/seller/sales?status=problem"), tone: "urgent" as const },
+              { count: data.attention.toShip, title: "Orders to ship", text: "Pack the work, photograph the parcel and mark it shipped within 5 days.", href: to("/dashboard/seller/sales"), tone: "urgent" as const },
               { count: data.attention.rejected, title: "Works that need changes", text: "Read our note, fix the work and send it again.", href: to("/dashboard/seller/listings?status=rejected") },
               { count: data.attention.pending, title: "Works waiting for review", text: "Nothing to do. We usually review within two days.", href: to("/dashboard/seller/listings?status=pending") },
-            ]}
+            ].filter((item) => may("works") || !item.href.includes("/listings"))}
           />
 
           <section className="border bg-card p-5">
@@ -123,10 +130,18 @@ export default async function SellerOverviewBody({ range, base, title, studioId 
             <ul className="mt-4 flex flex-col gap-2 text-sm">
               {data.checklist.map((item) => (
                 <li key={item.key}>
-                  <Link href={to(item.href)} className="flex items-center gap-2.5 hover:underline">
-                    {item.done ? <CircleCheck className="size-4 text-success" aria-hidden /> : <Circle className="size-4 text-muted-foreground" aria-hidden />}
-                    <span className={item.done ? "text-muted-foreground line-through" : ""}>{item.label}</span>
-                  </Link>
+                  {/* a step that leads to a page the role cannot open is listed without a link */}
+                  {may(item.href.includes("/listings") ? "works" : "settings") ? (
+                    <Link href={to(item.href)} className="flex items-center gap-2.5 hover:underline">
+                      {item.done ? <CircleCheck className="size-4 text-success" aria-hidden /> : <Circle className="size-4 text-muted-foreground" aria-hidden />}
+                      <span className={item.done ? "text-muted-foreground line-through" : ""}>{item.label}</span>
+                    </Link>
+                  ) : (
+                    <span className="flex items-center gap-2.5">
+                      {item.done ? <CircleCheck className="size-4 text-success" aria-hidden /> : <Circle className="size-4 text-muted-foreground" aria-hidden />}
+                      <span className={item.done ? "text-muted-foreground line-through" : ""}>{item.label}</span>
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>

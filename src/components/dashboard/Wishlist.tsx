@@ -42,7 +42,7 @@ export default function Wishlist() {
   }
 
   const available = data.filter((work) => work.status === "approved");
-  const sold = data.length - available.length;
+  const sold = data.filter((work) => work.status === "sold").length;
 
   return (
     <div className="flex flex-col gap-5">
@@ -76,7 +76,7 @@ export default function Wishlist() {
                 onClick={() => remove(work)}
                 disabled={removing === work._id}
                 aria-label={`Remove ${work.title} from saved works`}
-                className="absolute right-2 top-2 flex size-8 items-center justify-center rounded-full bg-background/90 opacity-0 shadow-sm transition-opacity focus-visible:opacity-100 group-hover:opacity-100"
+                className="absolute right-2 top-2 flex size-8 items-center justify-center rounded-full bg-background/90 shadow-sm transition-opacity focus-visible:opacity-100 group-hover:opacity-100 sm:opacity-0"
               >
                 <X className="size-4" />
               </button>

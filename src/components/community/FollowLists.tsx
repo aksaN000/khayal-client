@@ -4,10 +4,10 @@ import { BadgeCheck, Lock } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ApiError, apiFetch } from "@/lib/api";
+import { ApiError } from "@/lib/api";
 import { type PersonCard, personLabel } from "@/lib/community";
 import { useFollowerCount, useMyFollowingCount } from "@/lib/live-state";
-import { authedFetch } from "@/lib/use-api";
+import { viewerFetch } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 import FollowButton from "./FollowButton";
 import { Face } from "./PostCard";
@@ -100,7 +100,7 @@ function PeopleList({ userId, kind, name, isYou }: { userId: string; kind: Kind;
   useEffect(() => {
     let active = true;
     const path = `/follows/${userId}/${kind}?page=${page}`;
-    (session ? authedFetch<ListPage>(path) : apiFetch<ListPage>(path))
+    viewerFetch<ListPage>(path, Boolean(session))
       .then((data) => active && setPages((current) => [...current.filter((p) => p.meta.page !== data.meta.page), data]))
       .catch((e) => active && setError({ status: e instanceof ApiError ? e.status : 500, message: (e as Error).message }));
     return () => {

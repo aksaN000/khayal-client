@@ -5,12 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { apiFetch } from "@/lib/api";
 import { ago, type Comment } from "@/lib/community";
 import RoleNote from "@/components/layout/RoleNote";
 import { useVoice } from "@/lib/identity";
 import { canIn, useMyStudios } from "@/lib/studio";
-import { sendJson } from "@/lib/use-api";
+import { sendJson, viewerFetch } from "@/lib/use-api";
 import { cn, initials } from "@/lib/utils";
 import ReportDialog from "./ReportDialog";
 import { useLoginGate } from "./useLoginGate";
@@ -140,14 +139,15 @@ export default function Comments({
   const [asStudio, setAsStudio] = useState(true);
   const voice = studio && asStudio ? studio._id : "";
 
+  const signedIn = Boolean(session);
   const load = useCallback(() => {
-    apiFetch<Comment[]>(`/comments?targetType=${targetType}&targetId=${targetId}`)
+    viewerFetch<Comment[]>(`/comments?targetType=${targetType}&targetId=${targetId}`, signedIn)
       .then((rows) => {
         setItems(rows);
         onCount?.(rows.length);
       })
       .catch(() => setItems([]));
-  }, [targetType, targetId, onCount]);
+  }, [targetType, targetId, onCount, signedIn]);
 
   useEffect(() => {
     load();

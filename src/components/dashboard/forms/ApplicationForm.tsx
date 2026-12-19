@@ -73,7 +73,7 @@ export default function ApplicationForm({ type, verified, studioOnly = false }: 
         />
         {needsProof && (
           <>
-            <ImageField control={form.control} name="nidOrDocument" label="NID or other ID" allowLink={false} description="Only our review team sees this." />
+            <ImageField control={form.control} name="nidOrDocument" label="NID or other ID" allowLink={false} description="Only our review team sees it, and it is removed from your application once it is decided." />
             <Controller
               control={form.control}
               name="authorshipProof"

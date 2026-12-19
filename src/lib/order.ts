@@ -70,7 +70,8 @@ export type Review = {
   reviewerId: string;
   reviewer: { name: string; image: string | null };
   sellerId: string;
-  listingId: string;
+  // null for a custom piece, which public lists name without showing
+  listingId: string | null;
   listing: { title: string; image: string };
   rating: number;
   comment: string;

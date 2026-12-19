@@ -102,7 +102,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
         <div className="lg:sticky lg:top-8 lg:self-start">
           <ArtworkViewer
             images={listing.images}
-            work={{ title: listing.title, artist: artistOf(listing), widthCm: listing.widthCm, heightCm: listing.heightCm, framed: listing.framed, medium: listing.medium }}
+            work={{ title: listing.title, artist: artistOf(listing), widthCm: listing.widthCm, heightCm: listing.heightCm, framed: listing.framed, medium: listing.medium, colours: listing.colours }}
           />
         </div>
 
@@ -270,7 +270,10 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
       <MakingOf posts={story} by={studio} />
 
       <ViewBeacon listingId={listing._id} />
-      <WorkConversation listingId={listing._id} sellerId={listing.sellerId} sellerKind={kind} appreciationCount={listing.appreciationCount ?? 0} />
+      {/* questions, appreciation and reports are for works on public view, not custom pieces or works waiting for review */}
+      {(listing.status === "approved" || sold) && !listing.madeFor && (
+        <WorkConversation listingId={listing._id} sellerId={listing.sellerId} sellerKind={kind} appreciationCount={listing.appreciationCount ?? 0} />
+      )}
 
       {fromStudio && fromStudio.items.length > 0 && (
         <section className="border-t py-16">

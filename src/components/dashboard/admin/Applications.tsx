@@ -21,6 +21,7 @@ type Application = {
   businessName: string | null;
   businessDescription: string;
   nidOrDocument: string | null;
+  idChecked?: boolean;
   authorshipProof: string[];
   portfolioUrl: string | null;
   status: "pending" | "approved" | "rejected";
@@ -129,7 +130,10 @@ export default function Applications() {
               <p className="text-[15px] leading-relaxed text-muted-foreground">{application.businessDescription}</p>
               <div>
                 <p className="mb-2 text-sm font-semibold">ID document and proof of work</p>
-                {!application.nidOrDocument && application.authorshipProof.length === 0 && <p className="text-sm text-muted-foreground">Already a verified artist, so no ID was needed.</p>}
+                {!application.nidOrDocument && application.authorshipProof.length === 0 && (
+                  <p className="text-sm text-muted-foreground">{application.idChecked ? "The ID was checked and removed when this was decided." : "Already a verified artist, so no ID was needed."}</p>
+                )}
+                {application.idChecked && application.authorshipProof.length > 0 && <p className="text-sm text-muted-foreground">The ID was checked and removed when this was decided.</p>}
                 <div className="flex flex-wrap gap-2">
                   {application.nidOrDocument && !application.nidOrDocument.startsWith("http") && (
                     <span className="flex size-20 flex-col items-center justify-center gap-1 border border-dashed bg-mat p-1 text-center text-[10px] leading-tight text-muted-foreground">

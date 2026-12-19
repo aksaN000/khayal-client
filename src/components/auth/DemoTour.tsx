@@ -71,6 +71,8 @@ function stepsFor(email: string, studioId: string | null): Step[] {
       { id: "create", href: "/dashboard/seller/listings/create", title: "Draft a work with Rubai", text: "Add a photo and a few notes; Rubai suggests a title and description." },
       { id: "feed", href: "/feed", title: "Post to the feed", text: "Share a sketch or work in progress as herself." },
     ];
+  // the studio's own pages need its id; until the studio is known only the Studios page is offered
+  if (!studioId) return [{ id: "overview", href: studio, title: "Run Rong Atelier", text: "Open the studio from your Studios page." }];
   return [
     { id: "overview", href: studio, title: "Run Rong Atelier", text: "The studio's own dashboard, with its numbers and what needs attention." },
     { id: "team", href: `${studio}/team`, title: "Meet the team", text: "Roles the studio named itself, each with its own rights." },

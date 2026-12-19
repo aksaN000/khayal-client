@@ -20,7 +20,14 @@ export default function CollectionOwnerBar({ collection }: { collection: Pick<Co
     event.preventDefault();
     setBusy(true);
     try {
-      await sendJson(`/collections/${collection._id}`, "PATCH", { name: form.name.trim(), note: form.note.trim(), public: form.public });
+      // only what changed, so a small edit never touches the rest
+      const next = { name: form.name.trim(), note: form.note.trim(), public: form.public };
+      const changed = Object.fromEntries(Object.entries(next).filter(([key, value]) => value !== collection[key as keyof typeof next]));
+      if (Object.keys(changed).length === 0) {
+        setOpen(false);
+        return;
+      }
+      await sendJson(`/collections/${collection._id}`, "PATCH", changed);
       toast.success(form.public ? "Saved. It shows on your profile." : "Saved. Only you can see it.");
       setOpen(false);
       router.refresh();

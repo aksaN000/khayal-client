@@ -21,6 +21,12 @@ export async function authedFetch<T>(path: string, init: RequestInit = {}) {
   return apiFetch<T>(path, { ...init, token: await getApiToken() });
 }
 
+// Signed-in readers send their token so the API applies their blocks and privacy (and skips the shared cache);
+// visitors read the public copy.
+export function viewerFetch<T>(path: string, signedIn: boolean, init: RequestInit = {}) {
+  return signedIn ? authedFetch<T>(path, init) : apiFetch<T>(path, init);
+}
+
 // actAs: a studio id, "" for yourself, or undefined to follow the page you are on
 export const actAsInit = (actAs?: string | null): RequestInit => (actAs === undefined || actAs === null ? {} : { headers: { "x-act-as": actAs } });
 

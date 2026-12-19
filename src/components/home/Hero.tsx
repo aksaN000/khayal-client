@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Reveal } from "@/components/motion/Reveal";
 import { artistOf, type Listing, taka } from "@/lib/listing";
 
-export default function Hero({ work }: { work: Listing | null }) {
+export default function Hero({ work, label = "Work of the week" }: { work: Listing | null; label?: string }) {
   const image = work?.images[0];
   return (
     <section className="grid items-center gap-14 pb-24 pt-14 lg:grid-cols-2 lg:gap-20 lg:pb-28 lg:pt-16">
@@ -45,7 +45,7 @@ export default function Hero({ work }: { work: Listing | null }) {
             </div>
             <span className="flex justify-between gap-4 text-sm leading-relaxed text-muted-foreground">
               <span>
-                <span className="font-semibold text-foreground">{artistOf(work)}</span> · Work of the week
+                <span className="font-semibold text-foreground">{artistOf(work)}</span> · {label}
                 <br />
                 <em className="font-display text-xl text-foreground group-hover:underline">{work.title}</em>
                 {work.original ? `, ${work.original.date}` : ""}

@@ -24,7 +24,7 @@ import {
 } from "@/lib/community";
 import { useLiveVersion } from "@/lib/live-state";
 import { canIn, useMyStudios } from "@/lib/studio";
-import { authedFetch } from "@/lib/use-api";
+import { authedFetch, viewerFetch } from "@/lib/use-api";
 import { setStoredFlag, useStoredFlag } from "@/lib/stored-flag";
 import { cn } from "@/lib/utils";
 import { FeedLinks, FeedShow, JustAdded } from "./FeedExtras";
@@ -117,7 +117,7 @@ export default function FeedView({ first = null }: { first?: FeedPage | null }) 
       if (next?.before) params.set("before", next.before);
       if (next?.page) params.set("page", String(next.page));
       const path = `/posts/feed?${params}`;
-      return user ? authedFetch<FeedPage>(path) : apiFetch<FeedPage>(path);
+      return viewerFetch<FeedPage>(path, Boolean(user));
     },
     [user, kind, custom, from],
   );

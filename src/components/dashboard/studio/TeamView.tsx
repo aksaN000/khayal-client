@@ -58,6 +58,31 @@ type Team = {
   invites: Invite[];
 };
 
+// What the person looking at the page can manage: the owner everything; someone else with the team right only roles
+// whose rights they hold themselves, never their own role or the owner (the API refuses the rest).
+function reachOf(team: Team) {
+  const mine =
+    team.members.find((m) => m.person._id === team.me._id)?.roleId ?? null;
+  const within = (role: Role | undefined) =>
+    team.me.owner ||
+    Boolean(
+      role && role.permissions.every((p) => team.me.permissions.includes(p)),
+    );
+  const canTeam = team.me.permissions.includes("team");
+  return {
+    assignable: team.roles.filter((role) => within(role)),
+    manages: (member: Member) =>
+      canTeam &&
+      !member.owner &&
+      member.person._id !== team.me._id &&
+      (team.me.owner ||
+        !member.roleId ||
+        within(team.roles.find((r) => r._id === member.roleId))),
+    edits: (role: Role) =>
+      canTeam && (team.me.owner || (role._id !== mine && within(role))),
+  };
+}
+
 const selectClass =
   "h-9 rounded-md border bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const joined = new Intl.DateTimeFormat("en-GB", {
@@ -101,6 +126,7 @@ export default function TeamView({ studioId }: { studioId: string }) {
 
   if (!team) return <div className="h-96 animate-pulse bg-soft" />;
   const canTeam = team.me.permissions.includes("team");
+  const reach = reachOf(team);
   const base = `/studios/${studioId}`;
 
   return (
@@ -141,7 +167,7 @@ export default function TeamView({ studioId }: { studioId: string }) {
                         {joined.format(new Date(member.joinedAt))}
                       </p>
                     </div>
-                    {member.owner || !canTeam ? (
+                    {!reach.manages(member) ? (
                       <span className="text-sm text-muted-foreground">
                         {member.roleName}
                       </span>
@@ -164,14 +190,14 @@ export default function TeamView({ studioId }: { studioId: string }) {
                         }
                       >
                         <option value="">No role</option>
-                        {team.roles.map((role) => (
+                        {reach.assignable.map((role) => (
                           <option key={role._id} value={role._id}>
                             {role.name}
                           </option>
                         ))}
                       </select>
                     )}
-                    {!member.owner && canTeam && !me && (
+                    {reach.manages(member) && (
                       <Button
                         variant="ghost"
                         size="icon"
@@ -312,7 +338,8 @@ export default function TeamView({ studioId }: { studioId: string }) {
 function InvitePanel({ team, reload }: { team: Team; reload: () => void }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<PersonCard[]>([]);
-  const [roleId, setRoleId] = useState(team.roles[0]?._id ?? "");
+  const assignable = reachOf(team).assignable;
+  const [roleId, setRoleId] = useState(assignable[0]?._id ?? "");
   const base = `/studios/${team.studio._id}`;
   const taken = new Set([
     ...team.members.map((m) => m.person._id),
@@ -362,7 +389,7 @@ function InvitePanel({ team, reload }: { team: Team; reload: () => void }) {
             onChange={(event) => setRoleId(event.target.value)}
           >
             <option value="">No role yet</option>
-            {team.roles.map((role) => (
+            {assignable.map((role) => (
               <option key={role._id} value={role._id}>
                 {role.name}
               </option>
@@ -488,121 +515,124 @@ function RolesPanel({
           owner can always do everything.
         </p>
         <div className="mt-4 flex flex-col gap-4">
-          {team.roles.map((role) => (
-            <div key={role._id} className="border p-4">
-              <div className="flex items-center gap-2">
-                {canTeam ? (
-                  <Input
-                    defaultValue={role.name}
-                    aria-label="Role name"
-                    className="h-9 font-semibold"
-                    onBlur={(event) => {
-                      const value = event.target.value.trim();
-                      if (value && value !== role.name)
-                        run(
-                          () =>
-                            sendJson(`${base}/${role._id}`, "PATCH", {
-                              name: value,
-                            }),
-                          "Role renamed",
-                          reload,
-                        );
-                    }}
-                  />
-                ) : (
-                  <p className="font-semibold">{role.name}</p>
-                )}
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {role.members} {role.members === 1 ? "person" : "people"}
-                </span>
-                {canTeam && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Delete the ${role.name} role`}
-                    onClick={() =>
-                      confirm({
-                        title: `Delete the ${role.name} role?`,
-                        text: role.members
-                          ? `${role.members} ${role.members === 1 ? "person keeps" : "people keep"} their place in the studio with no role until you give them one.`
-                          : "No one has this role.",
-                        label: "Delete role",
-                        action: () =>
-                          run(
-                            () => sendJson(`${base}/${role._id}`, "DELETE"),
-                            "Role deleted",
-                            reload,
-                          ),
-                      })
-                    }
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                )}
-              </div>
-              <ul className="mt-3 flex flex-col gap-2">
-                {STUDIO_PERMISSIONS.map((permission) => {
-                  const on = role.permissions.includes(permission);
-                  return (
-                    <li
-                      key={permission}
-                      className="flex items-start justify-between gap-3"
-                    >
-                      <span className="text-sm">
-                        {PERMISSION_INFO[permission].label}
-                        <span className="block text-xs text-muted-foreground">
-                          {PERMISSION_INFO[permission].text}
-                        </span>
-                      </span>
-                      <Switch
-                        checked={on}
-                        disabled={!canTeam}
-                        aria-label={`${role.name}: ${PERMISSION_INFO[permission].label}`}
-                        onCheckedChange={(value) =>
+          {team.roles.map((role) => {
+            const editable = reachOf(team).edits(role);
+            return (
+              <div key={role._id} className="border p-4">
+                <div className="flex items-center gap-2">
+                  {editable ? (
+                    <Input
+                      defaultValue={role.name}
+                      aria-label="Role name"
+                      className="h-9 font-semibold"
+                      onBlur={(event) => {
+                        const value = event.target.value.trim();
+                        if (value && value !== role.name)
                           run(
                             () =>
                               sendJson(`${base}/${role._id}`, "PATCH", {
-                                permissions: value
-                                  ? [...role.permissions, permission]
-                                  : role.permissions.filter(
-                                      (p) => p !== permission,
-                                    ),
+                                name: value,
                               }),
-                            "Role saved",
+                            "Role renamed",
                             reload,
-                          )
-                        }
-                      />
-                    </li>
-                  );
-                })}
-                <li className="flex items-start justify-between gap-3 border-t pt-2">
-                  <span className="text-sm">
-                    Show on the studio page
-                    <span className="block text-xs text-muted-foreground">
-                      List people with this role on the studio&apos;s public
-                      page.
-                    </span>
+                          );
+                      }}
+                    />
+                  ) : (
+                    <p className="font-semibold">{role.name}</p>
+                  )}
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    {role.members} {role.members === 1 ? "person" : "people"}
                   </span>
-                  <Switch
-                    checked={role.showOnPage}
-                    disabled={!canTeam}
-                    aria-label={`${role.name}: show on the studio page`}
-                    onCheckedChange={(value) =>
-                      run(
-                        () =>
-                          sendJson(`${base}/${role._id}`, "PATCH", {
-                            showOnPage: value,
-                          }),
-                        "Role saved",
-                        reload,
-                      )
-                    }
-                  />
-                </li>
-              </ul>
-            </div>
-          ))}
+                  {editable && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Delete the ${role.name} role`}
+                      onClick={() =>
+                        confirm({
+                          title: `Delete the ${role.name} role?`,
+                          text: role.members
+                            ? `${role.members} ${role.members === 1 ? "person keeps" : "people keep"} their place in the studio with no role until you give them one.`
+                            : "No one has this role.",
+                          label: "Delete role",
+                          action: () =>
+                            run(
+                              () => sendJson(`${base}/${role._id}`, "DELETE"),
+                              "Role deleted",
+                              reload,
+                            ),
+                        })
+                      }
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  )}
+                </div>
+                <ul className="mt-3 flex flex-col gap-2">
+                  {STUDIO_PERMISSIONS.map((permission) => {
+                    const on = role.permissions.includes(permission);
+                    return (
+                      <li
+                        key={permission}
+                        className="flex items-start justify-between gap-3"
+                      >
+                        <span className="text-sm">
+                          {PERMISSION_INFO[permission].label}
+                          <span className="block text-xs text-muted-foreground">
+                            {PERMISSION_INFO[permission].text}
+                          </span>
+                        </span>
+                        <Switch
+                          checked={on}
+                          disabled={!editable}
+                          aria-label={`${role.name}: ${PERMISSION_INFO[permission].label}`}
+                          onCheckedChange={(value) =>
+                            run(
+                              () =>
+                                sendJson(`${base}/${role._id}`, "PATCH", {
+                                  permissions: value
+                                    ? [...role.permissions, permission]
+                                    : role.permissions.filter(
+                                        (p) => p !== permission,
+                                      ),
+                                }),
+                              "Role saved",
+                              reload,
+                            )
+                          }
+                        />
+                      </li>
+                    );
+                  })}
+                  <li className="flex items-start justify-between gap-3 border-t pt-2">
+                    <span className="text-sm">
+                      Show on the studio page
+                      <span className="block text-xs text-muted-foreground">
+                        List people with this role on the studio&apos;s public
+                        page.
+                      </span>
+                    </span>
+                    <Switch
+                      checked={role.showOnPage}
+                      disabled={!canTeam}
+                      aria-label={`${role.name}: show on the studio page`}
+                      onCheckedChange={(value) =>
+                        run(
+                          () =>
+                            sendJson(`${base}/${role._id}`, "PATCH", {
+                              showOnPage: value,
+                            }),
+                          "Role saved",
+                          reload,
+                        )
+                      }
+                    />
+                  </li>
+                </ul>
+              </div>
+            );
+          })}
         </div>
         {canTeam && (
           <form

@@ -30,12 +30,16 @@ export default function ReviewCard({ review, showWork = true, footer }: { review
         <Stars rating={review.rating} />
       </div>
       <p className="whitespace-pre-line break-words text-[15px] leading-relaxed">{review.comment}</p>
-      {showWork && (
-        <Link href={`/listings/${review.listingId}`} className="flex min-w-0 items-center gap-3 border-t pt-3 text-sm text-muted-foreground hover:text-foreground">
-          <span className="relative size-10 shrink-0 bg-mat">{review.listing.image && <Image src={review.listing.image} alt="" fill sizes="40px" className="object-contain p-0.5" />}</span>
-          <span className="truncate font-display text-base italic">{review.listing.title}</span>
-        </Link>
-      )}
+      {showWork &&
+        (review.listingId ? (
+          <Link href={`/listings/${review.listingId}`} className="flex min-w-0 items-center gap-3 border-t pt-3 text-sm text-muted-foreground hover:text-foreground">
+            <span className="relative size-10 shrink-0 bg-mat">{review.listing.image && <Image src={review.listing.image} alt="" fill sizes="40px" className="object-contain p-0.5" />}</span>
+            <span className="truncate font-display text-base italic">{review.listing.title}</span>
+          </Link>
+        ) : (
+          // a custom piece stays private, so the review names it without showing it
+          <p className="border-t pt-3 font-display text-base italic text-muted-foreground">{review.listing.title}</p>
+        ))}
       {review.isHidden && <p className="text-sm text-destructive">Hidden by Khayal{review.hiddenReason ? `: ${review.hiddenReason}` : ""}</p>}
       {footer}
     </article>
