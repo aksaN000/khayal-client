@@ -1,6 +1,7 @@
 import { Mail, MapPin } from "lucide-react";
 import Link from "next/link";
 import Logo from "./Logo";
+import ThemePicker from "./ThemePicker";
 import NewsletterForm from "./NewsletterForm";
 import { FacebookLogo, InstagramLogo, XLogo } from "./SocialIcons";
 
@@ -84,9 +85,12 @@ export default function Footer() {
           <NewsletterForm />
         </div>
 
-        <p className="border-t pt-6 text-[13px] text-muted-foreground col-span-2 lg:col-span-4">
-          © {new Date().getFullYear()} Khayal. Sample studios and prints for demonstration. Payments run in test mode (Stripe and SSLCommerz sandbox); no real money moves.
-        </p>
+        <div className="col-span-2 flex flex-wrap items-center justify-between gap-4 border-t pt-6 text-[13px] text-muted-foreground lg:col-span-4">
+          <p>© {new Date().getFullYear()} Khayal. Sample studios and prints for demonstration. Payments run in test mode (Stripe and SSLCommerz sandbox); no real money moves.</p>
+          <div className="flex items-center gap-2">
+            Theme <ThemePicker />
+          </div>
+        </div>
       </div>
     </footer>
   );

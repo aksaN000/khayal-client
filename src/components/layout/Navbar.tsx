@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutDashboard, LogOut, Menu, MessageCircle, Package, Palette, Search, Settings, Sparkles, Store, UserRound } from "lucide-react";
+import { ChevronDown, Info, LayoutDashboard, LogOut, Mail, Menu, MessageCircle, Package, Palette, Search, Settings, Sparkles, Store, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -17,7 +17,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import NotificationBell from "@/components/layout/NotificationBell";
-import RubaiPanel from "@/components/rubai/RubaiPanel";
 import { Skeleton } from "@/components/ui/skeleton";
 import { signOut, useSession } from "@/lib/auth-client";
 import { dashboardPath, type SessionUser } from "@/lib/types";
@@ -30,14 +29,24 @@ import { startLive, stopLive } from "@/lib/realtime";
 import { useMyStudios } from "@/lib/studio";
 import ThemePicker from "./ThemePicker";
 
-const LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/listings", label: "Browse Art" },
+const ART_LINKS = [
+  { href: "/listings", label: "Browse all art" },
   { href: "/categories", label: "Categories" },
+  { href: "/listings?sort=newest", label: "New this week" },
+];
+
+const LINKS = [
   { href: "/feed", label: "Feed" },
   { href: "/artists", label: "Artists" },
   { href: "/shows", label: "Shows" },
-  { href: "/about", label: "About Us" },
+];
+
+const MENU_LINKS = [
+  { href: "/", label: "Home" },
+  { href: "/listings", label: "Browse all art" },
+  { href: "/categories", label: "Categories" },
+  ...LINKS,
+  { href: "/about", label: "About us" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -45,9 +54,30 @@ function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
+function ArtMenu() {
+  const pathname = usePathname();
+  const active = isActive(pathname, "/listings") || isActive(pathname, "/categories");
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        className={cn("flex items-center gap-1 whitespace-nowrap border-b pb-0.5 text-[15px] outline-none transition-colors", active ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
+      >
+        Art <ChevronDown className="size-3.5" aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-52">
+        {ART_LINKS.map((link) => (
+          <DropdownMenuItem key={link.href} asChild>
+            <Link href={link.href}>{link.label}</Link>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function NavLinks({ vertical = false, onNavigate }: { vertical?: boolean; onNavigate?: () => void }) {
   const pathname = usePathname();
-  return LINKS.map(({ href, label }) => {
+  return (vertical ? MENU_LINKS : LINKS).map(({ href, label }) => {
     const active = isActive(pathname, href);
     return (
       <Link
@@ -122,7 +152,8 @@ export default function Navbar() {
       <div className="mx-auto flex h-20 max-w-[1400px] items-center justify-between gap-6 px-5 sm:px-8">
         <Logo />
 
-        <nav aria-label="Main" className="hidden items-center gap-5 xl:flex 2xl:gap-6">
+        <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
+          <ArtMenu />
           <NavLinks />
         </nav>
 
@@ -133,8 +164,6 @@ export default function Navbar() {
               <Search className="size-5" />
             </Link>
           </Button>
-          <ThemePicker className="hidden sm:flex" />
-          <RubaiPanel />
 
           {isPending ? (
             <Skeleton className="size-10 rounded-full" />
@@ -197,9 +226,29 @@ export default function Navbar() {
                     </Link>
                   </DropdownMenuItem>
                 )}
+                {user.role !== "admin" && (
+                  <>
+                    <DropdownMenuItem asChild>
+                      <Link href={`${dashboardPath(user.role)}/settings`}>
+                        <Settings /> Settings
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href={`${dashboardPath(user.role)}/settings#appearance`}>
+                        <Palette /> Theme
+                      </Link>
+                    </DropdownMenuItem>
+                  </>
+                )}
+                <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link href={`${dashboardPath(user.role)}/profile`}>
-                    <Settings /> Settings
+                  <Link href="/about">
+                    <Info /> About Khayal
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/contact">
+                    <Mail /> Contact
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
@@ -222,7 +271,7 @@ export default function Navbar() {
 
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="rounded-full xl:hidden" aria-label="Open menu">
+              <Button variant="ghost" size="icon" className="rounded-full lg:hidden" aria-label="Open menu">
                 <Menu className="size-5" />
               </Button>
             </SheetTrigger>
@@ -244,7 +293,7 @@ export default function Navbar() {
                 >
                   <Sparkles className="size-4" aria-hidden /> Ask Rubai
                 </Link>
-                <div className="flex items-center justify-between rounded-lg px-3 py-2 text-base text-muted-foreground sm:hidden">
+                <div className="flex items-center justify-between rounded-lg px-3 py-2 text-base text-muted-foreground">
                   Theme
                   <ThemePicker />
                 </div>
