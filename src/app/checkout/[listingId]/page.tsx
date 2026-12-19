@@ -41,7 +41,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ listi
   if (listing.status === "sold") {
     return <Notice listingId={listingId} title="This work has found a home" text="Someone collected it already. The studio may have similar works on their page." />;
   }
-  if (listing.status !== "approved") notFound();
+  if (listing.status !== "approved" && !(listing.status === "reserved" && listing.madeFor?.you)) notFound();
 
   const [profile, methods] = await Promise.all([
     serverFetch<Partial<ShippingAddress> & { name: string; phone?: string | null; address?: string | null; city?: string | null }>("/users/me").catch(() => null),

@@ -7,11 +7,11 @@ import { useLoginGate } from "@/components/community/useLoginGate";
 import MessageButton from "@/components/messages/MessageButton";
 import { canIn, useMyStudios } from "@/lib/studio";
 
-type Props = { listingId: string; sellerId: string; kind: "print" | "original"; live: boolean; sold: boolean; sampleOnly: boolean; askLabel: string };
+type Props = { listingId: string; sellerId: string; kind: "print" | "original"; live: boolean; sold: boolean; sampleOnly: boolean; askLabel: string; saveable?: boolean };
 
 const primary = "flex h-12 flex-1 items-center justify-center rounded-full bg-primary px-8 font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:flex-none";
 
-export default function WorkActions({ listingId, sellerId, kind, live, sold, sampleOnly, askLabel }: Props) {
+export default function WorkActions({ listingId, sellerId, kind, live, sold, sampleOnly, askLabel, saveable = true }: Props) {
   const { userId } = useLoginGate();
   const studios = useMyStudios(Boolean(userId));
   const studio = studios?.find((item) => item._id === sellerId);
@@ -30,7 +30,7 @@ export default function WorkActions({ listingId, sellerId, kind, live, sold, sam
             {kind === "print" ? "Collect a print" : "Collect this work"}
           </Link>
         ) : null}
-        {!inside && (live || sold) && <SaveButton listingId={listingId} />}
+        {!inside && saveable && (live || sold) && <SaveButton listingId={listingId} />}
         {!inside && <MessageButton userId={sellerId} workId={listingId} label={askLabel} className="h-12" />}
       </div>
       {live && sampleOnly && !inside && (

@@ -31,6 +31,7 @@ const STATUS: Record<ListingStatus, { label: string; tone: Tone }> = {
   active: { label: "Live", tone: "success" },
   rejected: { label: "Needs changes", tone: "danger" },
   sold: { label: "Sold", tone: "muted" },
+  reserved: { label: "Custom piece, offered", tone: "info" },
 };
 
 const TABS = [

@@ -190,7 +190,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
               <p className="mt-3 flex items-start gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
                 <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" aria-hidden />
                 <span>
-                  <span className="font-semibold">Open for commissions.</span> {profile.commissions.note}
+                  <span className="font-semibold">Open for custom pieces.</span> {profile.commissions.note}
                 </span>
               </p>
             )}

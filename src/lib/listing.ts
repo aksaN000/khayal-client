@@ -1,5 +1,5 @@
 export type Condition = "new" | "like-new" | "used" | "refurbished";
-export type ListingStatus = "pending" | "approved" | "rejected" | "sold" | "active";
+export type ListingStatus = "pending" | "approved" | "rejected" | "sold" | "active" | "reserved";
 
 export type ListingImage = { url: string; thumb?: string; zoom?: string; width?: number; height?: number; alt?: string };
 
@@ -24,6 +24,8 @@ export type Listing = {
   sellerId: string;
   seller: { id: string; name: string; image: string | null; businessName: string | null; city: string | null };
   status: ListingStatus;
+  // a custom piece: who it was made for (only they and the artist's side can see it)
+  madeFor?: { _id: string; name: string; you: boolean } | null;
   isFeatured: boolean;
   views: number;
   kind: "original" | "print";

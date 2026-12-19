@@ -65,7 +65,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const alikeItems = (alike?.items ?? []).filter((item) => !studioIds.has(item._id)).slice(0, 4);
   const capital = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
   const sold = listing.status === "sold";
-  const live = listing.status === "approved";
+  const live = listing.status === "approved" || (listing.status === "reserved" && Boolean(listing.madeFor?.you));
   const studio = listing.seller.businessName ?? listing.seller.name;
   const kind = sellerKind(listing.seller);
   const original = listing.original;
@@ -101,6 +101,19 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
         </div>
 
         <div className="flex flex-col gap-7">
+          {listing.madeFor && (
+            <p className="rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm">
+              {listing.madeFor.you ? (
+                <>
+                  <span className="font-semibold">Made for you by {studio}.</span> Only you and {studio} can see this page. Collect it the usual way; you are covered by the same protections.
+                </>
+              ) : (
+                <>
+                  <span className="font-semibold">A custom piece for {listing.madeFor.name}.</span> Only they and your side can see this page.
+                </>
+              )}
+            </p>
+          )}
           <Link href={`/artists/${listing.sellerId}`} className="flex items-center gap-3">
             <span className="relative flex size-12 items-center justify-center overflow-hidden rounded-full bg-soft font-semibold">
               {listing.seller.image ? <Image src={listing.seller.image} alt="" fill sizes="48px" className="object-cover" /> : initials(studio)}
@@ -161,6 +174,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
             live={live}
             sold={sold}
             sampleOnly={Boolean(listing.sampleOnly)}
+            saveable={!listing.madeFor}
             askLabel={kind === "studio" ? "Ask the studio" : "Ask the artist"}
           />
 

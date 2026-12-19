@@ -32,7 +32,7 @@ export default function CommissionButton({ userId, name, note }: { userId: strin
       return;
     }
     const lines = [
-      "Commission request",
+      "Custom piece request",
       `What I would like: ${brief.what.trim()}`,
       brief.size.trim() && `Size: ${brief.size.trim()}`,
       brief.budget.trim() && `Budget: ${brief.budget.trim()} taka`,
@@ -58,13 +58,16 @@ export default function CommissionButton({ userId, name, note }: { userId: strin
   return (
     <>
       <Button type="button" className="h-11 rounded-full px-5" onClick={() => requireLogin() && setOpen(true)}>
-        <Brush className="size-4" aria-hidden /> Request a commission
+        <Brush className="size-4" aria-hidden /> Ask for a custom piece
       </Button>
       <Dialog open={open} onOpenChange={(next) => !busy && setOpen(next)}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Commission {first}</DialogTitle>
-            <DialogDescription>{note || `${first} takes commissions. Describe what you have in mind; ${first} will reply in your messages.`}</DialogDescription>
+            <DialogTitle>Ask {first} for a custom piece</DialogTitle>
+            <DialogDescription>
+              Something new, made just for you. Describe it here and {first} will answer in your messages. When it is finished, {first} offers it to you there and you collect it like any work on Khayal, with the same protections. You pay nothing until then.
+              {note ? <span className="mt-2 block font-medium text-foreground">{note}</span> : null}
+            </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
@@ -85,7 +88,7 @@ export default function CommissionButton({ userId, name, note }: { userId: strin
                 <Input id="brief-when" type="date" value={brief.when} onChange={set("when")} />
               </div>
             </div>
-            <p className="text-xs text-muted-foreground">Agree the details together in messages. Never pay outside Khayal&apos;s checkout.</p>
+            <p className="text-xs text-muted-foreground">Agree the details together in messages. Never pay outside Khayal; the finished piece is paid through checkout.</p>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="ghost" className="rounded-full" onClick={() => setOpen(false)} disabled={busy}>
                 Cancel

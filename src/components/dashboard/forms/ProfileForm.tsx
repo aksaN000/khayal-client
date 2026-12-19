@@ -122,22 +122,23 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
           <>
             <TextField control={form.control} name="portfolioUrl" label="Portfolio or social link" type="url" placeholder="https://" />
             <ImageField control={form.control} name="profileCover" label="Profile cover" description="A wide photo of your work or your desk, shown at the top of your profile." />
-            <Controller
+            {profile.role !== "seller" && <p className="rounded-xl bg-soft px-4 py-3 text-sm text-muted-foreground">Want to make pieces to order for people? Open a shop first; custom pieces are paid through it.</p>}
+            {profile.role === "seller" && <Controller
               control={form.control}
               name="commissionsOpen"
               render={({ field }) => (
                 <Field orientation="horizontal" className="rounded-xl border p-4">
                   <FieldContent>
-                    <FieldLabel htmlFor="commissions-open">Open for commissions</FieldLabel>
+                    <FieldLabel htmlFor="commissions-open">Open for custom pieces</FieldLabel>
                     <FieldDescription>
-                      Shows on your profile with a Request a commission button. Requests arrive as messages, even from people you do not follow.
+                      People can ask you to make something new just for them. Requests arrive as messages, even from people you do not follow. When the piece is finished, offer it in the conversation and they collect it through checkout.
                     </FieldDescription>
                   </FieldContent>
                   <Switch id="commissions-open" checked={field.value} onCheckedChange={field.onChange} />
                 </Field>
               )}
-            />
-            {commissionsOpen && (
+            />}
+            {profile.role === "seller" && commissionsOpen && (
               <TextField
                 control={form.control}
                 name="commissionsNote"

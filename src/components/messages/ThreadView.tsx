@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, Archive, ArrowLeft, BadgeCheck, BellOff, Loader2, MoreHorizontal, Pin } from "lucide-react";
+import { AlertCircle, Archive, ArrowLeft, BadgeCheck, BellOff, Brush, Loader2, MoreHorizontal, Pin } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type ComponentType, Fragment, useEffect, useRef, useState } from "react";
@@ -15,14 +15,18 @@ import { apiFetch } from "@/lib/api";
 import { isLive, useLiveEvent } from "@/lib/realtime";
 import type { Listing } from "@/lib/listing";
 import { actAsInit, authedFetch, sendJson } from "@/lib/use-api";
-import { inboxBase } from "@/lib/workspace";
+import { inboxBase, studioIdFrom } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
 import RoleNote from "@/components/layout/RoleNote";
 import Composer, { type Outgoing } from "./Composer";
 import MessageBubble from "./MessageBubble";
+import OfferDialog from "./OfferDialog";
+import { useSession } from "@/lib/auth-client";
+import { canIn, useMyStudios } from "@/lib/studio";
 
 type Pending = { clientId: string; text: string; work: MessageWork | null; images: MessagePhoto[]; replyTo: number | null; failed: boolean };
-type StateControl = ConversationState & { onChange: (change: Partial<ConversationState>) => void };
+// onOffer: shown to artists with a shop and studio members who handle works, to offer a finished custom piece
+type StateControl = ConversationState & { onChange: (change: Partial<ConversationState>) => void; onOffer?: () => void };
 export type HeaderProps = { person: MessagePerson; blocked: boolean; onBlockChange: (blocked: boolean) => void; state?: StateControl };
 const TYPING_SEND_MS = 3000;
 const TYPING_SHOW_MS = 4500;
@@ -47,6 +51,11 @@ function StateMenu({ state }: { state: StateControl }) {
         <MoreHorizontal className="size-5" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
+        {state.onOffer && (
+          <DropdownMenuItem onSelect={state.onOffer}>
+            <Brush className="size-4" aria-hidden /> Offer the finished piece
+          </DropdownMenuItem>
+        )}
         {items.map(([key, Icon, on, off]) => (
           <DropdownMenuItem key={key} onSelect={() => state.onChange({ [key]: !state[key] })}>
             <Icon className="size-4" aria-hidden /> {state[key] ? off : on}
@@ -101,6 +110,14 @@ export default function ThreadView({
   const [work, setWork] = useState<MessageWork | null>(null);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [replyTo, setReplyTo] = useState<Message | null>(null);
+  const [offering, setOffering] = useState(false);
+  const { data: session } = useSession();
+  const pathname = usePathname();
+  const actingStudio = actAs || studioIdFrom(pathname);
+  const sellingStudios = useMyStudios(Boolean(actingStudio));
+  const canOffer = actingStudio
+    ? canIn(sellingStudios?.find((studio) => studio._id === actingStudio), "works")
+    : (session?.user as { role?: string; sellerStatus?: string } | undefined)?.role === "seller" && (session?.user as { sellerStatus?: string }).sellerStatus === "approved";
   const [editing, setEditing] = useState<Message | null>(null);
   const [typing, setTyping] = useState<string | null>(null);
   const typingTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -281,7 +298,7 @@ export default function ThreadView({
   const lastMine = [...thread.messages].reverse().find((m) => m.mine);
   const headerProps: HeaderProps = {
     person: thread.person,
-    state: { pinned: thread.pinned, muted: thread.muted, archived: thread.archived, onChange: changeState },
+    state: { pinned: thread.pinned, muted: thread.muted, archived: thread.archived, onChange: changeState, onOffer: canOffer && thread.canReply ? () => setOffering(true) : undefined },
     blocked: thread.blockedByYou,
     onBlockChange: () =>
       authedFetch<Thread>(`/messages/${conversationId}`, as)
@@ -348,6 +365,20 @@ export default function ThreadView({
           />
         ))}
       </div>
+      {canOffer && (
+        <OfferDialog
+          open={offering}
+          onOpenChange={setOffering}
+          conversationId={conversationId}
+          personName={thread.person.name}
+          actAs={actAs}
+          onOffered={(message) => {
+            stickToBottom.current = true;
+            update(message);
+            onActivity();
+          }}
+        />
+      )}
       {typing && (
         <p className="flex items-center gap-2 px-4 pb-1 text-xs text-muted-foreground" aria-live="polite">
           <span className="flex gap-0.5" aria-hidden>
