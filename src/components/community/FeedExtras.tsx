@@ -37,7 +37,7 @@ export function FeedShow() {
         </span>
       )}
       <span className="flex flex-col gap-1 p-5">
-        <span className="eyebrow text-xs font-semibold text-muted-foreground">{show.state === "on-view" ? "On view now" : "Coming soon"}</span>
+        <span className="eyebrow text-xs font-semibold text-muted-foreground">Shows</span>
         <span className="font-display text-2xl leading-tight group-hover:underline">{show.title}</span>
         <span className="text-xs text-muted-foreground">
           {showDates(show)} · {show.count} works

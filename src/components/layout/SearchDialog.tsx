@@ -8,6 +8,7 @@ import { Face } from "@/components/community/PostCard";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { apiFetch } from "@/lib/api";
 import { loadCatalog } from "@/lib/catalog";
+import { showDates } from "@/lib/show";
 import { type PersonCard, personLabel } from "@/lib/community";
 import { artistOf, type Listing, type Page, thumbOf } from "@/lib/listing";
 import { askRubai } from "@/lib/rubai";
@@ -34,7 +35,7 @@ export default function SearchDialog({ open, onOpenChange }: { open: boolean; on
         ...shows
           .filter((show) => show.state !== "past")
           .slice(0, 2)
-          .map((show) => ({ key: `s${show._id}`, href: `/shows/${show.slug}`, group: "Shows", title: show.title, text: show.state === "on-view" ? "On view now" : "Coming soon", image: show.cover?.thumb ?? show.cover?.url, icon: "show" as const })),
+          .map((show) => ({ key: `s${show._id}`, href: `/shows/${show.slug}`, group: "Shows", title: show.title, text: showDates(show), image: show.cover?.thumb ?? show.cover?.url, icon: "show" as const })),
         ...categories
           .slice(0, 6)
           .map((category) => ({ key: `c${category._id}`, href: `/categories/${category.slug}`, group: "Popular categories", title: category.name, text: `${category.availableCount ?? 0} works` })),

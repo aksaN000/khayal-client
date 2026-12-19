@@ -78,7 +78,7 @@ export default function ArtMenu() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <p className={eyebrow}>{data?.show?.state === "upcoming" ? "Coming soon" : "On view now"}</p>
+            <p className={eyebrow}>Shows</p>
             {data?.show ? (
               <DropdownMenuItem asChild className="flex-col items-stretch gap-2 rounded-lg p-2">
                 <Link href={`/shows/${data.show.slug}`}>
