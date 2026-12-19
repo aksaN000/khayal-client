@@ -6,7 +6,7 @@ Khayal (খেয়াল, "imagination") is a calm home for Bangladeshi artist
 
 Live: https://khayal-art.vercel.app · API repository: [khayal-server](https://github.com/aksaN000/khayal-server)
 
-The login page has three one-click demo accounts: Nusrat, an explorer who collects; Nadia, an artist who sells under her own name and prints for Nodi Print Studio; and Tahmina, who runs Rong Atelier with a team. They are shared by every visitor, so whatever a visitor changes with them goes back to the sample state every night.
+The login page has three one-click demo accounts: Nusrat, an explorer who collects; Nadia, an artist who sells under her own name and prints for Nodi Print Studio; and Tahmina, who runs Rong Atelier with a team. They are shared by every visitor, so whatever a visitor changes with them goes back to the sample state every night. After signing in with one, a small "Things to try" card (bottom left, folded on phones) lists five things that persona can do, ticking each off as it is visited.
 
 ## Screens
 
