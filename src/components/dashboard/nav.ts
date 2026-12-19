@@ -1,4 +1,4 @@
-import { BadgeCheck, Brush, Building2, ChartColumn, Flag, FolderTree, GalleryHorizontalEnd, Heart, ImagePlus, Inbox, Mail, Palette, ReceiptText, Settings, Star, Store, TrendingUp, UserRound, Users, WalletCards, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Brush, Building2, ChartColumn, Flag, FolderTree, GalleryHorizontalEnd, Heart, History, ImagePlus, Inbox, Mail, Palette, ReceiptText, Settings, Star, Store, TrendingUp, UserRound, Users, WalletCards, type LucideIcon } from "lucide-react";
 import type { MyStudio } from "@/lib/studio";
 import type { Role } from "@/lib/types";
 
@@ -65,7 +65,13 @@ export const NAV: Record<Role, { title: string; groups: NavGroup[] }> = {
   admin: {
     title: "Admin",
     groups: [
-      { label: "Home", items: [{ href: "/dashboard/admin", label: "Overview", icon: ChartColumn, description: "The whole platform at a glance, with what needs attention." }] },
+      {
+        label: "Home",
+        items: [
+          { href: "/dashboard/admin", label: "Overview", icon: ChartColumn, description: "The whole platform at a glance, with what needs attention." },
+          { href: "/dashboard/admin/log", label: "Team log", icon: History, description: "Who on the team did what, and when." },
+        ],
+      },
       {
         label: "People",
         items: [
