@@ -4,7 +4,7 @@ import { Expand, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { askRubai, useRubaiItem } from "@/lib/rubai";
+import { askRubai, setRubaiAttached, useRubaiSeeing } from "@/lib/rubai";
 import Image from "next/image";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useDockOpen } from "@/components/messages/ChatDock";
@@ -21,8 +21,9 @@ export default function RubaiPanel() {
   const [open, setOpen] = useState(false);
   const docked = useDockOpen();
   const contextId = pathname.match(/^\/listings\/([a-f\d]{24})$/i)?.[1] ?? null;
-  const item = useRubaiItem();
+  const { item, attached } = useRubaiSeeing();
   const seeing = item && item.id === contextId ? item : null;
+  const askingAbout = seeing && attached ? contextId : null;
   const tipSeen = useStoredFlag(TIP_KEY, "seen");
   const dismissTip = () => setStoredFlag(TIP_KEY, true, "seen", "unseen");
 
@@ -30,7 +31,10 @@ export default function RubaiPanel() {
     const onOpen = (event: Event) => {
       setOpen(true);
       const question = (event as CustomEvent<string | null>).detail;
-      if (question) askRubai(question, contextId);
+      if (question) {
+        setRubaiAttached(true);
+        askRubai(question, contextId);
+      }
     };
     window.addEventListener("rubai:open", onOpen);
     return () => window.removeEventListener("rubai:open", onOpen);
@@ -82,27 +86,14 @@ export default function RubaiPanel() {
             <Sparkles className="size-5 text-primary" aria-hidden /> Ask Rubai
           </SheetTitle>
           <SheetDescription>
-            {contextId ? "Rubai can see the work you are looking at. Ask about it, or for others like it." : "Your guide to Khayal and its art. Tell it the room, the light, the feeling and the budget, or ask how anything works."}
+            {seeing ? "Rubai can see the work you are looking at. Ask about it, or take it off below to ask about anything else." : "Your guide to Khayal and its art. Tell it the room, the light, the feeling and the budget, or ask how anything works."}
           </SheetDescription>
-          {seeing && (
-            <div className="flex items-center gap-3 border bg-background p-2">
-              {seeing.image && (
-                <span className="relative size-10 shrink-0 overflow-hidden bg-muted">
-                  <Image src={seeing.image} alt="" fill sizes="40px" className="object-cover" />
-                </span>
-              )}
-              <span className="min-w-0 text-sm">
-                <span className="block text-xs text-muted-foreground">Looking at</span>
-                <span className="block truncate font-medium">{seeing.title}</span>
-              </span>
-            </div>
-          )}
           <Link href="/rubai" onClick={() => setOpen(false)} className="flex w-fit items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
             <Expand className="size-3.5" aria-hidden /> Open the full page
           </Link>
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col p-4">
-          <RubaiChat variant="panel" contextId={contextId} />
+          <RubaiChat variant="panel" contextId={askingAbout} attachment={seeing ? { item: seeing, attached } : null} />
         </div>
       </SheetContent>
     </Sheet>

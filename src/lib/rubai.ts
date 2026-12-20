@@ -10,23 +10,28 @@ export type RubaiCard = { id: string; title: string; artist: string; studio: str
 export type RubaiItem = { id: string; title: string; image: string | null; byline: string };
 export type RubaiMessage = { role: "user" | "model"; text: string; cards?: RubaiCard[]; next?: string[]; error?: boolean; photo?: string; about?: RubaiItem };
 
-// the work on screen right now, set by its page so Rubai can show what it is looking at
-let seeing: RubaiItem | null = null;
+// the work on screen right now, set by its page; attached unless the person takes it off to ask about something else
+type Seeing = { item: RubaiItem | null; attached: boolean };
+const NOTHING: Seeing = { item: null, attached: false };
+let seeing: Seeing = NOTHING;
 const seeingListeners = new Set<() => void>();
 
-export function setRubaiItem(item: RubaiItem | null) {
-  seeing = item;
+function setSeeing(next: Seeing) {
+  seeing = next;
   seeingListeners.forEach((listener) => listener());
 }
 
-export function useRubaiItem() {
+export const setRubaiItem = (item: RubaiItem | null) => setSeeing({ item, attached: Boolean(item) });
+export const setRubaiAttached = (attached: boolean) => setSeeing({ ...seeing, attached: attached && Boolean(seeing.item) });
+
+export function useRubaiSeeing() {
   return useSyncExternalStore(
     (listener) => {
       seeingListeners.add(listener);
       return () => seeingListeners.delete(listener);
     },
     () => seeing,
-    () => null,
+    () => NOTHING,
   );
 }
 
@@ -83,7 +88,7 @@ const forModel = (message: RubaiMessage) =>
 export async function askRubai(text: string, contextId?: string | null) {
   const question = text.trim();
   if (!question || state.pending) return;
-  const about = contextId && seeing?.id === contextId && !state.messages.some((m) => m.about?.id === contextId) ? seeing : null;
+  const about = contextId && seeing.item?.id === contextId && !state.messages.some((m) => m.about?.id === contextId) ? seeing.item : null;
   const history: RubaiMessage[] = [...state.messages.filter((m) => !m.error), { role: "user", text: question, ...(about ? { about } : {}) }];
   set({ messages: history, pending: true });
   try {

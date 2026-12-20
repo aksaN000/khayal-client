@@ -1,11 +1,11 @@
 "use client";
 
-import { ArrowUp, ChevronUp, ImagePlus, Lightbulb, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowUp, ChevronUp, ImagePlus, Lightbulb, Plus, RotateCcw, Sparkles, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { taka } from "@/lib/listing";
-import { askRubai, askRubaiWithPhoto, clearRubai, type RubaiCard, retryRubai, useRubai } from "@/lib/rubai";
+import { askRubai, askRubaiWithPhoto, clearRubai, type RubaiCard, type RubaiItem, retryRubai, setRubaiAttached, useRubai } from "@/lib/rubai";
 import { setStoredFlag, useStoredFlag } from "@/lib/stored-flag";
 import { cn } from "@/lib/utils";
 
@@ -85,7 +85,7 @@ function Card({ card, compact }: { card: RubaiCard; compact: boolean }) {
   );
 }
 
-export default function RubaiChat({ contextId, variant = "page" }: { contextId?: string | null; variant?: "page" | "panel" }) {
+export default function RubaiChat({ contextId, variant = "page", attachment = null }: { contextId?: string | null; variant?: "page" | "panel"; attachment?: { item: RubaiItem; attached: boolean } | null }) {
   const { messages, pending } = useRubai();
   const [draft, setDraft] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
@@ -228,6 +228,27 @@ export default function RubaiChat({ contextId, variant = "page" }: { contextId?:
         <div ref={endRef} />
       </div>
 
+      {attachment &&
+        (attachment.attached ? (
+          <div className="flex items-center gap-3 self-start border bg-card p-1.5 text-sm">
+            {attachment.item.image && (
+              <span className="relative size-9 shrink-0 overflow-hidden bg-muted">
+                <Image src={attachment.item.image} alt="" fill sizes="36px" className="object-cover" />
+              </span>
+            )}
+            <span className="min-w-0">
+              <span className="block text-xs text-muted-foreground">Asking about</span>
+              <span className="block max-w-52 truncate font-medium">{attachment.item.title}</span>
+            </span>
+            <button type="button" onClick={() => setRubaiAttached(false)} aria-label="Ask without this work" title="Ask about something else" className="ml-1 rounded p-1.5 text-muted-foreground transition-colors hover:bg-soft hover:text-foreground">
+              <X className="size-4" />
+            </button>
+          </div>
+        ) : (
+          <button type="button" onClick={() => setRubaiAttached(true)} className="flex items-center gap-1.5 self-start rounded-full border border-dashed px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary">
+            <Plus className="size-3.5" aria-hidden /> Ask about this work
+          </button>
+        ))}
       <form
         onSubmit={(event) => {
           event.preventDefault();
