@@ -103,6 +103,8 @@ export default function RubaiChat({ contextId, variant = "page", attachment = nu
   };
 
   const last = messages.at(-1);
+  const asked = messages.findLast((message) => message.role === "user");
+  const waiting = asked?.photo ? "Rubai is looking at your photo..." : asked?.about || contextId ? "Rubai is looking at this work..." : "Rubai is thinking...";
   const photoRef = useRef<HTMLInputElement>(null);
   const ideasHidden = !useStoredFlag(IDEAS_KEY, "shown");
   const pickPhoto = () => photoRef.current?.click();
@@ -222,7 +224,7 @@ export default function RubaiChat({ contextId, variant = "page", attachment = nu
                 <span key={dot} className="size-2 animate-bounce rounded-full bg-primary" style={{ animationDelay: `${dot * 0.15}s` }} />
               ))}
             </span>
-            Rubai is looking through the collection...
+            {waiting}
           </div>
         )}
         <div ref={endRef} />

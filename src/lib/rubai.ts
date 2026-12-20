@@ -55,6 +55,7 @@ function load() {
 }
 
 function set(next: State) {
+  loaded = true;
   state = next;
   try {
     // a photo someone showed Rubai stays on screen only; it is never written to the browser's storage
@@ -86,6 +87,7 @@ const forModel = (message: RubaiMessage) =>
   message.role === "model" && message.cards?.length ? `${message.text}\n${message.cards.map((card) => `[[work:${card.id}|${card.why}]]`).join("\n")}` : message.text;
 
 export async function askRubai(text: string, contextId?: string | null) {
+  load();
   const question = text.trim();
   if (!question || state.pending) return;
   const about = contextId && seeing.item?.id === contextId && !state.messages.some((m) => m.about?.id === contextId) ? seeing.item : null;
