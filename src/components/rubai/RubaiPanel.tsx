@@ -4,7 +4,8 @@ import { Expand, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { askRubai } from "@/lib/rubai";
+import { askRubai, useRubaiItem } from "@/lib/rubai";
+import Image from "next/image";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useDockOpen } from "@/components/messages/ChatDock";
 import { cn } from "@/lib/utils";
@@ -17,6 +18,8 @@ export default function RubaiPanel() {
   const [open, setOpen] = useState(false);
   const docked = useDockOpen();
   const contextId = pathname.match(/^\/listings\/([a-f\d]{24})$/i)?.[1] ?? null;
+  const item = useRubaiItem();
+  const seeing = item && item.id === contextId ? item : null;
 
   useEffect(() => {
     const onOpen = (event: Event) => {
@@ -50,6 +53,19 @@ export default function RubaiPanel() {
           <SheetDescription>
             {contextId ? "Rubai can see the work you are looking at. Ask about it, or for others like it." : "Your guide to Khayal and its art. Tell it the room, the light, the feeling and the budget, or ask how anything works."}
           </SheetDescription>
+          {seeing && (
+            <div className="flex items-center gap-3 border bg-background p-2">
+              {seeing.image && (
+                <span className="relative size-10 shrink-0 overflow-hidden bg-muted">
+                  <Image src={seeing.image} alt="" fill sizes="40px" className="object-cover" />
+                </span>
+              )}
+              <span className="min-w-0 text-sm">
+                <span className="block text-xs text-muted-foreground">Looking at</span>
+                <span className="block truncate font-medium">{seeing.title}</span>
+              </span>
+            </div>
+          )}
           <Link href="/rubai" onClick={() => setOpen(false)} className="flex w-fit items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
             <Expand className="size-3.5" aria-hidden /> Open the full page
           </Link>

@@ -159,6 +159,19 @@ export default function RubaiChat({ contextId, variant = "page" }: { contextId?:
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={message.photo} alt="Your photo" className="max-h-44 rounded-[18px] border object-cover" />
               )}
+              {message.about && (
+                <Link href={`/listings/${message.about.id}`} className="flex max-w-full items-center gap-3 border bg-card p-2 pr-4 transition-colors hover:border-primary/50">
+                  {message.about.image && (
+                    <span className="relative size-12 shrink-0 overflow-hidden bg-muted">
+                      <Image src={message.about.image} alt="" fill sizes="48px" className="object-cover" />
+                    </span>
+                  )}
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium">{message.about.title}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{message.about.byline}</span>
+                  </span>
+                </Link>
+              )}
               <p className="whitespace-pre-line rounded-[20px] bg-primary px-5 py-3.5 text-[15px] leading-relaxed text-primary-foreground">{message.text}</p>
             </div>
           ) : (
@@ -184,7 +197,7 @@ export default function RubaiChat({ contextId, variant = "page" }: { contextId?:
               {message.cards && message.cards.length > 0 && <p className="text-xs text-muted-foreground">Prices and availability come straight from Khayal and were checked just now.</p>}
               {message === last && message.next && message.next.length > 0 && !pending && (
                 <div className="flex flex-wrap gap-2">
-                  {message.next.map((chip) => (
+                  {message.next.slice(0, compact ? 2 : 3).map((chip) => (
                     <button key={chip} type="button" onClick={() => send(chip)} className="rounded-full border bg-background px-4 py-2 text-left text-sm hover:border-primary/50">
                       {chip}
                     </button>

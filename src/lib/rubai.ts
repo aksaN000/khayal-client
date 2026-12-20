@@ -7,7 +7,28 @@ import { COLOURS } from "./colours";
 
 export type RubaiCard = { id: string; title: string; artist: string; studio: string; image: string; price: number; size: string; framed: boolean; type: string; why: string; available: boolean };
 
-export type RubaiMessage = { role: "user" | "model"; text: string; cards?: RubaiCard[]; next?: string[]; error?: boolean; photo?: string };
+export type RubaiItem = { id: string; title: string; image: string | null; byline: string };
+export type RubaiMessage = { role: "user" | "model"; text: string; cards?: RubaiCard[]; next?: string[]; error?: boolean; photo?: string; about?: RubaiItem };
+
+// the work on screen right now, set by its page so Rubai can show what it is looking at
+let seeing: RubaiItem | null = null;
+const seeingListeners = new Set<() => void>();
+
+export function setRubaiItem(item: RubaiItem | null) {
+  seeing = item;
+  seeingListeners.forEach((listener) => listener());
+}
+
+export function useRubaiItem() {
+  return useSyncExternalStore(
+    (listener) => {
+      seeingListeners.add(listener);
+      return () => seeingListeners.delete(listener);
+    },
+    () => seeing,
+    () => null,
+  );
+}
 
 type State = { messages: RubaiMessage[]; pending: boolean };
 
@@ -62,7 +83,8 @@ const forModel = (message: RubaiMessage) =>
 export async function askRubai(text: string, contextId?: string | null) {
   const question = text.trim();
   if (!question || state.pending) return;
-  const history = [...state.messages.filter((m) => !m.error), { role: "user" as const, text: question }];
+  const about = contextId && seeing?.id === contextId && !state.messages.some((m) => m.about?.id === contextId) ? seeing : null;
+  const history: RubaiMessage[] = [...state.messages.filter((m) => !m.error), { role: "user", text: question, ...(about ? { about } : {}) }];
   set({ messages: history, pending: true });
   try {
     const data = await apiFetch<{ reply: string; cards: RubaiCard[]; next: string[] }>("/rubai/chat", {
