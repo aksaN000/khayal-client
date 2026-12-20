@@ -152,6 +152,13 @@ export default function RubaiChat({ contextId, variant = "page" }: { contextId?:
             </div>
           ))}
 
+        {messages.length === 0 && !contextId && (
+          <p className="flex items-start gap-2 border-l-2 border-primary/40 pl-3 text-sm text-muted-foreground">
+            <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+            Open Rubai on any work&apos;s page and it can see that work, so you can simply ask &ldquo;will this suit my room?&rdquo;
+          </p>
+        )}
+
         {messages.map((message, index) =>
           message.role === "user" ? (
             <div key={index} className="flex max-w-[85%] flex-col items-end gap-2 self-end">
