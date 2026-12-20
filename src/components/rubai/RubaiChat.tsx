@@ -248,7 +248,7 @@ export default function RubaiChat({ contextId, variant = "page", attachment = nu
           </div>
         ) : (
           <button type="button" onClick={() => setRubaiAttached(true)} className="flex items-center gap-1.5 self-start rounded-full border border-dashed px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary">
-            <Plus className="size-3.5" aria-hidden /> Ask about this work
+            <Plus className="size-3.5" aria-hidden /> Ask about the work you&apos;re viewing
           </button>
         ))}
       <form
