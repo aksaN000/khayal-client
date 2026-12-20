@@ -11,6 +11,7 @@ import ArtworkViewer from "@/components/art/ArtworkViewer";
 import ViewBeacon from "@/components/art/ViewBeacon";
 import WorkConversation from "@/components/community/WorkConversation";
 import WorkActions from "@/components/art/WorkActions";
+import AskRubaiAbout from "@/components/rubai/AskRubaiAbout";
 import { ApiError, apiFetch } from "@/lib/api";
 import { artistOf, CONDITION_LABEL, type Listing, type Page, sizeLabel, taka, availabilityLabel, sellerKind } from "@/lib/listing";
 import { serverFetch } from "@/lib/server-api";
@@ -185,6 +186,8 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
             saveable={!listing.madeFor}
             askLabel={kind === "studio" ? "Ask the studio" : "Ask the artist"}
           />
+
+          {!listing.madeFor && <AskRubaiAbout />}
 
           <dl>
             <Detail label="Medium" value={listing.medium} />
