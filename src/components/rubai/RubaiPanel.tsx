@@ -74,7 +74,7 @@ export default function RubaiPanel() {
             <Sparkles className="size-5 text-primary" aria-hidden /> Ask Rubai
           </SheetTitle>
           <SheetDescription>
-            {seeing ? "Rubai can see the work you are looking at. Ask about it, or take it off below to ask about anything else." : "Your guide to Khayal and its art. Tell it the room, the light, the feeling and the budget, or ask how anything works."}
+            {seeing ? (attached ? "Asking about the work you are viewing. Take it off below to ask about anything else." : "Ask anything, or add the work you are viewing below to ask about it.") : "Your guide to Khayal and its art. Tell it the room, the light, the feeling and the budget, or ask how anything works."}
           </SheetDescription>
           <Link href="/rubai" onClick={() => setOpen(false)} className="flex w-fit items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
             <Expand className="size-3.5" aria-hidden /> Open the full page

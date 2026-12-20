@@ -21,7 +21,7 @@ function setSeeing(next: Seeing) {
   seeingListeners.forEach((listener) => listener());
 }
 
-export const setRubaiItem = (item: RubaiItem | null) => setSeeing({ item, attached: Boolean(item) });
+export const setRubaiItem = (item: RubaiItem | null) => setSeeing({ item, attached: false });
 export const setRubaiAttached = (attached: boolean) => setSeeing({ ...seeing, attached: attached && Boolean(seeing.item) });
 
 export function useRubaiSeeing() {
