@@ -90,7 +90,7 @@ The login page has three one-click demo accounts: Nusrat, an explorer who collec
 
 Next.js 16 (App Router, React 19, React Compiler), TypeScript, Tailwind CSS 4, shadcn/ui, Framer Motion, Better Auth (email and Google), MongoDB.
 
-## How it fits together
+## Architecture
 
 ```mermaid
 flowchart TB
