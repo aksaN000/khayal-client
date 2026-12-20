@@ -166,3 +166,9 @@ Pushing does not deploy. Run `vercel --prod --yes` in this folder. The site runs
 ## Credits
 
 Artworks in the sample catalogue are in the public domain, and photos in sample posts are free to use (CC0 or public domain). Each one is credited with its source on the [Image credits](https://khayal-art.vercel.app/credits) page. The sample artists and studios are fictional.
+
+## License
+
+Copyright (c) 2026 Aksan Gony Alif. All rights reserved.
+
+The source code is public so it can be read and reviewed. Copying, modifying, redistributing or running it, in whole or in part, needs written permission.
