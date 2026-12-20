@@ -32,7 +32,10 @@ function waitingFor(since: string | null) {
 
 export default async function AdminOverview({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
   const { range = "30d" } = await searchParams;
-  const data = await serverFetch<Overview>(`/analytics/admin?range=${encodeURIComponent(range)}`);
+  const [data, site] = await Promise.all([
+    serverFetch<Overview>(`/analytics/admin?range=${encodeURIComponent(range)}`),
+    serverFetch<SiteState>("/site").catch((): SiteState => ({ mode: "demo", testPayments: true })),
+  ]);
   const period = RANGE_LABEL[data.range];
   const { attention } = data;
 
@@ -44,7 +47,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
         </Suspense>
       </PageTitle>
 
-      <SiteModeCard site={await serverFetch<SiteState>("/site").catch((): SiteState => ({ mode: "demo", testPayments: true }))} />
+      <SiteModeCard site={site} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard icon={Users} label="People who joined" value={String(data.kpis.people.current)} metric={data.kpis.people} range={data.range} info={`New accounts of any role created in the ${period}.`} href="/dashboard/admin/users" />
