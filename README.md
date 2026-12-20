@@ -140,6 +140,10 @@ src/lib/                  auth, API helpers, shared types and small stores (live
 scripts/                  create-demo-users.ts
 ```
 
+## Tests
+
+`npm test` runs the unit tests in `tests/` with Node's built-in test runner: the colour families (the same rules as the API), the image loader's small copies, edition availability, time-ago labels and the sign-in messages. CI runs them, along with the typecheck and lint, on every push. The API's integration tests live in the [server repository](https://github.com/aksaN000/khayal-server).
+
 ## Running locally
 
 1. `npm install`

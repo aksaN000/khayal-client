@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "demo-users": "node --env-file=.env.local --import tsx scripts/create-demo-users.ts"
+    "demo-users": "node --env-file=.env.local --import tsx scripts/create-demo-users.ts",
+    "test": "tsx --test tests/lib.test.ts"
   },
   "dependencies": {
     "@ably/pubsub-device": "^3.4.1",
