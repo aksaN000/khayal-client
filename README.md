@@ -1,42 +1,42 @@
 # Khayal
 
+[![CI](https://github.com/aksaN000/khayal-client/actions/workflows/ci.yml/badge.svg)](https://github.com/aksaN000/khayal-client/actions/workflows/ci.yml)
+
 **Where imagination finds a home.** শিল্পের আবেশ, সৃষ্টির নিবাস।
 
 Khayal (খেয়াল, "imagination") is a calm home for Bangladeshi artists and the people who love their work. Artists share sketches, process and finished pieces. People follow them, talk to them and walk through online shows. When a work speaks to someone, they can bring it home.
 
-Live: https://khayal-art.vercel.app · API repository: [khayal-server](https://github.com/aksaN000/khayal-server)
+**Live site:** https://khayal-art.vercel.app
 
-The login page has three one-click demo accounts: Nusrat, an explorer who collects; Nadia, an artist who sells under her own name and prints for Nodi Print Studio; and Tahmina, who runs Rong Atelier with a team. They are shared by every visitor, so whatever a visitor changes with them goes back to the sample state every night. After signing in with one, a small "Things to try" card (bottom left, folded on phones) lists five things that persona can do, ticking each off as it is visited.
+**Server repository:** https://github.com/aksaN000/khayal-server
 
-## Screens
-
-| | |
-|---|---|
-| ![Home](docs/screens/home.webp) | ![A work](docs/screens/work.webp) |
-| Home: the work of the week, hung in a mat | A work: edition, studio, and what the studio receives |
-| ![Rubai](docs/screens/rubai.webp) | ![Feed](docs/screens/feed.webp) |
-| Rubai answers from a few lines with real works and prices | The feed: process, sketches and new works |
-
-<p>
-  <img src="docs/screens/phone-home.webp" alt="Home on a phone" width="240" />
-  <img src="docs/screens/phone-work.webp" alt="A work on a phone" width="240" />
+<p align="center">
+  <img src="docs/screens/home.webp" width="74%" alt="Home: the work of the week, hung in a mat" />
+  <img src="docs/screens/phone-home.webp" width="22%" alt="Home on a phone" />
 </p>
 
-<details>
-<summary>More screens</summary>
-
-| | |
+| A work | Rubai |
 |---|---|
-| ![A show](docs/screens/show.webp) | ![Messages](docs/screens/messages.webp) |
-| A show on view, with a statement and a walk-through | Messages about a work, with replies and reactions |
-| ![Studio dashboard](docs/screens/studio-dashboard.webp) | ![The collection](docs/screens/browse.webp) |
-| A studio's dashboard, run by a team with roles | The collection with filters |
-| ![Browse by colour](docs/screens/colour.webp) | ![The colour field](docs/screens/colour-field.webp) |
-| Browse by colour: the collection in blue | The colour field: every work as a tile of its colours |
-| ![A collection](docs/screens/collection.webp) | ![How it was made](docs/screens/making.webp) |
-| A collection someone gathered and shared | How it was made: a studio's own posts about a work |
+| ![A work: edition, studio, and what the studio receives](docs/screens/work.webp) | ![Rubai answers from a few lines with real works and prices](docs/screens/rubai.webp) |
+| **The feed** | **A show** |
+| ![The feed: process, sketches and new works](docs/screens/feed.webp) | ![A show on view, with a statement and a walk-through](docs/screens/show.webp) |
+
+<details>
+<summary>More screenshots</summary>
+
+| Messages | A studio's dashboard |
+|---|---|
+| ![Messages about a work, with replies and reactions](docs/screens/messages.webp) | ![A studio's dashboard, run by a team with roles](docs/screens/studio-dashboard.webp) |
+| **The collection** | **Browse by colour** |
+| ![The collection with filters](docs/screens/browse.webp) | ![Browse by colour: the collection in blue](docs/screens/colour.webp) |
+| **The colour field** | **A shared collection** |
+| ![The colour field: every work as a tile of its colours](docs/screens/colour-field.webp) | ![A collection someone gathered and shared](docs/screens/collection.webp) |
+| **How it was made** | **A work on a phone** |
+| ![How it was made: a studio's own posts about a work](docs/screens/making.webp) | <img src="docs/screens/phone-work.webp" width="45%" alt="A work on a phone" /> |
 
 </details>
+
+The login page has three one-click demo accounts: Nusrat, an explorer who collects; Nadia, an artist who sells under her own name and prints for Nodi Print Studio; and Tahmina, who runs Rong Atelier with a team. They are shared by every visitor, so whatever a visitor changes with them goes back to the sample state every night. After signing in with one, a small "Things to try" card (bottom left, folded on phones) lists five things that persona can do, ticking each off as it is visited.
 
 ## What you can do
 
