@@ -29,11 +29,9 @@ export default function RubaiPanel() {
   useEffect(() => {
     const onOpen = (event: Event) => {
       setOpen(true);
+      setRubaiAttached(true);
       const question = (event as CustomEvent<string | null>).detail;
-      if (question) {
-        setRubaiAttached(true);
-        askRubai(question, contextId);
-      }
+      if (question) askRubai(question, contextId);
     };
     window.addEventListener("rubai:open", onOpen);
     return () => window.removeEventListener("rubai:open", onOpen);

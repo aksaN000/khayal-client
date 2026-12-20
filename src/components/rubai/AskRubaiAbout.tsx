@@ -14,7 +14,7 @@ export default function AskRubaiAbout() {
         <p className="font-display text-xl leading-tight">Curious about this work?</p>
         <p className="mt-0.5 text-sm text-muted-foreground">Rubai can tell you its story, and how it might sit in your room.</p>
       </div>
-      <Button variant="outline" className="shrink-0" onClick={() => openRubai("Tell me about this work")}>
+      <Button variant="outline" className="shrink-0" onClick={() => openRubai()}>
         Ask Rubai
       </Button>
     </section>
