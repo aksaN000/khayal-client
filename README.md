@@ -11,8 +11,7 @@ Khayal (খেয়াল, "imagination") is a calm home for Bangladeshi artist
 **Server repository:** https://github.com/aksaN000/khayal-server
 
 <p align="center">
-  <img src="docs/screens/home.webp" width="74%" alt="Home: the work of the week, hung in a mat" />
-  <img src="docs/screens/phone-home.webp" width="22%" alt="Home on a phone" />
+  <img src="docs/screens/home.webp" width="100%" alt="Home: the work of the week, hung in a mat" />
 </p>
 
 | A work | Rubai |
@@ -31,8 +30,8 @@ Khayal (খেয়াল, "imagination") is a calm home for Bangladeshi artist
 | ![The collection with filters](docs/screens/browse.webp) | ![Browse by colour: the collection in blue](docs/screens/colour.webp) |
 | **The colour field** | **A shared collection** |
 | ![The colour field: every work as a tile of its colours](docs/screens/colour-field.webp) | ![A collection someone gathered and shared](docs/screens/collection.webp) |
-| **How it was made** | **A work on a phone** |
-| ![How it was made: a studio's own posts about a work](docs/screens/making.webp) | <img src="docs/screens/phone-work.webp" width="45%" alt="A work on a phone" /> |
+| **How it was made** | **Artists and studios** |
+| ![How it was made: a studio's own posts about a work](docs/screens/making.webp) | ![Artists and studios directory with follow buttons and filters](docs/screens/artists.webp) |
 
 </details>
 
