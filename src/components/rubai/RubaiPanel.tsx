@@ -3,7 +3,8 @@
 import { Expand, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { askRubai } from "@/lib/rubai";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useDockOpen } from "@/components/messages/ChatDock";
 import { cn } from "@/lib/utils";
@@ -15,8 +16,19 @@ export default function RubaiPanel() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const docked = useDockOpen();
-  if (HIDDEN.some((pattern) => pattern.test(pathname))) return null;
   const contextId = pathname.match(/^\/listings\/([a-f\d]{24})$/i)?.[1] ?? null;
+
+  useEffect(() => {
+    const onOpen = (event: Event) => {
+      setOpen(true);
+      const question = (event as CustomEvent<string | null>).detail;
+      if (question) askRubai(question, contextId);
+    };
+    window.addEventListener("rubai:open", onOpen);
+    return () => window.removeEventListener("rubai:open", onOpen);
+  }, [contextId]);
+
+  if (HIDDEN.some((pattern) => pattern.test(pathname))) return null;
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>

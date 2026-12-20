@@ -141,3 +141,7 @@ async function sendPhoto(photo: PreparedPhoto) {
 export function clearRubai() {
   set(EMPTY);
 }
+
+export function openRubai(question?: string) {
+  window.dispatchEvent(new CustomEvent<string | null>("rubai:open", { detail: question ?? null }));
+}
