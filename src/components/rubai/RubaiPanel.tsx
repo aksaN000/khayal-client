@@ -41,6 +41,7 @@ export default function RubaiPanel() {
 
   return (
     <Sheet
+      modal={false}
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
@@ -68,7 +69,7 @@ export default function RubaiPanel() {
         <Sparkles className="size-5 text-primary sm:size-4" aria-hidden />
         <span className={cn("hidden text-sm font-semibold sm:inline", docked && "lg:hidden")}>Ask Rubai</span>
       </SheetTrigger>
-      <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
+      <SheetContent side="right" showOverlay={false} onInteractOutside={(event) => event.preventDefault()} className="flex w-full flex-col gap-0 p-0 shadow-2xl sm:max-w-md">
         <SheetHeader className="border-b px-5 py-4">
           <SheetTitle className="flex items-center gap-2 font-display text-2xl">
             <Sparkles className="size-5 text-primary" aria-hidden /> Ask Rubai
