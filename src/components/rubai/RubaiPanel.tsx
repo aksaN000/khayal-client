@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { askRubai, setRubaiAttached, useRubaiSeeing } from "@/lib/rubai";
-import Image from "next/image";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useDockOpen } from "@/components/messages/ChatDock";
 import { setStoredFlag, useStoredFlag } from "@/lib/stored-flag";
@@ -62,23 +61,14 @@ export default function RubaiPanel() {
         </div>
       )}
       <SheetTrigger
-        aria-label={seeing ? `Ask Rubai about ${seeing.title}` : "Ask Rubai"}
+        aria-label="Ask Rubai"
         className={cn(
           "fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-40 flex size-14 items-center justify-center gap-2 rounded-full border bg-card text-foreground shadow-lg shadow-foreground/10 transition-transform hover:-translate-y-0.5 sm:h-12 sm:w-auto sm:px-5 print:hidden",
           docked && "lg:size-12 lg:px-0",
         )}
       >
-        {seeing?.image ? (
-          <span className="relative size-9 shrink-0 sm:size-7">
-            <span className="absolute inset-0 overflow-hidden rounded-full border bg-muted">
-              <Image src={seeing.image} alt="" fill sizes="36px" className="object-cover" />
-            </span>
-            <Sparkles className="absolute -right-1 -bottom-1 size-4 rounded-full bg-card p-0.5 text-primary" aria-hidden />
-          </span>
-        ) : (
-          <Sparkles className="size-5 text-primary sm:size-4" aria-hidden />
-        )}
-        <span className={cn("hidden text-sm font-semibold sm:inline", docked && "lg:hidden")}>{seeing ? "Ask about this work" : "Ask Rubai"}</span>
+        <Sparkles className="size-5 text-primary sm:size-4" aria-hidden />
+        <span className={cn("hidden text-sm font-semibold sm:inline", docked && "lg:hidden")}>Ask Rubai</span>
       </SheetTrigger>
       <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
         <SheetHeader className="border-b px-5 py-4">
