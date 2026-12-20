@@ -22,6 +22,7 @@ const googleReady = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_C
 
 export const auth = betterAuth({
   database: mongodbAdapter(db, { client }),
+  session: { cookieCache: { enabled: true, maxAge: 2 * 60 } },
   // on in production; the CI test run turns it off because the suites sign in many test accounts within seconds
   rateLimit: { enabled: process.env.AUTH_RATE_LIMIT !== "off" && process.env.NODE_ENV === "production" },
   emailAndPassword: {
