@@ -61,7 +61,7 @@ export default function Inbox() {
             </button>
           ))}
         </div>
-        <p className="text-sm text-muted-foreground">Replies go out from your own email. Replying marks the message as read.</p>
+        <p className="text-sm text-muted-foreground">Reply opens your own email app and marks the note as read here.</p>
       </div>
 
       {error ? (
