@@ -22,9 +22,11 @@ const PLATFORM_FEE = 0.12;
 
 const missing = (error: unknown) => error instanceof ApiError && (error.status === 404 || error.status === 400);
 
+// read fresh every time: a cached copy outlives the work going back to review or being taken down (the API's 404
+// never replaces it), and would keep offering "Collect" for a work that is no longer on view
 const getListing = cache(async (id: string) => {
   try {
-    return await apiFetch<Listing>(`/listings/${id}`);
+    return await apiFetch<Listing>(`/listings/${id}`, { cache: "no-store", next: undefined });
   } catch (error) {
     if (!missing(error)) throw error;
   }
