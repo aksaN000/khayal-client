@@ -4,7 +4,7 @@ import { MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ConversationRow } from "@/components/messages/Inbox";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { openChat } from "@/lib/chat-dock";
 import { useMessagingAs } from "@/lib/identity";
 import RoleNote from "./RoleNote";
@@ -64,12 +64,13 @@ export default function MessagesLink() {
         <MessageCircle className="size-5" />
         <Count unread={unread} />
       </Link>
-      <DropdownMenu open={open} onOpenChange={toggle}>
-        <DropdownMenuTrigger className={cn(iconStyle, "hidden focus-visible:ring-2 focus-visible:ring-ring lg:flex")} aria-label={label}>
+      {/* a panel of links, so it is a popover that Tab moves through, not a menu that expects menu items */}
+      <Popover open={open} onOpenChange={toggle}>
+        <PopoverTrigger className={cn(iconStyle, "hidden focus-visible:ring-2 focus-visible:ring-ring lg:flex")} aria-label={label}>
           <MessageCircle className="size-5" />
           <Count unread={unread} />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" sideOffset={10} className="w-[23rem] p-2">
+        </PopoverTrigger>
+        <PopoverContent align="end" sideOffset={10} collisionPadding={12} aria-label="Recent messages" className="w-[23rem] p-2">
           <div className="flex items-baseline justify-between px-2.5 pb-2 pt-1">
             <p className="font-display text-xl">{voice ? `${voice.name} inbox` : "Messages"}</p>
             <Link href={inbox} onClick={() => setOpen(false)} className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
@@ -101,8 +102,8 @@ export default function MessagesLink() {
               ))}
             </ul>
           )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+        </PopoverContent>
+      </Popover>
     </>
   );
 }

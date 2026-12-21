@@ -101,6 +101,8 @@ export default function MessageBubble({
             <p>Message unsent</p>
           ) : (
             <>
+              {/* the side and colour of a bubble show who wrote it; a screen reader hears it instead */}
+              <span className="sr-only">{mine ? "You wrote:" : `${otherName} wrote:`}</span>
               {message.replyTo && (
                 <a
                   href={`#m-${message.replyTo.seq}`}

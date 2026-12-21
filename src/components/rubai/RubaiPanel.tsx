@@ -42,7 +42,13 @@ export default function RubaiPanel() {
   useEffect(() => {
     if (!tipShown) return;
     const timer = setTimeout(dismissTip, 9000);
-    return () => clearTimeout(timer);
+    // someone using the keyboard needs the buttons under it, so any key sends it away (Escape included)
+    const onKey = () => dismissTip();
+    document.addEventListener("keydown", onKey);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("keydown", onKey);
+    };
   }, [tipShown]);
 
   if (HIDDEN.some((pattern) => pattern.test(pathname))) return null;
