@@ -285,6 +285,8 @@
   }
   html {
     scroll-behavior: smooth;
+    /* the sticky header is 5rem tall; anything scrolled to or focused stops below it, not under it */
+    scroll-padding-top: 6rem;
   }
   body {
     @apply bg-background text-foreground font-sans;

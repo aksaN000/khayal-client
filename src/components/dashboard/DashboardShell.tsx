@@ -99,6 +99,7 @@ export default function DashboardShell({
               <kbd className="ml-auto rounded border px-1.5 text-[11px] group-data-[collapsible=icon]:hidden pointer-coarse:hidden">{isMac ? "⌘" : "Ctrl"} K</kbd>
             </button>
           </div>
+          <nav aria-label="Dashboard">
           {nav.groups.map((group) => (
             <SidebarGroup key={group.label} className="py-1">
               <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
@@ -126,6 +127,7 @@ export default function DashboardShell({
               </SidebarGroupContent>
             </SidebarGroup>
           ))}
+          </nav>
         </SidebarContent>
         <SidebarFooter>
           <Link
@@ -145,7 +147,7 @@ export default function DashboardShell({
       </Sidebar>
       <SidebarInset className="min-w-0 bg-background">
         <div className="flex h-12 items-center gap-2 border-b px-4 sm:px-6 xl:px-10">
-          <SidebarTrigger aria-label="Show or hide the menu" />
+          <MenuToggle />
           <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
             <Link href={nav.groups[0].items[0].href} className="shrink-0 hover:text-foreground">
               {studioId ? nav.title : `${nav.title} dashboard`}
@@ -172,12 +174,20 @@ export default function DashboardShell({
             <Search className="size-4" />
           </button>
         </div>
-        <div className="w-full max-w-[1320px] px-4 pt-8 pb-28 sm:px-6 md:pb-8 xl:px-10 2xl:max-w-none">{children}</div>
+        <div data-skip-target tabIndex={-1} className="w-full max-w-[1320px] px-4 pt-8 pb-28 outline-none sm:px-6 md:pb-8 xl:px-10 2xl:max-w-none">
+          {children}
+        </div>
       </SidebarInset>
       <CommandPalette groups={nav.groups} open={paletteOpen} onOpenChange={setPaletteOpen} searchIn={role === "admin" ? ADMIN_SEARCHES : []} />
       <CloseOnNavigate pathname={pathname} />
     </SidebarProvider>
   );
+}
+
+// the toggle says whether the menu is open, for screen readers
+function MenuToggle() {
+  const { open, openMobile, isMobile } = useSidebar();
+  return <SidebarTrigger aria-label="Show or hide the menu" aria-expanded={isMobile ? openMobile : open} />;
 }
 
 // on a phone the menu is a sheet over the page; once a link or a workspace is chosen it should get out of the way

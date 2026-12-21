@@ -94,7 +94,7 @@ export default async function CollectionView({ params, fixedCategory, basePath }
               </Link>
             </div>
           ) : result.items.length === 0 ? (
-            <div className="bg-mat p-10 text-center">
+            <div role="status" className="bg-mat p-10 text-center">
               <h2 className="text-3xl">No works match these filters</h2>
               <p className="mt-2 text-muted-foreground">Try a wider price range, another category, or a different search.</p>
               <Link href={basePath} className="mt-5 inline-flex h-11 items-center rounded-full bg-primary px-6 font-semibold text-primary-foreground">

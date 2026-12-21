@@ -7,6 +7,7 @@ import Footer from "@/components/layout/Footer";
 import RubaiPanel from "@/components/rubai/RubaiPanel";
 import HideOnAppPages from "@/components/layout/HideOnAppPages";
 import Navbar from "@/components/layout/Navbar";
+import SkipLink from "@/components/layout/SkipLink";
 import Providers from "@/components/Providers";
 import "./globals.css";
 
@@ -37,12 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" suppressHydrationWarning className={`${fonts} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <Providers>
-          <a
-            href="#content"
-            className="sr-only z-[100] rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
-          >
-            Skip to content
-          </a>
+          <SkipLink />
           <Navbar />
           <main id="content" tabIndex={-1} className="flex-1 outline-none">
             {children}
