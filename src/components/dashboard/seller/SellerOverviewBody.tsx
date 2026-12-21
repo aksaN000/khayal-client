@@ -109,7 +109,8 @@ export default async function SellerOverviewBody({ range, base, title, studioId,
           </section>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-4">
+        {/* what needs doing comes first on a phone, where this column would otherwise sit below every chart */}
+        <div className="order-first flex min-w-0 flex-col gap-4 xl:order-none">
           <AttentionList
             items={[
               { count: data.attention.problems, title: "Problems to reply to", text: "A buyer reported a problem. Reply with what happened and what you offer.", href: to("/dashboard/seller/sales?status=problem"), tone: "urgent" as const },

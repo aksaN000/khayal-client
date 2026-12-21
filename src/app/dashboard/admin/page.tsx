@@ -74,7 +74,8 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
             <TrendChart data={data.kpis.works.series} unit={data.unit} label="Works added" bars />
           </ChartCard>
         </div>
-        <div className="flex min-w-0 flex-col gap-4">
+        {/* what needs doing comes first on a phone, where this column would otherwise sit below every chart */}
+        <div className="order-first flex min-w-0 flex-col gap-4 xl:order-none">
           <AttentionList
             items={[
               { count: attention.pendingWorks, title: "Works waiting for review", text: `Approve or reject them so artists are not left waiting.${waitingFor(attention.oldestPendingSince)}`, href: "/dashboard/admin/listings?status=pending" },

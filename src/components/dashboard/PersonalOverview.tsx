@@ -154,7 +154,8 @@ export default async function PersonalOverview({ name, side, artist = false }: {
           </Panel>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-4">
+        {/* what needs doing comes first on a phone, where this column would otherwise sit below every chart */}
+        <div className="order-first flex min-w-0 flex-col gap-4 xl:order-none">
           <AttentionList
             items={[
               { count: data.orders.toConfirm, title: "Confirm a delivery", text: "Your parcel was shipped. Confirm when it arrives so the studio is paid.", href: "/dashboard/user/orders", tone: "urgent" },
