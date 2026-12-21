@@ -37,6 +37,14 @@ export default function RubaiPanel() {
     return () => window.removeEventListener("rubai:open", onOpen);
   }, [contextId]);
 
+  // the tip is a passing hint: it leaves by itself so it never sits over the work's buttons
+  const tipShown = Boolean(seeing) && !tipSeen && !open;
+  useEffect(() => {
+    if (!tipShown) return;
+    const timer = setTimeout(dismissTip, 9000);
+    return () => clearTimeout(timer);
+  }, [tipShown]);
+
   if (HIDDEN.some((pattern) => pattern.test(pathname))) return null;
 
   return (
@@ -46,9 +54,11 @@ export default function RubaiPanel() {
       onOpenChange={(next) => {
         setOpen(next);
         if (next) dismissTip();
+        // opened on a work's page, Rubai starts with that work attached, as the tip promises
+        if (next && seeing) setRubaiAttached(true);
       }}
     >
-      {seeing && !tipSeen && !open && (
+      {tipShown && (
         <div role="status" className="fixed right-5 bottom-[calc(max(1.25rem,env(safe-area-inset-bottom))+4.25rem)] z-40 w-72 border bg-card p-4 text-sm shadow-lg motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 print:hidden">
           <button type="button" onClick={dismissTip} aria-label="Dismiss tip" className="absolute top-2 right-2 rounded p-1 text-muted-foreground hover:text-foreground">
             <X className="size-3.5" />

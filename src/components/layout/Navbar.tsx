@@ -2,7 +2,7 @@
 
 import { Menu, Search, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -91,8 +91,14 @@ export default function Navbar() {
   // Opening a studio's dashboard means working as that studio; your own dashboard means yourself.
   // The switch is never silent: a toast says who you now act as and offers a way back.
   const studios = useMyStudios(Boolean(userId));
+  const router = useRouter();
   useEffect(() => {
     if (!userId) return;
+    // "Switch back" returns to the page you came from as well, so the page and the identity always agree
+    const switchBack = (to: string | null) => () => {
+      setIdentity(to);
+      router.back();
+    };
     const studio = studioIdFrom(pathname);
     if (studio && studios === null) return;
     const before = currentIdentity();
@@ -101,13 +107,16 @@ export default function Navbar() {
       setIdentity(studio);
       toast(`You are now working as ${mine.name}`, {
         description: "Messages, posts and replies you send go out as the studio.",
-        action: { label: "Switch back", onClick: () => setIdentity(before ?? null) },
+        action: { label: "Switch back", onClick: switchBack(before ?? null) },
       });
-    } else if (!studio && before && /^\/dashboard\/(user|seller)(\/|$)/.test(pathname)) {
+    } else if (!studio && before && /^\/dashboard\/(user|seller|studios)(\/|$)/.test(pathname)) {
       setIdentity(null);
-      toast("You are working as yourself again");
+      toast("You are working as yourself again", {
+        description: "Messages, posts and replies you send go out under your own name.",
+        action: { label: "Switch back", onClick: switchBack(before) },
+      });
     }
-  }, [pathname, userId, studios]);
+  }, [pathname, userId, studios, router]);
 
   // A full page load after signing out drops every cached page, list and store, so nothing private stays on screen.
   const logout = async () => {

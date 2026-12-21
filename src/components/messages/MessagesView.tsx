@@ -1,9 +1,12 @@
 "use client";
 
 import { MessagesSquare } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { type Conversation, POLL_INBOX_MS, refreshUnread } from "@/lib/messages";
+import { useMessagingAs } from "@/lib/identity";
 import { useLiveEvent } from "@/lib/realtime";
+import { inboxFor } from "@/lib/workspace";
 import { authedFetch } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 import Inbox from "./Inbox";
@@ -12,6 +15,9 @@ import ThreadView, { NewThread } from "./ThreadView";
 export default function MessagesView({ conversationId, personId, workId, embedded = false, title }: { conversationId: string | null; personId: string | null; workId: string | null; embedded?: boolean; title?: string }) {
   const [items, setItems] = useState<Conversation[] | null>(null);
   const open = Boolean(conversationId || personId);
+  // working as a studio, this page is still the person's own inbox; say so, and point to the studio's
+  const studio = useMessagingAs().studio;
+  const note = !embedded && studio;
 
   const loadInbox = useCallback(() => {
     authedFetch<Conversation[]>("/messages")
@@ -36,7 +42,24 @@ export default function MessagesView({ conversationId, personId, workId, embedde
 
   return (
     <div className={embedded ? "w-full" : "mx-auto w-full max-w-6xl md:px-8 md:py-8 2xl:max-w-[88rem]"}>
-      <div className={cn("grid grid-cols-1 border bg-card md:grid-cols-[340px_1fr]", embedded ? "h-[calc(100dvh-14rem)] min-h-[28rem]" : "h-[calc(100dvh-5rem)] border-x-0 md:h-[calc(100dvh-9rem)] md:border-x")}>
+      {note && (
+        <p className="border-b bg-primary/5 px-4 py-2.5 text-sm md:border md:border-b-0">
+          These are your own messages, and replies here go out under your name.{" "}
+          <Link href={inboxFor(studio._id)} className="font-semibold text-primary underline-offset-4 hover:underline">
+            Open {studio.name}&apos;s inbox
+          </Link>
+        </p>
+      )}
+      <div
+        className={cn(
+          "grid grid-cols-1 border bg-card md:grid-cols-[340px_1fr]",
+          embedded
+            ? "h-[calc(100dvh-14rem)] min-h-[28rem]"
+            : note
+              ? "h-[calc(100dvh-7.75rem)] border-x-0 md:h-[calc(100dvh-11.75rem)] md:border-x"
+              : "h-[calc(100dvh-5rem)] border-x-0 md:h-[calc(100dvh-9rem)] md:border-x",
+        )}
+      >
         <aside className={cn("min-h-0 min-w-0 flex-col md:flex md:border-r", open ? "hidden" : "flex")} aria-label="Conversations">
           <Inbox items={items} activeId={conversationId} title={title} />
         </aside>
