@@ -58,8 +58,11 @@ export const dateParts = (value: string) => {
 };
 
 // "today", "tomorrow", "in 5 days", "in 3 weeks"
+// counted in Dhaka calendar days, so a show on the 25th is "in 3 days" on the 22nd at any hour
+const dhakaDay = (time: number) => Date.parse(`${new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(time))}T00:00:00Z`);
+
 export function fromNow(value: string, now = Date.now()) {
-  const days = Math.ceil((new Date(value).getTime() - now) / DAY);
+  const days = Math.round((dhakaDay(new Date(value).getTime()) - dhakaDay(now)) / DAY);
   if (days <= 0) return "today";
   if (days === 1) return "tomorrow";
   if (days < 21) return `in ${days} days`;

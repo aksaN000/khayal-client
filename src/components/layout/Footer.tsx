@@ -4,7 +4,6 @@ import Logo from "./Logo";
 import { getSite } from "@/lib/site";
 import ThemePicker from "./ThemePicker";
 import NewsletterForm from "./NewsletterForm";
-import { FacebookLogo, InstagramLogo, XLogo } from "./SocialIcons";
 
 const COLUMNS = [
   {
@@ -30,11 +29,8 @@ const COLUMNS = [
   },
 ];
 
-const SOCIALS = [
-  { href: "https://x.com", label: "Khayal on X", Icon: XLogo },
-  { href: "https://www.facebook.com", label: "Khayal on Facebook", Icon: FacebookLogo },
-  { href: "https://www.instagram.com", label: "Khayal on Instagram", Icon: InstagramLogo },
-];
+// Khayal has no social accounts yet; links appear here once it does, so none of them lead to someone else's page
+const SOCIALS: { href: string; label: string; Icon: React.ComponentType<{ className?: string }> }[] = [];
 
 export default async function Footer() {
   const { mode, testPayments } = await getSite();
@@ -57,13 +53,22 @@ export default async function Footer() {
               </Link>
             </li>
           </ul>
-          <div className="mt-2 flex gap-2.5">
-            {SOCIALS.map(({ href, label, Icon }) => (
-              <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} className="flex size-10 items-center justify-center rounded-full border transition-colors hover:bg-soft">
-                <Icon className="size-4" />
-              </a>
-            ))}
-          </div>
+          {SOCIALS.length > 0 && (
+            <div className="mt-2 flex gap-2.5">
+              {SOCIALS.map(({ href, label, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={label}
+                  className="flex size-10 items-center justify-center rounded-full border transition-colors hover:bg-soft"
+                >
+                  <Icon className="size-4" />
+                </a>
+              ))}
+            </div>
+          )}
         </div>
 
         {COLUMNS.map((column) => (
@@ -84,7 +89,7 @@ export default async function Footer() {
         <div className="col-span-2 flex flex-wrap items-center justify-between gap-4 border-t pt-6 text-[13px] text-muted-foreground lg:col-span-4">
           <p>
             © {new Date().getFullYear()} Khayal.{mode === "demo" ? " Sample studios and prints for demonstration." : ""}
-            {testPayments ? " Payments run in test mode (Stripe and SSLCommerz sandbox); no real money moves." : ""}
+            {testPayments ? " Payments run in test mode; no real money moves." : ""}
           </p>
           <div className="flex items-center gap-2">
             Theme <ThemePicker />

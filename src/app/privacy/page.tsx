@@ -18,7 +18,7 @@ const SECTIONS = [
   {
     title: "What we do not keep",
     items: [
-      "Card numbers. Payments are handled by Stripe; Khayal only receives whether the payment went through.",
+      "Card and mobile wallet numbers. Payments are handled by Stripe, or by SSLCommerz for bKash, Nagad and local cards when it is offered at checkout; Khayal only receives whether the payment went through.",
       "Your Rubai conversations. They stay in your browser for the session and are not saved on our server.",
       "Photos you use with Find works like a photo. They are compared once and not stored.",
     ],
@@ -27,7 +27,7 @@ const SECTIONS = [
     title: "Who helps us run Khayal",
     items: [
       "MongoDB Atlas stores the database, and Vercel runs the site and its server.",
-      "Stripe takes card payments. imgbb hosts the photos you upload, at unlisted links.",
+      "Stripe takes card payments, and SSLCommerz takes local payments when it is offered. imgbb hosts the photos you upload, at unlisted links.",
       "Google Gemini answers Rubai's questions and reads photos for photo search. Please do not put personal details such as phone numbers or addresses in what you ask Rubai.",
       "Ably delivers live updates such as new messages. Google sign-in is used only if you choose it.",
     ],
