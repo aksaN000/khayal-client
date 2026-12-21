@@ -126,9 +126,9 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
     ? [
         { key: "posts", label: "Posts", href: `/people/${profile._id}` },
         { key: "works", label: `Works (${shop?.availableCount ?? 0})`, href: `/people/${profile._id}?tab=works` },
-        { key: "sold", label: `Sold out (${shop?.soldCount ?? 0})`, href: `/people/${profile._id}?tab=sold` },
-        { key: "reviews", label: `Reviews (${shop?.reviewCount ?? 0})`, href: `/people/${profile._id}?tab=reviews` },
-      ]
+        { key: "sold", label: `Sold out (${shop?.soldCount ?? 0})`, href: `/people/${profile._id}?tab=sold`, count: shop?.soldCount ?? 0 },
+        { key: "reviews", label: `Reviews (${shop?.reviewCount ?? 0})`, href: `/people/${profile._id}?tab=reviews`, count: shop?.reviewCount ?? 0 },
+      ].filter((item) => (item.count ?? 1) > 0 || item.key === tab)
     : [
     { key: "posts", label: "Posts", href: `/people/${profile._id}` },
         ...(profile.hasShop ? [{ key: "works", label: "Shop", href: `/people/${profile._id}?tab=works` }] : []),
@@ -138,17 +138,18 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
     <div className="mx-auto page-width px-5 pb-16 sm:px-8">
       {hiddenNote && <div className="mt-6">{hiddenNote}</div>}
       {profile.coverImage ? (
-        <section className="relative mt-8 h-44 overflow-hidden bg-mat sm:h-60">
+        <section className="relative mt-4 h-32 overflow-hidden bg-mat sm:mt-8 sm:h-60">
           <Image src={profile.coverImage} alt="" fill priority sizes="100vw" className="object-cover opacity-85 saturate-75" />
           <div className="absolute inset-0 bg-gradient-to-t from-background/70 to-transparent" />
         </section>
       ) : (
-        <div className="mt-8 h-24 border-b bg-soft/60" aria-hidden />
+        <div className="mt-4 h-20 border-b bg-soft/60 sm:mt-8 sm:h-24" aria-hidden />
       )}
 
-      <section className="relative -mt-14 grid gap-10 pb-12 lg:grid-cols-[1fr_1.2fr]">
-        <div className="flex flex-col gap-5">
-          <span className="w-fit rounded-full border-4 border-background">
+      {/* On phones both columns flatten into one list so Follow and Message sit right under the stats, before the long bio. */}
+      <section className="relative -mt-12 grid gap-4 pb-10 sm:-mt-14 sm:gap-5 sm:pb-12 lg:grid-cols-[1fr_1.2fr] lg:gap-10">
+        <div className="flex flex-col gap-5 max-lg:contents">
+          <span className="w-fit rounded-full border-4 border-background max-sm:[&>span]:size-[88px]! max-sm:[&>span]:text-2xl!">
             <Avatar name={profile.name} image={profile.image} size={120} />
           </span>
           <div>
@@ -185,8 +186,8 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
             </p>
           )}
         </div>
-        <div className="flex flex-col gap-5 self-end lg:mt-20 lg:pb-2">
-          <div>
+        <div className="flex flex-col gap-5 self-end max-lg:contents lg:mt-20 lg:pb-2">
+          <div className="max-lg:order-2 max-lg:mt-2">
             <h2 className="eyebrow font-sans text-xs font-semibold text-muted-foreground">About the artist</h2>
             <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">{profile.bio ?? (profile.isYou ? "Add a few lines about your work in Edit profile." : `${profile.name} has not written about their work yet.`)}</p>
             {profile.commissions && (
@@ -198,7 +199,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
               </p>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4 max-lg:order-1">
             {actions ?? (!profile.blockedByYou && <FollowButton userId={profile._id} following={profile.following} name={profile.name} />)}
             {!actions && !profile.isYou && !profile.blockedByYou && <MessageButton userId={profile._id} />}
             {!actions && !profile.isYou && !profile.blockedByYou && profile.commissions && <CommissionButton userId={profile._id} name={profile.name} note={profile.commissions.note} />}
@@ -211,7 +212,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
             {!profile.isYou && <BlockButton userId={profile._id} name={profile.name} blocked={Boolean(profile.blockedByYou)} />}
           </div>
           {profile.studios?.map((studio) => (
-            <Link key={studio._id} href={`/artists/${studio._id}`} className="group flex items-center gap-4 border bg-card p-4 transition-colors hover:border-primary/50">
+            <Link key={studio._id} href={`/artists/${studio._id}`} className="group flex items-center gap-4 border bg-card p-4 transition-colors hover:border-primary/50 max-lg:order-3">
               <Store className="size-5 shrink-0 text-primary" aria-hidden />
               <span className="min-w-0 flex-1 text-sm text-muted-foreground">
                 <span className="block font-semibold text-foreground">{studio.owner ? `Runs ${studio.name}` : `${studio.roleName} at ${studio.name}`}</span>
@@ -223,11 +224,11 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
         </div>
       </section>
 
-      <div className="pb-12">
+      <div className="pb-10 sm:pb-12">
         <ProfileExtras id={profile._id} credits={profile.credits} />
       </div>
 
-      <nav aria-label="Profile sections" className="flex gap-7 border-b">
+      <nav aria-label="Profile sections" className="flex gap-5 overflow-x-auto whitespace-nowrap border-b sm:gap-7">
         {tabs.map((item) => (
           <Link
             key={item.key}
@@ -240,7 +241,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
         ))}
       </nav>
 
-      <section className="py-12">
+      <section className="py-8 sm:py-12">
         {active === "posts" ? (
           <ProfilePosts authorId={profile._id} as="self" emptyText={`${profile.name} has not shared anything yet.`} />
         ) : ownShop ? (
