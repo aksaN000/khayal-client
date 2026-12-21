@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Info, LayoutDashboard, LogOut, Mail, MessageCircle, Package, Palette, Settings, Store, UserRound, Users } from "lucide-react";
+import { Building2, LayoutDashboard, LogOut, Package, Settings, Store, UserRound, Users } from "lucide-react";
 import { personalLabel } from "@/components/dashboard/nav";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -10,7 +10,6 @@ import { unreadFor, useUnreadCounts } from "@/lib/messages";
 import { canIn, type MyStudio, useMyStudios } from "@/lib/studio";
 import { dashboardPath, type SessionUser } from "@/lib/types";
 import { cn, initials } from "@/lib/utils";
-import { inboxFor } from "@/lib/workspace";
 import IdentityChoices from "./IdentityChoices";
 
 type User = SessionUser & { makesArt?: boolean | null; artistVerified?: boolean | null };
@@ -23,7 +22,9 @@ function studioSummary(studio: MyStudio) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-// tab: the same menu, opened from the phone's bottom bar ("You") instead of the header picture
+// tab: the same menu, opened from the phone's bottom bar ("You") instead of the header picture.
+// This menu is about you: who you act as, your pages and your account. Messages live in the header and the bottom bar,
+// and the theme, About and Contact in the site menu and the footer, so none of them repeat here.
 export default function AccountMenu({ user, onLogout, tab = false }: { user: User; onLogout: () => void; tab?: boolean }) {
   const counts = useUnreadCounts();
   const admin = user.role === "admin";
@@ -90,7 +91,6 @@ export default function AccountMenu({ user, onLogout, tab = false }: { user: Use
           {studio ? (
             <MenuSection title="The studio">
               <MenuLink href={`/artists/${studio._id}`} icon={Store} title="Studio page" text="How others see the studio" />
-              {answers && <MenuLink href={inboxFor(studio._id)} icon={MessageCircle} title="Inbox" text="Messages to the studio" badge={unread} />}
               <MenuLink href={base} icon={LayoutDashboard} title="Studio dashboard" text={studioSummary(studio)} />
               {canIn(studio, "team") && <MenuLink href={`${base}/team`} icon={Users} title="Team" text="People and roles" />}
               {canIn(studio, "settings") && <MenuLink href={`${base}/settings`} icon={Settings} title="Studio settings" text="Name, story, logo and cover" />}
@@ -98,7 +98,6 @@ export default function AccountMenu({ user, onLogout, tab = false }: { user: Use
           ) : (
             <MenuSection title="You">
               {!admin && <MenuLink href={`/people/${user.id}`} icon={UserRound} title="My profile" text="How others see you" />}
-              {!admin && <MenuLink href="/messages" icon={MessageCircle} title="Messages" text="Conversations with artists and collectors" badge={unread} />}
               <MenuLink href={home} icon={LayoutDashboard} title="Dashboard" text={admin ? "Run Khayal" : user.role === "seller" ? "Your works, sales and settings" : "Your purchases, saved works and settings"} />
               {!admin && <MenuLink href="/dashboard/user/orders" icon={Package} title="My purchases" text="Works you collected" />}
             </MenuSection>
@@ -107,12 +106,9 @@ export default function AccountMenu({ user, onLogout, tab = false }: { user: Use
           {studios && studios.length === 0 && !admin && <MenuLink href="/dashboard/studios" icon={Building2} title="Studios" text="Open a studio or answer an invitation" />}
         </div>
         <DropdownMenuSeparator />
-        <div className="grid grid-cols-2 gap-x-1 py-1">
+        <div className="py-1">
           {/* always your own settings; the studio's are listed with the studio above */}
-          <MenuLink href={admin ? "/dashboard/admin/settings" : `${home}/settings`} icon={Settings} title="Settings" />
-          {!admin && <MenuLink href={`${home}/settings#appearance`} icon={Palette} title="Theme" />}
-          <MenuLink href="/about" icon={Info} title="About Khayal" />
-          <MenuLink href="/contact" icon={Mail} title="Contact" />
+          <MenuLink href={admin ? "/dashboard/admin/settings" : `${home}/settings`} icon={Settings} title="Settings" text="Account, privacy, notifications and theme" />
         </div>
         <DropdownMenuSeparator />
         <MenuAction onSelect={onLogout} icon={LogOut} title="Log out" className="mt-1" />
