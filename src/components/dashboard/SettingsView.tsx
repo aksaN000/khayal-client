@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   Bell,
   Download,
@@ -34,6 +35,7 @@ import { authClient } from "@/lib/auth-client";
 import { clearClientSession } from "@/lib/client-session";
 import type { PersonCard } from "@/lib/community";
 import { THEMES } from "@/lib/themes";
+import { isDemoEmail } from "@/lib/auth-errors";
 import { authedFetch, sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 import Audience, { type Rule } from "./Audience";
@@ -378,11 +380,16 @@ export default function SettingsView({
           title="Account"
           text={`Signed in as ${me.email}.`}
         >
-          <PasswordForm />
+          {isDemoEmail(me.email) ? (
+            <DemoNote />
+          ) : (
+            <PasswordForm />
+          )}
           <div className="flex flex-wrap gap-3 border-t pt-5">
             <Button
               variant="outline"
               className="rounded-full"
+              disabled={isDemoEmail(me.email)}
               onClick={async () => {
                 const result = await authClient.revokeOtherSessions();
                 if (result.error)
@@ -421,7 +428,7 @@ export default function SettingsView({
           title="Close account"
           text="Closing your account removes it for good. It cannot be undone."
         >
-          <CloseAccount shopOwner={shopOwner} />
+          {isDemoEmail(me.email) ? <DemoNote /> : <CloseAccount shopOwner={shopOwner} />}
         </Section>
       </div>
 
@@ -568,6 +575,19 @@ function BlockedList() {
         />
       ))}
     </div>
+  );
+}
+
+// Shared demo accounts are used by every visitor, so nobody can lock the others out of them.
+function DemoNote() {
+  return (
+    <p className="rounded-xl border bg-soft px-4 py-3 text-sm text-muted-foreground">
+      Not available on demo accounts. This one is shared by every visitor, so its password, sign-ins and the account itself stay as they are.{" "}
+      <Link href="/register" className="font-medium text-foreground underline underline-offset-4">
+        Create your own account
+      </Link>{" "}
+      to try these.
+    </p>
   );
 }
 

@@ -16,7 +16,7 @@ export function connectAuthDb() {
 }
 
 const DEMO_EMAILS = new Set<string>(Object.values(DEMO_ACCOUNTS).map((account) => account.email));
-const SHARED_LOCKED = new Set(["/change-password", "/change-email", "/delete-user", "/set-password"]);
+const SHARED_LOCKED = new Set(["/change-password", "/change-email", "/delete-user", "/set-password", "/revoke-other-sessions", "/revoke-sessions"]);
 
 const googleReady = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
