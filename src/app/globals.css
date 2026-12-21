@@ -453,8 +453,24 @@
   html[data-tabbar] {
     --tabbar: calc(4rem + env(safe-area-inset-bottom));
   }
-  html[data-tabbar] body {
-    padding-bottom: var(--tabbar);
+  /* the page ends above the bottom bar, with room for the last items to scroll clear of the floating buttons;
+     full-height views (the inbox) fit the screen exactly instead */
+  html body {
+    padding-bottom: calc(var(--tabbar, 0px) + 4.5rem);
+  }
+  html body:has([data-full-height]) {
+    padding-bottom: var(--tabbar, 0px);
+  }
+  /* the floating buttons step aside while you scroll down (ScrollDirection marks it) */
+  .float-away {
+    transition:
+      translate 0.3s ease,
+      opacity 0.3s ease;
+  }
+  html[data-scroll="down"] .float-away {
+    translate: 0 calc(100% + 2rem);
+    opacity: 0;
+    pointer-events: none;
   }
   html[data-tabbar] .with-tabbar-hidden {
     display: none;
@@ -504,5 +520,20 @@
   .bg-mat:is(.p-10, .p-12),
   .border-dashed.p-12 {
     padding: 2rem 1.25rem;
+  }
+}
+
+/* Small text actions (post actions, footer links, breadcrumbs; touch-hits does it for everything inside) keep their look but get a finger-sized
+   hit area on touch screens: an invisible margin around them that still belongs to the link or button. */
+@media (pointer: coarse) {
+  .touch-hit,
+  .touch-hits :is(a, button):not([role="menuitem"]) {
+    position: relative;
+  }
+  .touch-hit::after,
+  .touch-hits :is(a, button):not([role="menuitem"])::after {
+    content: "";
+    position: absolute;
+    inset: -10px -6px;
   }
 }

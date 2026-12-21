@@ -51,6 +51,7 @@ export default function MessagesView({ conversationId, personId, workId, embedde
         </p>
       )}
       <div
+        data-full-height={embedded ? undefined : ""}
         className={cn(
           "grid grid-cols-1 border bg-card md:grid-cols-[340px_1fr]",
           embedded

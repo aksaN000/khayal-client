@@ -151,7 +151,7 @@ export default function DashboardShell({
       <SidebarInset className="min-w-0 bg-background">
         <div className="flex h-12 items-center gap-2 border-b px-4 sm:px-6 xl:px-10">
           <MenuToggle />
-          <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
+          <nav aria-label="Breadcrumb" className="touch-hits flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
             <Link href={nav.groups[0].items[0].href} className="shrink-0 hover:text-foreground">
               {studioId ? nav.title : `${nav.title} dashboard`}
             </Link>

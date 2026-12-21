@@ -116,7 +116,7 @@ export default function DemoTour() {
   // beside the dashboard's sidebar rather than over it
   // and out of the way of the message box on a phone
   const writing = pathname.startsWith("/messages") || pathname.endsWith("/inbox");
-  const place = cn("fixed bottom-[calc(max(1.25rem,env(safe-area-inset-bottom))+var(--tabbar,0px))] left-5 z-40 print:hidden", pathname.startsWith("/dashboard") && "md:left-[calc(15.5rem+1.25rem)]", writing && "max-md:hidden");
+  const place = cn("float-away fixed bottom-[calc(max(1.25rem,env(safe-area-inset-bottom))+var(--tabbar,0px))] left-5 z-40 print:hidden", pathname.startsWith("/dashboard") && "md:left-[calc(15.5rem+1.25rem)]", writing && "max-md:hidden");
 
   if (!state.open)
     return (

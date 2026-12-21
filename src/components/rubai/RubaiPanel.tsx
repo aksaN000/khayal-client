@@ -78,7 +78,7 @@ export default function RubaiPanel() {
       <SheetTrigger
         aria-label="Ask Rubai"
         className={cn(
-          "fixed bottom-[calc(max(1.25rem,env(safe-area-inset-bottom))+var(--tabbar,0px))] right-5 z-40 flex size-12 items-center justify-center gap-2 rounded-full border bg-card text-foreground shadow-lg shadow-foreground/10 transition-transform hover:-translate-y-0.5 sm:h-12 sm:w-auto sm:px-5 print:hidden",
+          "float-away fixed bottom-[calc(max(1.25rem,env(safe-area-inset-bottom))+var(--tabbar,0px))] right-5 z-40 flex size-12 items-center justify-center gap-2 rounded-full border bg-card text-foreground shadow-lg shadow-foreground/10 transition-transform hover:-translate-y-0.5 sm:h-12 sm:w-auto sm:px-5 print:hidden",
           docked && "lg:size-12 lg:px-0",
         )}
       >

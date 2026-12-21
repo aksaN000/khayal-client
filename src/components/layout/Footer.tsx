@@ -72,7 +72,7 @@ export default async function Footer() {
         </div>
 
         {COLUMNS.map((column) => (
-          <nav key={column.title} aria-label={column.title} className="flex flex-col gap-2.5 text-sm text-muted-foreground">
+          <nav key={column.title} aria-label={column.title} className="touch-hits flex flex-col gap-3 text-sm text-muted-foreground">
             <span className="font-semibold text-foreground">{column.title}</span>
             {column.links.map((link) => (
               <Link key={link.href} href={link.href} className="w-fit transition-colors hover:text-foreground">

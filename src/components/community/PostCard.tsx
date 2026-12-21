@@ -219,7 +219,7 @@ export default function PostCard({ post: initial, onDeleted, onPinned, expanded 
         </Link>
       )}
 
-      <div className="flex items-center gap-4 sm:gap-6">
+      <div className="touch-hits flex items-center gap-4 sm:gap-6">
         <AppreciateButton targetType="post" targetId={post._id} count={post.appreciationCount} appreciated={Boolean(post.appreciated)} />
         <button type="button" onClick={() => setShowComments(!showComments)} aria-expanded={showComments} aria-label={count > 0 ? `${count} comments` : "Comment"} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
           <MessageCircle className="size-5" aria-hidden /> {count > 0 ? count : "Comment"}
