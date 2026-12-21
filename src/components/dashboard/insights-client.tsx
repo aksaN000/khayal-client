@@ -10,7 +10,7 @@ export function InfoTip({ text }: { text: string }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <button type="button" className="text-muted-foreground hover:text-foreground" aria-label={`How this is calculated: ${text}`}>
+        <button type="button" className="-m-1.5 p-1.5 text-muted-foreground hover:text-foreground" aria-label={`How this is calculated: ${text}`}>
           <Info className="size-3.5" />
         </button>
       </TooltipTrigger>

@@ -57,7 +57,10 @@ export function KpiCard({
     <div className={cn("flex h-full min-w-0 flex-col gap-3 overflow-hidden border bg-card p-5", href && "transition-colors group-hover:border-primary/50")}>
       <div className="flex items-center justify-between gap-3">
         <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-          {label} <InfoTip text={info} />
+          {label}
+          <span className="relative z-10">
+            <InfoTip text={info} />
+          </span>
         </span>
         <Icon className="size-4.5 text-primary" aria-hidden />
       </div>
@@ -69,10 +72,12 @@ export function KpiCard({
     </div>
   );
   if (!href) return body;
+  // the link covers the card from beside it rather than wrapping it, so the info button inside stays its own control
   return (
-    <Link href={href} className="group block outline-none focus-visible:ring-2 focus-visible:ring-ring">
+    <div className="group relative h-full">
       {body}
-    </Link>
+      <Link href={href} aria-label={`${label}: ${value}. Open the list`} className="absolute inset-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" />
+    </div>
   );
 }
 
