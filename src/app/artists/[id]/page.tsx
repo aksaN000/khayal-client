@@ -54,14 +54,15 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
 
   return (
     <div className="mx-auto page-width px-5 pb-10 sm:px-8">
-      <section className="relative mt-8 h-56 overflow-hidden bg-mat sm:h-72">
+      <section className="relative mt-4 h-36 overflow-hidden bg-mat sm:mt-8 sm:h-72">
         {cover && <Image src={cover} alt="" fill priority sizes="100vw" className="object-cover opacity-80 blur-[2px] saturate-75" />}
         <div className="absolute inset-0 bg-gradient-to-t from-background/70 to-transparent" />
       </section>
 
-      <section className="relative -mt-16 grid gap-10 pb-14 lg:grid-cols-[1fr_1.2fr]">
-        <div className="flex flex-col gap-5">
-          <span className="relative flex size-32 items-center justify-center overflow-hidden rounded-full border-4 border-background bg-soft text-3xl font-semibold">
+      {/* On phones both columns flatten into one list so Follow and Message sit right under the numbers, before the long text. */}
+      <section className="relative -mt-12 grid gap-4 pb-10 sm:-mt-16 sm:gap-5 sm:pb-14 lg:grid-cols-[1fr_1.2fr] lg:gap-10">
+        <div className="flex flex-col gap-5 max-lg:contents">
+          <span className="relative flex size-[88px] items-center justify-center overflow-hidden rounded-full border-4 border-background bg-soft text-2xl font-semibold sm:size-32 sm:text-3xl">
             {artist.image ? <Image src={artist.image} alt="" fill sizes="128px" className="object-cover" /> : initials(name)}
           </span>
           <div>
@@ -77,7 +78,7 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
 
             </p>
           </div>
-          <div className="flex flex-wrap gap-x-10 gap-y-4">
+          <div className="flex flex-wrap gap-x-6 gap-y-3 sm:gap-x-10 sm:gap-y-4 max-sm:[&_.font-display]:text-2xl">
             <div>
               <span className="block text-sm text-muted-foreground">Works</span>
               <span className="block font-display text-3xl">{artist.availableCount}</span>
@@ -104,11 +105,17 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
             </div>
           </div>
         </div>
-        <div className="self-end lg:pb-2">
-          <h2 className="eyebrow font-sans text-xs font-semibold text-muted-foreground">About the studio</h2>
-          <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">{artist.businessDescription ?? artist.bio ?? "This studio has not written about itself yet."}</p>
-          {artist.team && artist.team.length > 0 && <StudioPeople team={artist.team} studioName={name} />}
-          <div className="mt-5 flex flex-wrap items-center gap-4">
+        <div className="self-end max-lg:contents lg:mt-20 lg:pb-2">
+          <div className="max-lg:order-2 max-lg:mt-2">
+            <h2 className="eyebrow font-sans text-xs font-semibold text-muted-foreground">About the studio</h2>
+            <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">{artist.businessDescription ?? artist.bio ?? "This studio has not written about itself yet."}</p>
+          </div>
+          {artist.team && artist.team.length > 0 && (
+            <div className="max-lg:order-3">
+              <StudioPeople team={artist.team} studioName={name} />
+            </div>
+          )}
+          <div className="flex flex-wrap items-center gap-4 max-lg:order-1 lg:mt-5">
             <NotForMembers studioId={artist._id}>
               <FollowButton userId={artist._id} following={profile?.following ?? false} name={name} />
               {!profile?.blockedByYou && <MessageButton userId={artist._id} />}
@@ -121,19 +128,20 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
             </NotForMembers>
           </div>
           {artist.portfolioUrl && (
-            <a href={artist.portfolioUrl} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm font-semibold text-primary underline-offset-4 hover:underline">
+            <a href={artist.portfolioUrl} target="_blank" rel="noreferrer" className="mt-3 inline-block w-fit text-sm font-semibold text-primary underline-offset-4 hover:underline max-lg:order-3">
               Portfolio
             </a>
           )}
         </div>
       </section>
 
-      <div className="pb-12">
+      <div className="pb-10 sm:pb-12">
         <ProfileExtras id={artist._id} credits={profile?.credits} />
       </div>
 
-      <nav aria-label="Studio sections" className="flex gap-7 border-b">
-        {TABS.map((item) => (
+      <nav aria-label="Studio sections" className="flex gap-5 overflow-x-auto whitespace-nowrap border-b sm:gap-7">
+        {/* Sold out and Reviews only show once there is something in them (or when opened by link). */}
+        {TABS.filter((item) => active === item.key || (item.key === "sold" ? artist.soldCount > 0 : item.key === "reviews" ? (artist.reviewCount ?? 0) > 0 : true)).map((item) => (
           <Link
             key={item.key}
             href={item.key === "works" ? `/artists/${artist._id}` : `/artists/${artist._id}?tab=${item.key}`}
@@ -150,7 +158,7 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
       </nav>
 
       {active === "studio" ? (
-        <section className="py-12">
+        <section className="py-8 sm:py-12">
           <ProfilePosts authorId={artist._id} as="studio" emptyText={`${name} has not shared any studio posts yet.`} />
         </section>
       ) : (
