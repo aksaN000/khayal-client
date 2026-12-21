@@ -332,11 +332,19 @@ export default function OrderView({ order, side, onChange, compact }: { order: O
             <div className="flex flex-wrap gap-2">
               <PhotoLinks photos={order.problem.photos} label="photo" />
             </div>
-            {order.problem.artistReply && (
+            {order.problem.artistReply ? (
               <div className="border-l-2 pl-3">
-                <p className="text-sm text-muted-foreground">Studio, {when(order.problem.repliedAt!)}</p>
+                <p className="text-sm text-muted-foreground">
+                  {party === "studio" ? "Studio" : "Artist"}, {when(order.problem.repliedAt!)}
+                </p>
                 <p className="whitespace-pre-line text-[15px]">{order.problem.artistReply}</p>
               </div>
+            ) : (
+              !order.problem.decision && (
+                <p className="border-l-2 pl-3 text-sm text-muted-foreground">
+                  No reply from the {party} yet.{side === "admin" ? " You can wait for their side or decide without it." : ""}
+                </p>
+              )
             )}
             {order.problem.decision && (
               <div className="rounded-lg bg-soft p-3">
