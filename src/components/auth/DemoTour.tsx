@@ -10,7 +10,8 @@ import { useMyStudios } from "@/lib/studio";
 import { cn } from "@/lib/utils";
 
 type Step = { id: string; href: string; title: string; text: string };
-type TourState = { open: boolean; hidden: boolean; done: string[] };
+// at: the page the card was opened on; it folds once you are somewhere else
+type TourState = { open: boolean; hidden: boolean; done: string[]; at?: string };
 
 const KEY = "khayal-tour";
 // open on a computer, folded on a phone where it would cover the page
@@ -95,10 +96,19 @@ export default function DemoTour() {
   const steps = demo && email ? stepsFor(email, studios?.[0]?._id ?? null) : [];
   const reached = steps.find((step) => pathname === pathOf(step.href));
 
-  // visiting a step's page ticks it off; following a step folds the card so the page is clear
+  // visiting a step's page ticks it off
   useEffect(() => {
     if (email && reached && state && !state.done.includes(reached.id)) write(email, { done: [...state.done, reached.id] });
   }, [email, reached, state]);
+
+  // the open card greets you where you are; once you move to another page it folds, so the page is clear
+  const isOpen = Boolean(state?.open && !state.hidden);
+  const openedAt = state?.at;
+  useEffect(() => {
+    if (!email || !isOpen || HIDDEN_ON.some((pattern) => pattern.test(pathname))) return;
+    if (!openedAt) write(email, { at: pathname });
+    else if (openedAt !== pathname) write(email, { open: false, at: undefined });
+  }, [email, isOpen, openedAt, pathname]);
 
   if (!demo || !email || !state || state.hidden || HIDDEN_ON.some((pattern) => pattern.test(pathname))) return null;
   const done = steps.filter((step) => state.done.includes(step.id)).length;
@@ -111,7 +121,7 @@ export default function DemoTour() {
   if (!state.open)
     return (
       <div className={cn(place, "flex items-center rounded-full border bg-card shadow-lg shadow-foreground/10")}>
-        <button type="button" onClick={() => write(email, { open: true })} aria-label={`Things to try, ${done} of ${steps.length} done`} className="flex h-11 items-center gap-2 pl-3.5 pr-1.5 text-sm font-semibold sm:h-12 sm:pl-4 sm:pr-2">
+        <button type="button" onClick={() => write(email, { open: true, at: pathname })} aria-expanded={false} aria-label={`Things to try, ${done} of ${steps.length} done`} className="flex h-11 items-center gap-2 pl-3.5 pr-1.5 text-sm font-semibold sm:h-12 sm:pl-4 sm:pr-2">
           <Compass className="size-4 text-primary" aria-hidden /> <span className="hidden sm:inline">Things to try</span>
           <span className="text-xs font-normal text-muted-foreground">
             {done}
@@ -134,7 +144,7 @@ export default function DemoTour() {
           <p className="font-semibold">Things to try as {first}</p>
           <p className="text-xs text-muted-foreground">A shared demo account. Everything goes back to how it was each night.</p>
         </div>
-        <button type="button" onClick={() => write(email, { open: false })} className="-m-1 flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-soft hover:text-foreground" aria-label="Fold the tour away">
+        <button type="button" onClick={() => write(email, { open: false })} aria-expanded className="-m-1 flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-soft hover:text-foreground" aria-label="Fold the tour away">
           <ChevronDown className="size-4" />
         </button>
       </div>
