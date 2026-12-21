@@ -147,8 +147,12 @@ export default function DashboardShell({
             </Link>
             {current && current.href !== nav.groups[0].items[0].href && (
               <>
-                <ChevronRight className="size-3.5 shrink-0" aria-hidden />
-                <span className="shrink-0">{current.group}</span>
+                {current.group !== current.label && (
+                  <>
+                    <ChevronRight className="size-3.5 shrink-0" aria-hidden />
+                    <span className="shrink-0">{current.group}</span>
+                  </>
+                )}
                 <ChevronRight className="size-3.5 shrink-0" aria-hidden />
                 <span className="truncate text-foreground">{current.label}</span>
               </>

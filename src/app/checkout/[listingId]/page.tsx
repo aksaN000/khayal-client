@@ -6,7 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import CheckoutForm from "@/components/orders/CheckoutForm";
 import { ApiError, apiFetch } from "@/lib/api";
-import { artistOf, type Listing, sizeLabel, taka, thumbOf } from "@/lib/listing";
+import { bylineOf, type Listing, sizeLabel, taka, thumbOf } from "@/lib/listing";
 import type { PaymentMethod, ShippingAddress } from "@/lib/order";
 import { currentUser } from "@/lib/require-role";
 import { serverFetch } from "@/lib/server-api";
@@ -80,7 +80,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ listi
             <div>
               <p className="font-display text-2xl italic leading-snug">{listing.title}</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                {listing.original ? `After ${artistOf(listing)} · ` : ""}
+                {listing.original ? `${bylineOf(listing)} · ` : ""}
                 {studio}
               </p>
               <p className="mt-1 text-sm text-muted-foreground">

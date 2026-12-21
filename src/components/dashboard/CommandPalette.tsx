@@ -25,7 +25,19 @@ export default function CommandPalette({ groups, open, onOpenChange }: { groups:
       ...SITE.map((item) => ({ ...item, section: "Site" })),
     ];
     const q = query.trim().toLowerCase();
-    return q ? all.filter((entry) => `${entry.label} ${entry.description} ${entry.section}`.toLowerCase().includes(q)) : all;
+    if (!q) return all;
+    // a page whose name starts with the words comes first, then one whose name has them, then one whose description does
+    const score = (entry: (typeof all)[number]) => {
+      const label = entry.label.toLowerCase();
+      if (label.startsWith(q)) return 0;
+      if (label.includes(q)) return 1;
+      return `${entry.description} ${entry.section}`.toLowerCase().includes(q) ? 2 : 3;
+    };
+    return all
+      .map((entry, index) => ({ entry, index, rank: score(entry) }))
+      .filter((item) => item.rank < 3)
+      .sort((a, b) => a.rank - b.rank || a.index - b.index)
+      .map((item) => item.entry);
   }, [groups, query]);
 
   useEffect(() => {

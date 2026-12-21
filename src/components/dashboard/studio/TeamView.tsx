@@ -344,7 +344,9 @@ function InvitePanel({ team, reload }: { team: Team; reload: () => void }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<PersonCard[]>([]);
   const assignable = reachOf(team).assignable;
-  const [roleId, setRoleId] = useState(assignable[0]?._id ?? "");
+  // a new person starts with the fewest rights; giving more is a deliberate choice
+  const fewest = [...assignable].sort((a, b) => a.permissions.length - b.permissions.length)[0];
+  const [roleId, setRoleId] = useState(fewest?._id ?? "");
   const base = `/studios/${team.studio._id}`;
   const taken = new Set([
     ...team.members.map((m) => m.person._id),

@@ -10,6 +10,7 @@ import CommissionButton from "@/components/messages/CommissionButton";
 import MessageButton from "@/components/messages/MessageButton";
 import ProfileExtras from "@/components/artist/ProfileExtras";
 import ManageStudioLink from "@/components/dashboard/studio/ManageStudioLink";
+import NotForMembers from "@/components/dashboard/studio/NotForMembers";
 import StudioPeople from "@/components/artist/StudioPeople";
 import BlockButton from "@/components/community/BlockButton";
 import FollowLists from "@/components/community/FollowLists";
@@ -108,12 +109,16 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
           <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">{artist.businessDescription ?? artist.bio ?? "This studio has not written about itself yet."}</p>
           {artist.team && artist.team.length > 0 && <StudioPeople team={artist.team} studioName={name} />}
           <div className="mt-5 flex flex-wrap items-center gap-4">
-            <FollowButton userId={artist._id} following={profile?.following ?? false} />
-            {!profile?.blockedByYou && <MessageButton userId={artist._id} />}
-            {!profile?.blockedByYou && !profile?.isYou && profile?.commissions && <CommissionButton userId={artist._id} name={name} note={profile.commissions.note} />}
+            <NotForMembers studioId={artist._id}>
+              <FollowButton userId={artist._id} following={profile?.following ?? false} />
+              {!profile?.blockedByYou && <MessageButton userId={artist._id} />}
+              {!profile?.blockedByYou && !profile?.isYou && profile?.commissions && <CommissionButton userId={artist._id} name={name} note={profile.commissions.note} />}
+            </NotForMembers>
             <ManageStudioLink studioId={artist._id} />
-            <ReportDialog targetType="user" targetId={artist._id} ownerId={artist._id} label="Report studio" />
-            <BlockButton userId={artist._id} name={name} blocked={Boolean(profile?.blockedByYou)} />
+            <NotForMembers studioId={artist._id}>
+              <ReportDialog targetType="user" targetId={artist._id} ownerId={artist._id} label="Report studio" />
+              <BlockButton userId={artist._id} name={name} blocked={Boolean(profile?.blockedByYou)} />
+            </NotForMembers>
           </div>
           {artist.portfolioUrl && (
             <a href={artist.portfolioUrl} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm font-semibold text-primary underline-offset-4 hover:underline">

@@ -14,7 +14,7 @@ import WorkActions from "@/components/art/WorkActions";
 import AskRubaiAbout from "@/components/rubai/AskRubaiAbout";
 import RubaiSees from "@/components/rubai/RubaiSees";
 import { ApiError, apiFetch } from "@/lib/api";
-import { artistOf, bylineOf, CONDITION_LABEL, type Listing, type Page, sizeLabel, taka, availabilityLabel, sellerKind } from "@/lib/listing";
+import { afterArtist, artistOf, bylineOf, CONDITION_LABEL, heldBy, type Listing, type Page, sizeLabel, taka, availabilityLabel, sellerKind } from "@/lib/listing";
 import { serverFetch } from "@/lib/server-api";
 import { initials } from "@/lib/utils";
 
@@ -138,7 +138,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           <div>
             <h1 className="text-5xl italic leading-[1.05] sm:text-6xl">{listing.title}</h1>
             <p className="mt-4 text-muted-foreground">
-              {original ? `After ${original.artist}, ${original.date}` : `${listing.year ?? ""} ${listing.medium}`} · {sizeLabel(listing)} ·{" "}
+              {original ? `${afterArtist(original.artist)}, ${original.date}` : `${listing.year ?? ""} ${listing.medium}`} · {sizeLabel(listing)} ·{" "}
               {listing.framed ? "framed, ready to hang" : "unframed"}
             </p>
             {listing.credit && (
@@ -220,7 +220,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
                 {capital(original.medium)}
               </p>
               <p className="mt-3 text-sm text-muted-foreground">
-                Held by the {original.holder}.
+                Held by {heldBy(original.holder)}.
               </p>
               {original.sourceUrl && (
                 <a

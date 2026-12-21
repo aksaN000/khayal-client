@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { StatusBadge } from "@/components/dashboard/ui";
-import { taka } from "@/lib/listing";
+import { afterArtist, taka } from "@/lib/listing";
 import { CONFIRM_WITHIN_DAYS, deadline, METHOD_LABEL, ORDER_STATUS, type Order, orderCode, type OrderSide, PAYMENT_STATUS, problemWindowOpen, SHIP_WITHIN_DAYS, when, orderPrintLabel } from "@/lib/order";
 import { sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
@@ -263,7 +263,7 @@ export default function OrderView({ order, side, onChange, compact }: { order: O
             <span className="min-w-0">
               <span className="block font-display text-xl italic leading-snug group-hover:text-primary">{order.listing.title}</span>
               <span className="block text-sm text-muted-foreground">
-                {order.listing.artist ? `After ${order.listing.artist} · ` : ""}
+                {order.listing.artist ? `${afterArtist(order.listing.artist)} · ` : ""}
                 {studio}
               </span>
               <span className="block text-sm text-muted-foreground">{orderPrintLabel(order.listing)}</span>
@@ -297,7 +297,10 @@ export default function OrderView({ order, side, onChange, compact }: { order: O
               <p>
                 {order.shippingAddress.name}, {order.shippingAddress.phone}
                 <br />
-                {order.shippingAddress.address}, {order.shippingAddress.city}
+                {/* many people end the address with the city already, so it is not written twice */}
+                {order.shippingAddress.address.trim().toLowerCase().endsWith(order.shippingAddress.city.trim().toLowerCase())
+                  ? order.shippingAddress.address
+                  : `${order.shippingAddress.address}, ${order.shippingAddress.city}`}
               </p>
             )}
           </div>

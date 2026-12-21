@@ -14,7 +14,8 @@ export const passwordSchema = z
 export const registerSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(60, "Name is too long"),
   email: z.email("Enter a valid email address"),
-  photoURL: z.url("Add a profile photo or paste a link to one"),
+  // a photo can come later from My profile, where the getting-started list asks for it
+  photoURL: z.union([z.literal(""), z.url("Paste a full link to the photo, or upload one")]),
   password: passwordSchema,
   accountType: z.enum(["user", "seller"]),
 });

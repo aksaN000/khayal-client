@@ -25,7 +25,8 @@ function Delta({ current, previous, range }: { current: number; previous: number
   if (previous === 0 && current === 0) return <span className="text-xs text-muted-foreground">No change</span>;
   if (previous === 0) return <span className="text-xs font-medium text-success">New this period</span>;
   const pct = Math.round(((current - previous) / previous) * 100);
-  const up = pct >= 0;
+  if (pct === 0) return <span className="text-xs text-muted-foreground">Same as the previous {RANGE_LABEL[range]?.replace("last ", "")}</span>;
+  const up = pct > 0;
   const Icon = up ? ArrowUpRight : ArrowDownRight;
   return (
     <span className={cn("flex items-center gap-1 text-xs font-medium", up ? "text-success" : "text-destructive")}>

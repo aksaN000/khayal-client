@@ -98,9 +98,16 @@ export function artistOf(listing: Pick<Listing, "original" | "seller">) {
 // How a work is credited wherever it appears in a list: a print of an old work says whose original it follows.
 export function bylineOf(listing: Pick<Listing, "original" | "seller">) {
   if (!listing.original) return listing.seller.name;
-  const artist = listing.original.artist;
+  return afterArtist(listing.original.artist);
+}
+
+// "After Sargent", or "After an unknown artist" rather than "After Unknown artist"
+export function afterArtist(artist: string) {
   return /^unknown\b/i.test(artist) ? `After an ${artist.charAt(0).toLowerCase()}${artist.slice(1)}` : `After ${artist}`;
 }
+
+// museum names that already start with "The" are not given a second one
+export const heldBy = (holder: string) => (/^the\s/i.test(holder) ? holder : `the ${holder}`);
 
 export function sizeLabel(listing: Pick<Listing, "widthCm" | "heightCm" | "depthCm">) {
   return `${listing.widthCm} × ${listing.heightCm}${listing.depthCm ? ` × ${listing.depthCm}` : ""} cm`;

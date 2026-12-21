@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ago, authorLabel, type FeedWork, kindLabel, type Post, profileHref } from "@/lib/community";
-import { taka, availabilityLabel, typeLabel } from "@/lib/listing";
+import { afterArtist, taka, availabilityLabel, typeLabel } from "@/lib/listing";
 import { canIn, useMyStudios } from "@/lib/studio";
 import { sendJson } from "@/lib/use-api";
 import { cn, initials } from "@/lib/utils";
@@ -298,7 +298,7 @@ export function WorkFeedCard({ work }: { work: FeedWork }) {
         <span className="flex items-center justify-between gap-4 border-y py-3.5 text-sm text-muted-foreground">
           <span className="min-w-0">
             <span className="block truncate font-display text-xl italic text-foreground group-hover:text-primary">{work.title}</span>
-            {work.after ? `After ${work.after} · ` : ""}
+            {work.after ? `${afterArtist(work.after)} · ` : ""}
             {typeLabel(work)} · {work.size}
           </span>
           <span className="shrink-0 font-semibold text-foreground">{work.status === "sold" ? availabilityLabel(work) : `${taka(work.price)} →`}</span>

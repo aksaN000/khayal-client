@@ -11,7 +11,7 @@ import ReasonDialog from "@/components/dashboard/ReasonDialog";
 import { DetailList, DetailSheet, downloadCsv, rowProps, SortHeader, TableToolbar } from "@/components/dashboard/table";
 import { EmptyState, StatusBadge, type Tone } from "@/components/dashboard/ui";
 import Pagination from "@/components/Pagination";
-import { CONDITION_LABEL, type Listing, type ListingStatus, type Page, SORT_OPTIONS, sizeLabel, taka, thumbOf, availabilityLabel, typeLabel } from "@/lib/listing";
+import { CONDITION_LABEL, heldBy, type Listing, type ListingStatus, type Page, SORT_OPTIONS, sizeLabel, taka, thumbOf, availabilityLabel, typeLabel } from "@/lib/listing";
 import type { SiteState } from "@/lib/site";
 import { useApiData } from "@/lib/use-api-data";
 import { sendJson } from "@/lib/use-api";
@@ -295,7 +295,7 @@ export default function AdminWorks() {
             />
             {open.original && (
               <p className="text-sm text-muted-foreground">
-                After an original by <span className="text-foreground">{open.original.artist}</span>, {open.original.date}, held by the {open.original.holder} ({open.original.license}).
+                After an original by <span className="text-foreground">{open.original.artist}</span>, {open.original.date}, held by {heldBy(open.original.holder)} ({open.original.license}).
               </p>
             )}
             <p className="text-sm leading-relaxed text-muted-foreground">{open.description}</p>

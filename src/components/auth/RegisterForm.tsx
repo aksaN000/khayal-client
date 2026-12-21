@@ -48,7 +48,7 @@ export default function RegisterForm() {
   const accountType = form.watch("accountType");
 
   const onSubmit = async ({ name, email, photoURL, password, accountType }: Values) => {
-    const { error } = await signUp.email({ name, email, password, image: photoURL, accountType });
+    const { error } = await signUp.email({ name, email, password, image: photoURL || undefined, accountType });
     if (error) {
       toast.error(authErrorMessage(error, "Could not create your account. Please try again."));
       return;
@@ -102,7 +102,7 @@ export default function RegisterForm() {
           )}
           <TextField control={form.control} name="name" label="Full name" placeholder="e.g. Nusrat Jahan" autoComplete="name" />
           <TextField control={form.control} name="email" label="Email" type="email" placeholder="you@example.com" autoComplete="email" />
-          <ImageField control={form.control} name="photoURL" label="Profile photo" round description="Upload a photo or paste a link to one" />
+          <ImageField control={form.control} name="photoURL" label="Profile photo (optional)" round description="Add one now, or later from My profile" />
           <TextField
             control={form.control}
             name="password"
