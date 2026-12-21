@@ -10,7 +10,14 @@ export default async function StudioTeamPage({ params }: PageProps<"/dashboard/s
   const studio = await studioProfile(id);
   return (
     <div className="flex flex-col gap-8">
-      <PageTitle title="Team" description={`The people behind ${studio.name}, what each of them can do, and who you have invited.`} />
+      <PageTitle
+        title="Team"
+        description={
+          studio.me.permissions.includes("team")
+            ? `The people behind ${studio.name}, what each of them can do, and who you have invited.`
+            : `The people behind ${studio.name} and what each of them can do.`
+        }
+      />
       <TeamView studioId={id} />
     </div>
   );

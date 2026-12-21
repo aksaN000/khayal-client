@@ -345,7 +345,9 @@ function InvitePanel({ team, reload }: { team: Team; reload: () => void }) {
   const [results, setResults] = useState<PersonCard[]>([]);
   const assignable = reachOf(team).assignable;
   // a new person starts with the fewest rights; giving more is a deliberate choice
-  const fewest = [...assignable].sort((a, b) => a.permissions.length - b.permissions.length)[0];
+  const fewest = [...assignable].sort(
+    (a, b) => a.permissions.length - b.permissions.length,
+  )[0];
   const [roleId, setRoleId] = useState(fewest?._id ?? "");
   const base = `/studios/${team.studio._id}`;
   const taken = new Set([
@@ -515,165 +517,197 @@ function RolesPanel({
   const base = `/studios/${team.studio._id}/roles`;
 
   return (
-    <Panel title="Roles" className="self-start">
-      <div className="p-5">
-        <p className="text-sm text-muted-foreground">
-          Name roles the way your studio works, and choose what each can do. The
-          owner can always do everything.
-        </p>
-        <div className="mt-4 flex flex-col gap-4">
-          {team.roles.map((role) => {
-            const editable = reachOf(team).edits(role);
-            return (
-              <div key={role._id} className="border p-4">
-                <div className="flex items-center gap-2">
-                  {editable ? (
-                    <Input
-                      defaultValue={role.name}
-                      aria-label="Role name"
-                      className="h-9 font-semibold"
-                      onBlur={(event) => {
-                        const value = event.target.value.trim();
-                        if (value && value !== role.name)
-                          run(
-                            () =>
-                              sendJson(`${base}/${role._id}`, "PATCH", {
-                                name: value,
-                              }),
-                            "Role renamed",
-                            reload,
-                          );
-                      }}
-                    />
-                  ) : (
-                    <p className="font-semibold">{role.name}</p>
-                  )}
-                  <span className="shrink-0 text-xs text-muted-foreground">
-                    {role.members} {role.members === 1 ? "person" : "people"}
-                  </span>
-                  {editable && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Delete the ${role.name} role`}
-                      onClick={() =>
-                        confirm({
-                          title: `Delete the ${role.name} role?`,
-                          text: role.members
-                            ? `${role.members} ${role.members === 1 ? "person keeps" : "people keep"} their place in the studio with no role until you give them one.`
-                            : "No one has this role.",
-                          label: "Delete role",
-                          action: () =>
-                            run(
-                              () => sendJson(`${base}/${role._id}`, "DELETE"),
-                              "Role deleted",
-                              reload,
-                            ),
-                        })
-                      }
-                    >
-                      <Trash2 className="size-4" />
-                    </Button>
-                  )}
-                </div>
-                <ul className="mt-3 flex flex-col gap-2">
-                  {STUDIO_PERMISSIONS.map((permission) => {
-                    const on = role.permissions.includes(permission);
-                    return (
-                      <li
-                        key={permission}
-                        className="flex items-start justify-between gap-3"
-                      >
-                        <span className="text-sm">
-                          {PERMISSION_INFO[permission].label}
-                          <span className="block text-xs text-muted-foreground">
-                            {PERMISSION_INFO[permission].text}
-                          </span>
-                        </span>
-                        <Switch
-                          checked={on}
-                          disabled={!editable}
-                          aria-label={`${role.name}: ${PERMISSION_INFO[permission].label}`}
-                          onCheckedChange={(value) =>
+    // without the team right there is nothing to change here, so the roles read as a plain list rather than locked switches
+    !canTeam ? (
+      <Panel title="Roles" className="self-start">
+        <div className="flex flex-col gap-4 p-5">
+          <p className="text-sm text-muted-foreground">
+            What each role in the studio can do. The owner can always do
+            everything.
+          </p>
+          {team.roles.map((role) => (
+            <div
+              key={role._id}
+              className="border-b pb-3 last:border-0 last:pb-0"
+            >
+              <p className="flex items-baseline justify-between gap-3 font-semibold">
+                {role.name}
+                <span className="shrink-0 text-xs font-normal text-muted-foreground">
+                  {role.members} {role.members === 1 ? "person" : "people"}
+                </span>
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {role.permissions.length
+                  ? role.permissions
+                      .map((permission) => PERMISSION_INFO[permission].label)
+                      .join(", ")
+                  : "No rights yet"}
+              </p>
+            </div>
+          ))}
+        </div>
+      </Panel>
+    ) : (
+      <Panel title="Roles" className="self-start">
+        <div className="p-5">
+          <p className="text-sm text-muted-foreground">
+            Name roles the way your studio works, and choose what each can do.
+            The owner can always do everything.
+          </p>
+          <div className="mt-4 flex flex-col gap-4">
+            {team.roles.map((role) => {
+              const editable = reachOf(team).edits(role);
+              return (
+                <div key={role._id} className="border p-4">
+                  <div className="flex items-center gap-2">
+                    {editable ? (
+                      <Input
+                        defaultValue={role.name}
+                        aria-label="Role name"
+                        className="h-9 font-semibold"
+                        onBlur={(event) => {
+                          const value = event.target.value.trim();
+                          if (value && value !== role.name)
                             run(
                               () =>
                                 sendJson(`${base}/${role._id}`, "PATCH", {
-                                  permissions: value
-                                    ? [...role.permissions, permission]
-                                    : role.permissions.filter(
-                                        (p) => p !== permission,
-                                      ),
+                                  name: value,
                                 }),
-                              "Role saved",
+                              "Role renamed",
                               reload,
-                            )
-                          }
-                        />
-                      </li>
-                    );
-                  })}
-                  <li className="flex items-start justify-between gap-3 border-t pt-2">
-                    <span className="text-sm">
-                      Show on the studio page
-                      <span className="block text-xs text-muted-foreground">
-                        List people with this role on the studio&apos;s public
-                        page.
-                      </span>
+                            );
+                        }}
+                      />
+                    ) : (
+                      <p className="font-semibold">{role.name}</p>
+                    )}
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {role.members} {role.members === 1 ? "person" : "people"}
                     </span>
-                    <Switch
-                      checked={role.showOnPage}
-                      disabled={!canTeam}
-                      aria-label={`${role.name}: show on the studio page`}
-                      onCheckedChange={(value) =>
-                        run(
-                          () =>
-                            sendJson(`${base}/${role._id}`, "PATCH", {
-                              showOnPage: value,
-                            }),
-                          "Role saved",
-                          reload,
-                        )
-                      }
-                    />
-                  </li>
-                </ul>
-              </div>
-            );
-          })}
-        </div>
-        {canTeam && (
-          <form
-            className="mt-4 flex gap-2"
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (name.trim().length < 2) return;
-              run(
-                () =>
-                  sendJson(base, "POST", {
-                    name: name.trim(),
-                    permissions: [],
-                    showOnPage: true,
-                  }),
-                "Role added",
-                () => {
-                  setName("");
-                  reload();
-                },
+                    {editable && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Delete the ${role.name} role`}
+                        onClick={() =>
+                          confirm({
+                            title: `Delete the ${role.name} role?`,
+                            text: role.members
+                              ? `${role.members} ${role.members === 1 ? "person keeps" : "people keep"} their place in the studio with no role until you give them one.`
+                              : "No one has this role.",
+                            label: "Delete role",
+                            action: () =>
+                              run(
+                                () => sendJson(`${base}/${role._id}`, "DELETE"),
+                                "Role deleted",
+                                reload,
+                              ),
+                          })
+                        }
+                      >
+                        <Trash2 className="size-4" />
+                      </Button>
+                    )}
+                  </div>
+                  <ul className="mt-3 flex flex-col gap-2">
+                    {STUDIO_PERMISSIONS.map((permission) => {
+                      const on = role.permissions.includes(permission);
+                      return (
+                        <li
+                          key={permission}
+                          className="flex items-start justify-between gap-3"
+                        >
+                          <span className="text-sm">
+                            {PERMISSION_INFO[permission].label}
+                            <span className="block text-xs text-muted-foreground">
+                              {PERMISSION_INFO[permission].text}
+                            </span>
+                          </span>
+                          <Switch
+                            checked={on}
+                            disabled={!editable}
+                            aria-label={`${role.name}: ${PERMISSION_INFO[permission].label}`}
+                            onCheckedChange={(value) =>
+                              run(
+                                () =>
+                                  sendJson(`${base}/${role._id}`, "PATCH", {
+                                    permissions: value
+                                      ? [...role.permissions, permission]
+                                      : role.permissions.filter(
+                                          (p) => p !== permission,
+                                        ),
+                                  }),
+                                "Role saved",
+                                reload,
+                              )
+                            }
+                          />
+                        </li>
+                      );
+                    })}
+                    <li className="flex items-start justify-between gap-3 border-t pt-2">
+                      <span className="text-sm">
+                        Show on the studio page
+                        <span className="block text-xs text-muted-foreground">
+                          List people with this role on the studio&apos;s public
+                          page.
+                        </span>
+                      </span>
+                      <Switch
+                        checked={role.showOnPage}
+                        disabled={!canTeam}
+                        aria-label={`${role.name}: show on the studio page`}
+                        onCheckedChange={(value) =>
+                          run(
+                            () =>
+                              sendJson(`${base}/${role._id}`, "PATCH", {
+                                showOnPage: value,
+                              }),
+                            "Role saved",
+                            reload,
+                          )
+                        }
+                      />
+                    </li>
+                  </ul>
+                </div>
               );
-            }}
-          >
-            <Input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="New role, e.g. Printmaker"
-              aria-label="New role name"
-            />
-            <Button type="submit" variant="outline" className="shrink-0">
-              <Plus className="size-4" aria-hidden /> Add
-            </Button>
-          </form>
-        )}
-      </div>
-    </Panel>
+            })}
+          </div>
+          {canTeam && (
+            <form
+              className="mt-4 flex gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (name.trim().length < 2) return;
+                run(
+                  () =>
+                    sendJson(base, "POST", {
+                      name: name.trim(),
+                      permissions: [],
+                      showOnPage: true,
+                    }),
+                  "Role added",
+                  () => {
+                    setName("");
+                    reload();
+                  },
+                );
+              }}
+            >
+              <Input
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="New role, e.g. Printmaker"
+                aria-label="New role name"
+              />
+              <Button type="submit" variant="outline" className="shrink-0">
+                <Plus className="size-4" aria-hidden /> Add
+              </Button>
+            </form>
+          )}
+        </div>
+      </Panel>
+    )
   );
 }
