@@ -19,7 +19,7 @@ export default function BrowseToolbar() {
   }
 
   return (
-    <div className="flex w-full flex-wrap gap-3 sm:w-auto">
+    <div className="contents">
       <form
         role="search"
         className="relative w-full sm:w-auto"

@@ -79,7 +79,7 @@ export default async function ArtistsDirectory({ searchParams }: { searchParams:
           {sort !== "followers" && <input type="hidden" name="sort" value={sort} />}
           {verified && <input type="hidden" name="verified" value="1" />}
         </label>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="chip-row scroll-shade-x items-center [--shade-base:var(--background)]">
           {TYPES.map(([value, label]) => (
             <Link
               key={value}
