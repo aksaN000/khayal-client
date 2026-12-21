@@ -23,6 +23,7 @@ const MAIN = [
 
 // The phone menu, grouped like the desktop header: you first, then four places (Art opens to its three ways in),
 // then Rubai, the theme and the small pages, quietly at the bottom.
+// "with-tabbar-hidden" items are already in the phone's bottom bar, so they only show when that bar does not.
 export default function PhoneMenuLinks({ user, onNavigate }: { user?: SessionUser; onNavigate: () => void }) {
   const pathname = usePathname();
   const inArt = ART.some((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
@@ -32,7 +33,7 @@ export default function PhoneMenuLinks({ user, onNavigate }: { user?: SessionUse
   return (
     <div className="flex flex-1 flex-col gap-1">
       {user && (
-        <Link href={dashboardPath((user.role ?? "user") as Role)} onClick={onNavigate} className="mb-2 flex items-center gap-3 rounded-lg border bg-card p-3 hover:border-primary/50">
+        <Link href={dashboardPath((user.role ?? "user") as Role)} onClick={onNavigate} className="with-tabbar-hidden mb-2 flex items-center gap-3 rounded-lg border bg-card p-3 hover:border-primary/50">
           <Avatar className="size-10 border">
             {user.image && <AvatarImage src={user.image} alt="" />}
             <AvatarFallback className="bg-soft text-sm font-semibold">{initials(user.name)}</AvatarFallback>
@@ -44,7 +45,7 @@ export default function PhoneMenuLinks({ user, onNavigate }: { user?: SessionUse
         </Link>
       )}
 
-      <Link href="/feed" onClick={onNavigate} className={place("/feed")}>
+      <Link href="/feed" onClick={onNavigate} className={cn("with-tabbar-hidden", place("/feed"))}>
         Feed
       </Link>
       <button

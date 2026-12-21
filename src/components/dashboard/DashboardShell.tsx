@@ -165,14 +165,6 @@ export default function DashboardShell({
               </>
             )}
           </nav>
-          <button
-            type="button"
-            onClick={() => setPaletteOpen(true)}
-            className="ml-auto flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-soft md:hidden"
-            aria-label="Jump to a page"
-          >
-            <Search className="size-4" />
-          </button>
         </div>
         <div data-skip-target tabIndex={-1} className="w-full max-w-[1320px] px-4 pt-8 pb-28 outline-none sm:px-6 md:pb-8 xl:px-10 2xl:max-w-none">
           {children}

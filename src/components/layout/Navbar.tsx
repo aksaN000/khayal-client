@@ -180,16 +180,6 @@ export default function Navbar() {
                   </SheetTitle>
                 </SheetHeader>
                 <div className="flex flex-col gap-1 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      setSearchOpen(true);
-                    }}
-                    className="mb-3 flex h-10 w-full items-center justify-start gap-2 rounded-full border bg-card px-4 text-left text-sm text-muted-foreground"
-                  >
-                    <Search className="size-4 shrink-0" aria-hidden /> <span className="truncate">Search art, artists and shows</span>
-                  </button>
                   <PhoneMenuLinks user={user} onNavigate={() => setMenuOpen(false)} />
                   {!user && (
                     <div className="mt-4 grid gap-2 border-t pt-4">

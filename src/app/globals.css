@@ -456,6 +456,9 @@
   html[data-tabbar] body {
     padding-bottom: var(--tabbar);
   }
+  html[data-tabbar] .with-tabbar-hidden {
+    display: none;
+  }
 }
 
 /* Phone type, in one place: pages size their titles for desktop, so on a phone the big ones step down.
