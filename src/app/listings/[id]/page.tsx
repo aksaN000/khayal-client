@@ -236,6 +236,8 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
             </div>
           )}
 
+          {/* how buying works only matters while the work can still be collected */}
+          {!sold && (
           <ul className="flex flex-col gap-3 text-sm text-muted-foreground">
             <li className="flex gap-3">
               <Truck className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden />
@@ -250,6 +252,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
               Payment is held safely and confirmed with the payment gateway before the {kind} ships.
             </li>
           </ul>
+          )}
         </div>
       </div>
 

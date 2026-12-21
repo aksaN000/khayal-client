@@ -68,7 +68,7 @@ function stepsFor(email: string, studioId: string | null): Step[] {
     return [
       { id: "business", href: "/dashboard/seller/business", title: "Look at the business", text: "Sales, views and what needs attention for Nadia's own shop." },
       { id: "messages", href: "/messages", title: "Offer a finished piece", text: "In a conversation, the ... menu has Offer the finished piece." },
-      { id: "studio", href: studio, title: "Work as Nodi's printmaker", text: "Her role covers works and messages, so that is all she sees there." },
+      { id: "studio", href: studio, title: "Work as Nodi's printmaker", text: "Her role covers works and messages; the studio's orders, shows and settings stay closed to her." },
       { id: "create", href: "/dashboard/seller/listings/create", title: "Draft a work with Rubai", text: "Add a photo and a few notes; Rubai suggests a title and description." },
       { id: "feed", href: "/feed", title: "Post to the feed", text: "Share a sketch or work in progress as herself." },
     ];

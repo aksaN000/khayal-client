@@ -82,6 +82,17 @@ export default async function CollectionView({ params, fixedCategory, basePath }
               <h2 className="text-3xl">The collection could not load</h2>
               <p className="mt-2 text-muted-foreground">{result.message}. Please refresh the page in a moment.</p>
             </div>
+          ) : result.items.length === 0 && result.meta.total > 0 ? (
+            // a page number past the end (an old link, or a typed address) is not the same as filters that match nothing
+            <div className="bg-mat p-10 text-center">
+              <h2 className="text-3xl">This page is past the end</h2>
+              <p className="mt-2 text-muted-foreground">
+                There {result.meta.totalPages === 1 ? "is 1 page" : `are ${result.meta.totalPages} pages`} of works here.
+              </p>
+              <Link href={hrefFor(1)} className="mt-5 inline-flex h-11 items-center rounded-full bg-primary px-6 font-semibold text-primary-foreground">
+                Back to the first page
+              </Link>
+            </div>
           ) : result.items.length === 0 ? (
             <div className="bg-mat p-10 text-center">
               <h2 className="text-3xl">No works match these filters</h2>
