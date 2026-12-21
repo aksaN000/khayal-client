@@ -462,15 +462,23 @@
 }
 
 /* Phone type, in one place: pages size their titles for desktop, so on a phone the big ones step down.
-   Outside any layer on purpose, so it wins over the per-page sizes; 640px and up keeps each page's own sizes. */
+   Outside any layer on purpose, so it wins over the per-page sizes; 640px and up keeps each page's own sizes.
+   Sizes follow the phone design: page titles 32px, the hero 36px, intros 15px, body text stays 16px. */
 @media (max-width: 639px) {
-  h1:is(.text-4xl, .text-5xl, .text-6xl) {
-    font-size: 2.25rem;
-    line-height: 1.1;
+  h1:is(.text-3xl, .text-4xl, .text-5xl, .text-6xl, .text-7xl) {
+    font-size: 2rem;
+    line-height: 1.12;
   }
   h1:is(.text-\[3\.2rem\]) {
-    font-size: 2.5rem;
+    font-size: 2.25rem;
     line-height: 1.08;
+  }
+  h1 + p.text-muted-foreground,
+  p:is(.text-lg).text-muted-foreground {
+    font-size: 15px;
+  }
+  p.text-xl.text-muted-foreground {
+    font-size: 17px;
   }
   h2:is(.text-4xl, .text-5xl) {
     font-size: 1.875rem;
@@ -481,5 +489,11 @@
   }
   .text-\[17px\] {
     font-size: 15px;
+  }
+  .text-\[21px\] {
+    font-size: 18px;
+  }
+  .text-\[26px\] {
+    font-size: 22px;
   }
 }
