@@ -1,5 +1,6 @@
 "use client";
 
+import { useUnsavedWarning } from "@/lib/use-unsaved-warning";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -123,6 +124,8 @@ export default function ListingForm({ categories, listing, defaultLocation }: { 
   if (listing && !categories.some((category) => category._id === listing.categoryId)) {
     options.push({ value: listing.categoryId, label: `${listing.category.name} (suggested, waiting for review)` });
   }
+
+  useUnsavedWarning(form.formState.isDirty && !form.formState.isSubmitSuccessful);
 
   const onSubmit = async (values: Values) => {
     const { newCategory: suggested, categoryId: chosen, ...rest } = values;
