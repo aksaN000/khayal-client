@@ -4,6 +4,7 @@ import { Check, CornerUpLeft, ExternalLink, GalleryHorizontalEnd, Pencil, Plus, 
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import ConfirmDialog from "@/components/dashboard/ConfirmDialog";
 import { EmptyState } from "@/components/dashboard/ui";
 import ShowFields, { bodyOf, draftOf, EMPTY_SHOW, type ShowDraft } from "@/components/show/ShowForm";
 import ShowTile from "@/components/show/ShowTile";
@@ -133,6 +134,8 @@ export default function AdminShows() {
   const [editing, setEditing] = useState<ShowSummary | null>(null);
   const [open, setOpen] = useState(false);
   const [returning, setReturning] = useState<ShowSummary | null>(null);
+  // taking a show off the site or deleting it is checked first; publishing is not, since it only adds
+  const [asking, setAsking] = useState<{ show: ShowSummary; kind: "unpublish" | "delete" } | null>(null);
 
   const change = async (show: ShowSummary, body: Record<string, unknown>, message: string) => {
     try {
@@ -145,7 +148,6 @@ export default function AdminShows() {
   };
 
   const remove = async (show: ShowSummary) => {
-    if (!window.confirm(`Delete "${show.title}"? The works stay in the collection.`)) return;
     try {
       await sendJson(`/shows/${show._id}`, "DELETE");
       toast.success("The show was deleted");
@@ -207,14 +209,14 @@ export default function AdminShows() {
                     <Pencil className="size-3.5" aria-hidden /> Edit
                   </Button>
                   {show.status !== "rejected" && (
-                    <Button size="sm" variant="ghost" className="rounded-full" onClick={() => change(show, { published: !show.published }, show.published ? "Moved back to drafts" : "The show is published")}>
+                    <Button size="sm" variant="ghost" className="rounded-full" onClick={() => (show.published ? setAsking({ show, kind: "unpublish" }) : change(show, { published: true }, "The show is published"))}>
                       {show.published ? "Unpublish" : "Publish"}
                     </Button>
                   )}
                   <Link href={`/shows/${show.slug}`} target="_blank" className="flex items-center gap-1 rounded-full px-2 text-sm text-muted-foreground hover:text-foreground">
                     <ExternalLink className="size-3.5" aria-hidden /> View
                   </Link>
-                  <button type="button" onClick={() => remove(show)} aria-label={`Delete ${show.title}`} className="ml-auto rounded-full p-2 text-muted-foreground hover:bg-soft hover:text-destructive">
+                  <button type="button" onClick={() => setAsking({ show, kind: "delete" })} aria-label={`Delete ${show.title}`} className="ml-auto rounded-full p-2 text-muted-foreground hover:bg-soft hover:text-destructive">
                     <Trash2 className="size-4" />
                   </button>
                 </ShowTile>
@@ -225,6 +227,19 @@ export default function AdminShows() {
       )}
       <ShowDialog key={open ? (editing?._id ?? "new") : "closed"} show={editing} open={open} onClose={() => setOpen(false)} onSaved={reload} />
       <SendBack key={returning?._id ?? "none"} show={returning} onClose={() => setReturning(null)} onDone={reload} />
+      <ConfirmDialog
+        open={Boolean(asking)}
+        title={asking?.kind === "delete" ? `Delete "${asking.show.title}"?` : `Take "${asking?.show.title}" off the site?`}
+        description={
+          asking?.kind === "delete"
+            ? "The show and its statement are removed for good. The works stay in the collection."
+            : "Visitors can no longer open it, and it goes back to drafts. You can publish it again at any time."
+        }
+        confirmLabel={asking?.kind === "delete" ? "Delete the show" : "Unpublish"}
+        danger
+        onClose={() => setAsking(null)}
+        onConfirm={() => (asking?.kind === "delete" ? remove(asking.show) : asking && change(asking.show, { published: false }, "Moved back to drafts"))}
+      />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
+import ConfirmDialog from "@/components/dashboard/ConfirmDialog";
 import ReasonDialog from "@/components/dashboard/ReasonDialog";
 import { TableToolbar } from "@/components/dashboard/table";
 import { EmptyState, StatusBadge } from "@/components/dashboard/ui";
@@ -47,6 +48,7 @@ export default function AdminReports() {
   const { data, error, reload } = useApiData<Page<Report>>(`/reports?status=${status}&page=${page}&limit=10`);
   const [hiding, setHiding] = useState<Report | null>(null);
   const [banning, setBanning] = useState<Report | null>(null);
+  const [dismissing, setDismissing] = useState<Report | null>(null);
 
   const resolve = async (report: Report, action: "hide" | "ban" | "dismiss", note?: string) => {
     try {
@@ -154,7 +156,7 @@ export default function AdminReports() {
                             {report.snapshot.writerName ? `Ban ${report.snapshot.writerName}` : "Ban account"}
                           </button>
                         )}
-                        <button type="button" onClick={() => resolve(report, "dismiss")} className="rounded-full px-4 py-1.5 text-sm text-muted-foreground hover:text-foreground">
+                        <button type="button" onClick={() => setDismissing(report)} className="rounded-full px-4 py-1.5 text-sm text-muted-foreground hover:text-foreground">
                           Dismiss
                         </button>
                       </>
@@ -168,6 +170,14 @@ export default function AdminReports() {
       )}
       {data && data.meta.totalPages > 1 && <Pagination page={data.meta.page} pages={data.meta.totalPages} onChange={setPage} />}
 
+      <ConfirmDialog
+        open={Boolean(dismissing)}
+        title="Dismiss this report?"
+        description="The content stays up and the report closes. Use this when nothing breaks the rules."
+        confirmLabel="Dismiss the report"
+        onClose={() => setDismissing(null)}
+        onConfirm={() => dismissing && resolve(dismissing, "dismiss")}
+      />
       <ReasonDialog
         open={Boolean(hiding)}
         title="Hide this content"
