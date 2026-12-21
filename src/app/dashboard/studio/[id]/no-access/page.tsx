@@ -13,7 +13,7 @@ const RIGHTS: Record<string, string> = {
   posts: "posts and comments",
   shows: "shows",
   team: "the team and its roles",
-  settings: "the studio page settings",
+  settings: "the studio settings",
 };
 
 export default async function NoAccess({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ need?: string }> }) {

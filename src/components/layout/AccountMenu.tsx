@@ -74,6 +74,7 @@ export default function AccountMenu({ user, onLogout }: { user: User; onLogout: 
               {answers && <MenuLink href={inboxFor(studio._id)} icon={MessageCircle} title="Inbox" text="Messages to the studio" badge={unread} />}
               <MenuLink href={base} icon={LayoutDashboard} title="Studio dashboard" text={studioSummary(studio)} />
               {canIn(studio, "team") && <MenuLink href={`${base}/team`} icon={Users} title="Team" text="People and roles" />}
+              {canIn(studio, "settings") && <MenuLink href={`${base}/settings`} icon={Settings} title="Studio settings" text="Name, story, logo and cover" />}
             </MenuSection>
           ) : (
             <MenuSection title="You">
@@ -88,7 +89,8 @@ export default function AccountMenu({ user, onLogout }: { user: User; onLogout: 
         </div>
         <DropdownMenuSeparator />
         <div className="grid grid-cols-2 gap-x-1 py-1">
-          <MenuLink href={admin ? "/dashboard/admin/settings" : studio && canIn(studio, "settings") ? `${base}/settings` : `${home}/settings`} icon={Settings} title="Settings" />
+          {/* always your own settings; the studio's are listed with the studio above */}
+          <MenuLink href={admin ? "/dashboard/admin/settings" : `${home}/settings`} icon={Settings} title="Settings" />
           {!admin && <MenuLink href={`${home}/settings#appearance`} icon={Palette} title="Theme" />}
           <MenuLink href="/about" icon={Info} title="About Khayal" />
           <MenuLink href="/contact" icon={Mail} title="Contact" />

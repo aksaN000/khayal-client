@@ -14,7 +14,7 @@ export const PERMISSION_INFO: Record<StudioPermission, { label: string; text: st
   posts: { label: "Posts and comments", text: "Share posts and reply to comments as the studio." },
   shows: { label: "Shows", text: "Curate shows for the studio." },
   team: { label: "Team", text: "Invite people, give roles and change roles." },
-  settings: { label: "Studio page", text: "Edit the name, story, logo and cover." },
+  settings: { label: "Studio settings", text: "Edit the name, story, logo and cover." },
 };
 
 // suspended: the team paused the studio; it is listed so members can see it and leave, but nobody acts as it

@@ -155,7 +155,7 @@ export function studioNav(studio: Pick<MyStudio, "_id" | "name" | "permissions">
       label: "Studio",
       items: [
         { href: `${base}/team`, label: "Team", icon: Users, description: "People in the studio, their roles and invitations." },
-        ...(can("settings") ? [{ href: `${base}/settings`, label: "Studio page", icon: Store, description: "Name, story, logo and cover." }] : []),
+        ...(can("settings") ? [{ href: `${base}/settings`, label: "Studio settings", icon: Store, description: "Name, story, logo and cover." }] : []),
       ],
     },
   ];
