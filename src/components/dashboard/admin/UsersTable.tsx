@@ -31,6 +31,7 @@ import { initials } from "@/lib/utils";
 
 type AdminUser = {
   _id: string;
+  verifyPending?: boolean;
   name: string;
   email: string;
   image?: string | null;
@@ -95,6 +96,7 @@ function roleBadge(user: AdminUser) {
   if (user.kind === "studio") return <StatusBadge tone="info">Studio</StatusBadge>;
   if (hasShop(user)) return <StatusBadge tone="success">Shop</StatusBadge>;
   if (user.sellerStatus === "pending") return <StatusBadge tone="warning">Shop, waiting</StatusBadge>;
+  if (user.verifyPending) return <StatusBadge tone="warning">Verification, waiting</StatusBadge>;
   if (user.artistVerified) return <StatusBadge tone="success">Verified artist</StatusBadge>;
   if (user.makesArt) return <StatusBadge tone="muted">Artist</StatusBadge>;
   return <StatusBadge tone="muted">Explorer</StatusBadge>;
@@ -130,7 +132,7 @@ export default function UsersTable({ fixedGroup }: { fixedGroup?: Group }) {
   const params = new URLSearchParams({ page: String(page), limit: "12", sort, ...(query ? { search: query } : {}), ...(group ? { group } : {}) });
   const { data, error, reload } = useApiData<Page<AdminUser>>(`/users?${params}`);
   const [pending, setPending] = useState<Pending | null>(null);
-  const details = useApiData<AdminUser & { phone?: string | null; address?: string | null; bio?: string | null; listingCount: number; orders: { _id: string; amount: number; status: string; createdAt: string; listing?: { title: string } }[] }>(
+  const details = useApiData<AdminUser & { phone?: string | null; address?: string | null; bio?: string | null; listingCount: number; openReports?: number; orders: { _id: string; amount: number; status: string; createdAt: string; listing?: { title: string } }[] }>(
     openId ? `/users/${openId}` : null,
   );
   const exportRows = () =>
@@ -327,6 +329,15 @@ export default function UsersTable({ fixedGroup }: { fixedGroup?: Group }) {
                 ["Orders placed", String(details.data.orders.length)],
               ]}
             />
+            {details.data.openReports ? (
+              <p className="border border-destructive/40 bg-destructive/5 p-3 text-sm">
+                {details.data.openReports === 1 ? "1 report about this person is still open." : `${details.data.openReports} reports about this person are still open.`}{" "}
+                <Link href="/dashboard/admin/reports" className="font-semibold text-primary underline-offset-4 hover:underline">
+                  Read them first
+                </Link>{" "}
+                before verifying, opening a shop or suspending.
+              </p>
+            ) : null}
             {details.data.bio && <p className="text-sm leading-relaxed text-muted-foreground">{details.data.bio}</p>}
             <div>
               <p className="mb-2 text-sm font-semibold">Recent orders</p>
