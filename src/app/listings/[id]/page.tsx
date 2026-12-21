@@ -14,7 +14,7 @@ import WorkActions from "@/components/art/WorkActions";
 import AskRubaiAbout from "@/components/rubai/AskRubaiAbout";
 import RubaiSees from "@/components/rubai/RubaiSees";
 import { ApiError, apiFetch } from "@/lib/api";
-import { artistOf, CONDITION_LABEL, type Listing, type Page, sizeLabel, taka, availabilityLabel, sellerKind } from "@/lib/listing";
+import { artistOf, bylineOf, CONDITION_LABEL, type Listing, type Page, sizeLabel, taka, availabilityLabel, sellerKind } from "@/lib/listing";
 import { serverFetch } from "@/lib/server-api";
 import { initials } from "@/lib/utils";
 
@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const listing = await getListing((await params).id);
   if (!listing) return { title: "Work not found" };
   return {
-    title: `${listing.title} by ${artistOf(listing)}`,
+    title: listing.original ? `${listing.title}, print after ${listing.original.artist}` : `${listing.title} by ${artistOf(listing)}`,
     description: listing.description.slice(0, 160),
     openGraph: { images: listing.images[0] ? [{ url: listing.images[0].url }] : [] },
   };
@@ -191,7 +191,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           {!listing.madeFor && (
             <>
               <AskRubaiAbout />
-              <RubaiSees item={{ id: listing._id, title: listing.title, image: listing.images[0]?.url ?? null, byline: artistOf(listing) }} />
+              <RubaiSees item={{ id: listing._id, title: listing.title, image: listing.images[0]?.url ?? null, byline: bylineOf(listing) }} />
             </>
           )}
 

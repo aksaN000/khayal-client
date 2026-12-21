@@ -11,7 +11,7 @@ import { useSession } from "@/lib/auth-client";
 import { loadCatalog } from "@/lib/catalog";
 import { showDates } from "@/lib/show";
 import { type PersonCard, personLabel } from "@/lib/community";
-import { artistOf, type Listing, type Page, thumbOf } from "@/lib/listing";
+import { bylineOf, type Listing, type Page, thumbOf } from "@/lib/listing";
 import { askRubai } from "@/lib/rubai";
 import { viewerFetch } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
@@ -61,7 +61,7 @@ export default function SearchDialog({ open, onOpenChange }: { open: boolean; on
       ]);
       if (!alive) return;
       const items: Result[] = [
-        ...(works?.items ?? []).map((work) => ({ key: `w${work._id}`, href: `/listings/${work._id}`, group: "Works", title: work.title, text: [artistOf(work), work.category?.name].filter(Boolean).join(" · "), image: thumbOf(work.images[0]) })),
+        ...(works?.items ?? []).map((work) => ({ key: `w${work._id}`, href: `/listings/${work._id}`, group: "Works", title: work.title, text: [bylineOf(work), work.category?.name].filter(Boolean).join(" · "), image: thumbOf(work.images[0]) })),
         ...(people?.items ?? []).map((person) => ({
           key: `p${person._id}`,
           href: person.hasShop && person.businessName ? `/artists/${person._id}` : `/people/${person._id}`,

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
-import { artistOf, type Listing, type Page, thumbOf } from "@/lib/listing";
+import { bylineOf, type Listing, type Page, thumbOf } from "@/lib/listing";
 import { type ShowSummary, showDates } from "@/lib/show";
 
 type Shows = { onView: ShowSummary[]; upcoming: ShowSummary[] };
@@ -70,8 +70,8 @@ export function JustAdded() {
       <ul className="grid grid-cols-3 gap-2">
         {works.map((work) => (
           <li key={work._id}>
-            <Link href={`/listings/${work._id}`} title={`${work.title}, ${artistOf(work)}`} className="relative block aspect-square overflow-hidden bg-mat">
-              <Image src={thumbOf(work.images[0])} alt={`${work.title}, ${artistOf(work)}`} fill sizes="90px" className="object-cover transition-transform duration-500 hover:scale-105" />
+            <Link href={`/listings/${work._id}`} title={`${work.title}, ${bylineOf(work)}`} className="relative block aspect-square overflow-hidden bg-mat">
+              <Image src={thumbOf(work.images[0])} alt={`${work.title}, ${bylineOf(work)}`} fill sizes="90px" className="object-cover transition-transform duration-500 hover:scale-105" />
             </Link>
           </li>
         ))}

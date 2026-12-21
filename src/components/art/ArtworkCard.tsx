@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { artistOf, CONDITION_LABEL, type Listing, taka, thumbOf, availabilityLabel } from "@/lib/listing";
+import { bylineOf, CONDITION_LABEL, type Listing, taka, thumbOf, availabilityLabel } from "@/lib/listing";
 import { cn } from "@/lib/utils";
 
 export default function ArtworkCard({ listing, priority = false }: { listing: Listing; priority?: boolean }) {
@@ -8,7 +8,7 @@ export default function ArtworkCard({ listing, priority = false }: { listing: Li
   const sold = listing.status === "sold";
   return (
     <article className="group flex h-full flex-col">
-      <Link href={`/listings/${listing._id}`} className="block focus-visible:outline-none" aria-label={`${listing.title} by ${artistOf(listing)}`}>
+      <Link href={`/listings/${listing._id}`} className="block focus-visible:outline-none" aria-label={`${listing.title}, ${bylineOf(listing)}`}>
         <div className="relative flex aspect-square items-center justify-center bg-mat p-6 transition-[padding] duration-500 group-hover:p-5 sm:p-8 sm:group-hover:p-7">
           {image && (
             <span className="relative block size-full">
@@ -31,7 +31,7 @@ export default function ArtworkCard({ listing, priority = false }: { listing: Li
       </Link>
       <div className="flex flex-1 flex-col gap-1 pt-4 text-sm text-muted-foreground">
         <div className="flex items-baseline justify-between gap-3 text-foreground">
-          <span className="truncate font-semibold">{artistOf(listing)}</span>
+          <span className="truncate font-semibold">{bylineOf(listing)}</span>
           <span className={cn("shrink-0", sold && "text-muted-foreground line-through")}>{taka(listing.price)}</span>
         </div>
         <Link href={`/listings/${listing._id}`} className="font-display text-xl italic leading-snug text-foreground line-clamp-2 hover:underline">

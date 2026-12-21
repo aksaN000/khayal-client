@@ -95,6 +95,11 @@ export function artistOf(listing: Pick<Listing, "original" | "seller">) {
   return listing.original?.artist ?? listing.seller.name;
 }
 
+// How a work is credited wherever it appears in a list: a print of an old work says whose original it follows.
+export function bylineOf(listing: Pick<Listing, "original" | "seller">) {
+  return listing.original ? `After ${listing.original.artist}` : listing.seller.name;
+}
+
 export function sizeLabel(listing: Pick<Listing, "widthCm" | "heightCm" | "depthCm">) {
   return `${listing.widthCm} × ${listing.heightCm}${listing.depthCm ? ` × ${listing.depthCm}` : ""} cm`;
 }

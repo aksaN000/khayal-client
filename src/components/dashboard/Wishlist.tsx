@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import { EmptyState, StatusBadge } from "@/components/dashboard/ui";
-import { artistOf, type Listing, taka, thumbOf } from "@/lib/listing";
+import { bylineOf, type Listing, taka, thumbOf } from "@/lib/listing";
 import { useApiData } from "@/lib/use-api-data";
 import { recordSaved } from "@/lib/live-state";
 import { toggleSaved } from "@/lib/wishlist";
@@ -65,7 +65,7 @@ export default function Wishlist() {
                   )}
                 </span>
                 <span className="mt-2 block truncate font-display text-lg italic group-hover:text-primary">{work.title}</span>
-                <span className="block truncate text-sm text-muted-foreground">{artistOf(work)}</span>
+                <span className="block truncate text-sm text-muted-foreground">{bylineOf(work)}</span>
                 <span className="mt-0.5 flex justify-between text-sm">
                   <span className={isSold ? "text-muted-foreground line-through" : ""}>{taka(work.price)}</span>
                   {!isSold && <span className="font-semibold text-primary">Collect</span>}

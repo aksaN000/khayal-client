@@ -2,7 +2,7 @@ import { Sparkles } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Reveal } from "@/components/motion/Reveal";
-import { artistOf, type Listing, taka } from "@/lib/listing";
+import { bylineOf, type Listing, taka } from "@/lib/listing";
 
 export default function Hero({ work, label = "Work of the week" }: { work: Listing | null; label?: string }) {
   const image = work?.images[0];
@@ -45,7 +45,7 @@ export default function Hero({ work, label = "Work of the week" }: { work: Listi
             </div>
             <span className="flex justify-between gap-4 text-sm leading-relaxed text-muted-foreground">
               <span>
-                <span className="font-semibold text-foreground">{artistOf(work)}</span> · {label}
+                <span className="font-semibold text-foreground">{bylineOf(work)}</span> · {label}
                 <br />
                 <em className="font-display text-xl text-foreground group-hover:underline">{work.title}</em>
                 {work.original ? `, ${work.original.date}` : ""}
