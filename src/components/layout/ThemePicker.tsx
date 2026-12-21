@@ -42,7 +42,8 @@ function ThemeCard({ theme, active, onPick }: { theme: ThemeInfo; active: boolea
   );
 }
 
-export default function ThemePicker({ className }: { className?: string }) {
+// inside the phone menu a floating panel would cover the menu's own header, so the themes open in place, inside the menu
+export default function ThemePicker({ className, inline = false }: { className?: string; inline?: boolean }) {
   const { theme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -57,6 +58,42 @@ export default function ThemePicker({ className }: { className?: string }) {
     { label: "Light", items: THEMES.filter((item) => item.group === "light") },
     { label: "Dark", items: THEMES.filter((item) => item.group === "dark") },
   ];
+
+  if (inline) {
+    return (
+      <div className={className}>
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+          className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-base text-muted-foreground hover:text-foreground"
+        >
+          Theme
+          <span className="flex items-center gap-2 text-sm">
+            {mounted ? current.name : ""}
+            <span className="flex size-7 items-center justify-center rounded-full bg-mat shadow-[inset_0_0_0_1px_rgb(128_128_128/0.35)]">
+              <span className="size-2.5 rounded-full bg-primary" />
+            </span>
+            <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} aria-hidden />
+          </span>
+        </button>
+        {open && (
+          <div className="mt-2 flex flex-col gap-4 px-1 pb-2">
+            {groups.map((group) => (
+              <div key={group.label}>
+                <p className="eyebrow mb-2 text-[11px] text-muted-foreground">{group.label}</p>
+                <div className="grid gap-2.5">
+                  {group.items.map((item) => (
+                    <ThemeCard key={item.key} theme={item} active={mounted && item.key === current.key} onPick={() => setTheme(item.key)} />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
