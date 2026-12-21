@@ -44,10 +44,13 @@ export default async function CheckoutPage({ params }: { params: Promise<{ listi
   }
   if (listing.status !== "approved" && !(listing.status === "reserved" && listing.madeFor?.you)) notFound();
 
-  const [profile, methods] = await Promise.all([
+  const [profile, methods, lastOrder] = await Promise.all([
     serverFetch<Partial<ShippingAddress> & { name: string; phone?: string | null; address?: string | null; city?: string | null }>("/users/me").catch(() => null),
     apiFetch<Record<PaymentMethod, boolean>>("/payments/methods").catch(() => ({ stripe: true, sslcommerz: false })),
+    // the profile has no phone field, so the number from the last order saves typing it again
+    serverFetch<{ items: { shippingAddress?: Partial<ShippingAddress> }[] }>("/orders/mine?limit=1&sort=newest").catch(() => null),
   ]);
+  const lastShipping = lastOrder?.items[0]?.shippingAddress;
   const studio = listing.seller.businessName ?? listing.seller.name;
   const total = listing.price + listing.deliveryFee;
 
@@ -65,7 +68,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ listi
             testPayments={(await getSite()).testPayments}
             listingId={listingId}
             available={methods}
-            defaults={{ name: profile?.name ?? user.name, phone: profile?.phone ?? "", address: profile?.address ?? "", city: profile?.city ?? "" }}
+            defaults={{ name: profile?.name ?? user.name, phone: profile?.phone || lastShipping?.phone || "", address: profile?.address ?? "", city: profile?.city ?? "" }}
           />
         </Suspense>
 
