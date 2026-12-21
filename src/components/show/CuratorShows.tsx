@@ -102,6 +102,9 @@ export default function CuratorShows({ curator }: { curator: string }) {
     );
   }
 
+  // nothing to offer until the server says whether this person may curate
+  if (!data) return <div className="h-48 max-w-xl animate-pulse bg-soft" />;
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
