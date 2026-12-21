@@ -250,7 +250,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
         ) : (
           <div className="flex flex-col gap-10">
             <p className="-mt-4 text-sm text-muted-foreground">Offered by {profile.businessName}. Each listing says who made the original.</p>
-            <div className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4 3xl:grid-cols-5">
+            <div className="grid grid-cols-2 gap-x-3 sm:gap-x-8 gap-y-8 sm:gap-y-14 sm:grid-cols-2 lg:grid-cols-4 3xl:grid-cols-5">
               {works.items.map((work) => (
                 <ArtworkCard key={work._id} listing={work} />
               ))}

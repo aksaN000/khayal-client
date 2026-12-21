@@ -107,7 +107,7 @@ export default async function CollectionView({ params, fixedCategory, basePath }
                 {result.meta.total} {result.meta.total === 1 ? "work" : "works"}
                 {params.search ? ` for "${params.search}"` : ""}
               </p>
-              <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4">
+              <div className="grid grid-cols-2 gap-x-3 sm:gap-x-8 gap-y-8 sm:gap-y-12 sm:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4">
                 {result.items.map((listing, index) => (
                   <ArtworkCard key={listing._id} listing={listing} priority={index < 3} />
                 ))}

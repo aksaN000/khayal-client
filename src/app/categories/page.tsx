@@ -23,31 +23,32 @@ export default async function CategoriesPage() {
       {categories.length === 0 ? (
         <p className="bg-mat p-10 text-center text-muted-foreground">Categories will appear here as soon as works are added.</p>
       ) : (
-        <div className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-3 sm:gap-x-8 gap-y-8 sm:gap-y-14 sm:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4">
           {categories.map((category, index) => (
             <Link key={category._id} href={`/categories/${category.slug}`} className="group block">
-              <div className="relative mb-4 aspect-[4/3] w-full bg-mat">
+              <div className="relative mb-2.5 aspect-[4/3] w-full bg-mat sm:mb-4">
                 {category.image && (
-                  <span className="absolute inset-8 block transition-[inset] duration-500 group-hover:inset-6">
+                  <span className="absolute inset-4 block transition-[inset] duration-500 group-hover:inset-3 sm:inset-8 sm:group-hover:inset-6">
                     <Image
                       src={category.image}
                       alt=""
                       fill
                       priority={index < 3}
-                      sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
+                      sizes="(min-width: 1024px) 30vw, 46vw"
                       className="object-contain drop-shadow-[0_18px_24px_rgb(0_0_0/0.22)]"
                     />
                   </span>
                 )}
               </div>
               <div>
-                <div className="flex items-baseline justify-between gap-3">
-                  <h2 className="text-3xl group-hover:underline">{category.name}</h2>
-                  <span className="shrink-0 text-sm text-muted-foreground">
+                {/* two to a row on a phone: the name, the count under it, and two lines of description */}
+                <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
+                  <h2 className="text-xl leading-tight group-hover:underline sm:text-3xl">{category.name}</h2>
+                  <span className="shrink-0 text-xs text-muted-foreground sm:text-sm">
                     {category.availableCount} {category.availableCount === 1 ? "work" : "works"}
                   </span>
                 </div>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">{category.description}</p>
+                <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-muted-foreground sm:mt-1.5 sm:line-clamp-none sm:text-[15px]">{category.description}</p>
               </div>
             </Link>
           ))}
