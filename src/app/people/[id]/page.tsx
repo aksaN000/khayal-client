@@ -2,7 +2,7 @@ import { ArrowRight, BadgeCheck, Brush, MapPin, PenLine, Store } from "lucide-re
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 import ArtworkCard from "@/components/art/ArtworkCard";
 import FollowButton from "@/components/community/FollowButton";
@@ -39,6 +39,8 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
   const { tab, page, stars } = await searchParams;
   const profile = await getProfile(id);
   if (!profile) notFound();
+  // a studio is not a person: its page is the studio page, with its team, works and reviews
+  if (profile.studio) permanentRedirect(`/artists/${id}`);
   const joined = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", month: "long", year: "numeric" }).format(new Date(profile.createdAt));
   const lists = (
     <FollowLists

@@ -88,6 +88,7 @@ export type Comment = {
 };
 
 export type PublicProfile = {
+  studio?: boolean;
   _id: string;
   noIndex?: boolean;
   name: string;
@@ -117,6 +118,7 @@ export type PublicProfile = {
 
 export type PersonCard = {
   _id: string;
+  studio?: boolean;
   name: string;
   image: string | null;
   city: string | null;

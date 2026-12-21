@@ -18,7 +18,7 @@ const KINDS = [
 
 // the kinds and conditions the public works actually have; null when the API could not say, and then every choice shows
 // categories: how many works each category holds under the other filters in use, keyed by category id
-export type Facets = { kinds: string[]; conditions: string[]; categories?: Record<string, number> } | null;
+export type Facets = { kinds: string[]; conditions: string[]; colours?: string[]; categories?: Record<string, number> } | null;
 
 export function useQueryUpdater() {
   const router = useRouter();
@@ -118,7 +118,7 @@ export default function BrowseFilters({ categories, fixedCategory, facets }: { c
       <div>
         <Heading>Colour</Heading>
         <div className="flex flex-wrap gap-2.5">
-          {COLOURS.map((item) => (
+          {COLOURS.filter((item) => !facets?.colours || facets.colours.includes(item.value) || colour === item.value).map((item) => (
             <button
               key={item.value}
               type="button"

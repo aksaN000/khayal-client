@@ -138,7 +138,7 @@ export default async function ArtistsDirectory({ searchParams }: { searchParams:
 }
 
 function Card({ person, studio }: { person: PersonCard; studio: boolean }) {
-  const asStudio = studio && person.hasShop && person.businessName;
+  const asStudio = person.studio || (studio && person.hasShop && person.businessName);
   const link = asStudio ? `/artists/${person._id}` : `/people/${person._id}`;
   const title = asStudio ? person.businessName! : person.name;
   return (

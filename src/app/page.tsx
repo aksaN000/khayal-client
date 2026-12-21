@@ -11,7 +11,7 @@ function fetchWorks(query: string) {
 }
 
 export default async function HomePage() {
-  const [featured, week, latest, trending, categories, artists, site] = await Promise.all([
+  const [featured, week, latest, trending, categories, artists, site, facets] = await Promise.all([
     fetchWorks("featured=true&sort=popular&limit=6"),
     apiFetch<{ work: Listing; chosen: boolean } | null>("/listings/week").catch(() => null),
     fetchWorks("sort=newest&limit=5"),
@@ -20,6 +20,7 @@ export default async function HomePage() {
     apiFetch<Category[]>("/categories").catch(() => [] as Category[]),
     apiFetch<ArtistSummary[]>("/artists?limit=4").catch(() => [] as ArtistSummary[]),
     getSite(),
+    apiFetch<{ colours: string[] }>("/listings/facets").catch(() => null),
   ]);
 
   const workOfTheWeek = week?.work ?? featured.items[0] ?? null;
@@ -51,7 +52,7 @@ export default async function HomePage() {
       )}
       <HowItWorks />
       <CategoryStrip categories={categories.filter((category) => category.availableCount > 0).slice(0, 6)} />
-      <ColourStrip />
+      <ColourStrip available={facets?.colours ?? null} />
       <WorksGrid
         title="Just listed"
         text="The newest works to arrive on Khayal."

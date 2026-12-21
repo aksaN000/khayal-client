@@ -109,12 +109,13 @@ export function CategoryStrip({ categories: all }: { categories: Category[] }) {
 }
 
 // A row of painted colours, each a way into the collection.
-export function ColourStrip() {
+// available: the colours some work has (null when unknown); a swatch that leads to an empty page is left out
+export function ColourStrip({ available }: { available: string[] | null }) {
   return (
     <section className="pb-20">
       <SectionHeading title="Browse by colour" text="Find a work by the colour you want to live with." href="/colours" linkLabel="See the colour field" />
       <Stagger className="flex flex-wrap justify-between gap-x-4 gap-y-8">
-        {COLOURS.map((colour) => (
+        {COLOURS.filter((colour) => !available || available.includes(colour.value)).map((colour) => (
           <StaggerItem key={colour.value}>
             <Link href={`/listings?colour=${colour.value}`} className="group flex w-20 flex-col items-center gap-3 text-center sm:w-24">
               <span

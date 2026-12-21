@@ -15,19 +15,21 @@ import { cn } from "@/lib/utils";
 const WAYS = [
   { href: "/listings", title: "All art", text: "Every work offered on Khayal" },
   { href: "/listings?sort=newest", title: "New this week", text: "Just added by artists and studios" },
-  { href: "/listings?kind=original", title: "Originals", text: "One of a kind, from the artist's hand" },
-  { href: "/listings?kind=print", title: "Numbered prints", text: "Small signed editions" },
+  { href: "/listings?kind=original", title: "Originals", text: "One of a kind, from the artist's hand", kind: "original" },
+  { href: "/listings?kind=print", title: "Fine-art prints", text: "Small signed editions", kind: "print" },
   { href: "/colours", title: "Colour field", text: "The whole collection, arranged by colour" },
 ];
 
 export default function ArtMenu() {
   const pathname = usePathname();
-  const [data, setData] = useState<{ categories: Category[]; show: ShowSummary | null } | null>(null);
+  const [data, setData] = useState<{ categories: Category[]; show: ShowSummary | null; kinds: string[] | null } | null>(null);
   const active = ["/listings", "/categories", "/colours"].some((href) => pathname === href || pathname.startsWith(`${href}/`));
 
   const load = () => {
     if (data) return;
-    loadCatalog().then(({ categories, shows }) => setData({ categories: categories.slice(0, 8), show: shows.find((show) => show.state === "on-view") ?? shows.find((show) => show.state === "upcoming") ?? null }));
+    loadCatalog().then(({ categories, shows, kinds }) =>
+      setData({ categories: categories.slice(0, 8), show: shows.find((show) => show.state === "on-view") ?? shows.find((show) => show.state === "upcoming") ?? null, kinds }),
+    );
   };
 
   const cover = data?.show?.cover?.thumb ?? data?.show?.cover?.url;
@@ -43,7 +45,7 @@ export default function ArtMenu() {
       <DropdownMenuContent align="center" sideOffset={14} className="w-[min(860px,calc(100vw-2rem))] p-0">
         <div className="grid gap-6 p-5 md:grid-cols-[0.95fr_1.45fr_0.9fr]">
           <MenuSection title="Browse">
-            {WAYS.map((way) => (
+            {WAYS.filter((way) => !way.kind || !data?.kinds || data.kinds.includes(way.kind)).map((way) => (
               <MenuLink key={way.href} href={way.href} title={way.title} text={way.text} display />
             ))}
           </MenuSection>
