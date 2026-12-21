@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import ArtworkCard from "@/components/art/ArtworkCard";
-import BrowseFilters, { MobileFilters } from "@/components/browse/BrowseFilters";
+import BrowseFilters, { type Facets, MobileFilters } from "@/components/browse/BrowseFilters";
 import BrowseToolbar from "@/components/browse/BrowseToolbar";
 import Pagination from "@/components/Pagination";
 import { apiFetch } from "@/lib/api";
@@ -24,9 +24,10 @@ function toQuery(params: Search, extra: Record<string, string> = {}) {
 
 export default async function CollectionView({ params, fixedCategory, basePath }: { params: Search; fixedCategory?: string; basePath: string }) {
   const query = toQuery(params, { limit: "12", ...(fixedCategory ? { category: fixedCategory } : {}) });
-  const [result, categories] = await Promise.all([
+  const [result, categories, facets] = await Promise.all([
     apiFetch<Page<Listing>>(`/listings?${query}`).catch((error: Error) => error),
     apiFetch<Category[]>("/categories").catch(() => [] as Category[]),
+    apiFetch<NonNullable<Facets>>("/listings/facets").catch((): Facets => null),
   ]);
 
   const activeCategory = categories.find((category) => category.slug === (fixedCategory ?? params.category));
@@ -56,7 +57,7 @@ export default async function CollectionView({ params, fixedCategory, basePath }
         <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
           <Suspense>
             <BrowseToolbar />
-            <MobileFilters categories={categories} fixedCategory={fixedCategory} />
+            <MobileFilters categories={categories} fixedCategory={fixedCategory} facets={facets} />
           </Suspense>
         </div>
       </section>
@@ -64,7 +65,7 @@ export default async function CollectionView({ params, fixedCategory, basePath }
       <div className="grid gap-12 pb-12 pt-6 lg:grid-cols-[240px_minmax(0,1fr)]">
         <div className="hidden lg:block">
           <Suspense>
-            <BrowseFilters categories={categories} fixedCategory={fixedCategory} />
+            <BrowseFilters categories={categories} fixedCategory={fixedCategory} facets={facets} />
           </Suspense>
         </div>
 
