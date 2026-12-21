@@ -105,7 +105,7 @@ export default function AdminCategories() {
       ) : data.length === 0 ? (
         <EmptyState icon={FolderTree} title="No categories yet" text="Create the first category so artists can file their works." />
       ) : (
-        <div className="overflow-x-auto border bg-card">
+        <div className="scroll-shade-x overflow-x-auto border bg-card">
           <table className="w-full min-w-[720px] text-left text-[15px]">
             <thead className="border-b text-sm text-muted-foreground">
               <tr>

@@ -172,7 +172,31 @@ export default function OrdersTable({ side, fullPageBase }: { side: OrderSide; f
       ) : (
         <>
           <TableToolbar page={data.meta.page} limit={data.meta.limit} total={data.meta.total} noun="orders" onExport={exportRows} />
-          <div className="overflow-x-auto border bg-card">
+          {/* on a phone each order is a card, so the amount and status are never off to the side */}
+          <ul className="flex flex-col divide-y border bg-card sm:hidden">
+            {data.items.map((order) => (
+              <li key={order._id}>
+                <button type="button" onClick={() => go({ order: order._id, page: String(page) })} className="flex w-full gap-3 p-3 text-left hover:bg-soft/60">
+                  <span className="relative size-16 shrink-0 bg-mat">
+                    {order.listing.image && <Image src={order.listing.image} alt="" fill sizes="64px" className="object-contain p-1" />}
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="truncate font-display text-lg italic leading-tight">{order.listing.title}</span>
+                    <span className="truncate text-xs text-muted-foreground">
+                      {orderCode(order._id)} · {day(order.createdAt)}
+                      {side === "seller" ? ` · ${order.buyer.name}` : side === "buyer" ? ` · ${order.seller.businessName ?? order.seller.name}` : ` · ${order.buyer.name} from ${order.seller.businessName ?? order.seller.name}`}
+                    </span>
+                    <span className="flex flex-wrap items-center gap-1.5">
+                      <span className="mr-1 text-sm font-medium">{taka(side === "seller" ? order.sellerEarning : order.amount)}</span>
+                      <StatusBadge tone={ORDER_STATUS[order.status].tone}>{side === "seller" && order.status === "confirmed" ? "To ship" : ORDER_STATUS[order.status].label}</StatusBadge>
+                      {order.problem && !order.problem.decision && <StatusBadge tone="danger">Problem reported</StatusBadge>}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="scroll-shade-x hidden overflow-x-auto border bg-card sm:block">
             <table className="w-full min-w-[760px] text-left text-[15px] [&_tr>*:first-child]:sticky [&_tr>*:first-child]:left-0 [&_tr>*:first-child]:z-10 [&_tr>*:first-child]:bg-card">
               <thead className="border-b text-sm text-muted-foreground">
                 <tr>

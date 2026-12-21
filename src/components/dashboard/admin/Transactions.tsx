@@ -106,7 +106,7 @@ export default function Transactions() {
       ) : (
         <>
           <TableToolbar page={data.meta.page} limit={data.meta.limit} total={data.meta.total} noun="transactions" onExport={exportRows} />
-          <div className="overflow-x-auto border bg-card">
+          <div className="scroll-shade-x overflow-x-auto border bg-card">
             <table className="w-full min-w-[900px] text-left text-[15px]">
               <thead className="border-b text-sm text-muted-foreground">
                 <tr>

@@ -179,7 +179,7 @@ export default function SettingsView({
     <div className="grid max-w-4xl gap-8 lg:grid-cols-[180px_1fr]">
       <nav
         aria-label="Settings sections"
-        className="flex gap-2 overflow-x-auto lg:sticky lg:top-24 lg:flex-col lg:self-start"
+        className="scroll-shade-x flex gap-2 overflow-x-auto [--shade-base:var(--background)] lg:sticky lg:top-24 lg:flex-col lg:self-start"
       >
         {SECTIONS.map(([id, label, Icon]) => (
           <a

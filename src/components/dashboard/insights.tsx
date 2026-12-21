@@ -96,7 +96,7 @@ export function AttentionList({ items }: { items: AttentionItem[] }) {
               <Link href={item.href} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-soft">
                 <span
                   className={cn(
-                    "flex size-10 shrink-0 items-center justify-center rounded-full font-display text-lg",
+                    "flex size-10 shrink-0 items-center justify-center rounded-full font-sans text-base font-semibold tabular-nums",
                     item.tone === "urgent" ? "bg-destructive/12 text-destructive" : "bg-primary/12 text-primary",
                   )}
                 >

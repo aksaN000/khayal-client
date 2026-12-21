@@ -121,7 +121,30 @@ export default function MyWorks() {
       ) : (
         <>
         <TableToolbar page={data.meta.page} limit={data.meta.limit} total={data.meta.total} noun="works" onExport={exportRows} />
-        <div className="overflow-x-auto border bg-card">
+        {/* on a phone each work is a card, so its status and price are always in view */}
+        <ul className="flex flex-col divide-y border bg-card sm:hidden">
+          {data.items.map((work) => (
+            <li key={work._id}>
+              <button type="button" onClick={() => setOpen(work)} className="flex w-full gap-3 p-3 text-left hover:bg-soft/60">
+                <span className="relative size-16 shrink-0 bg-mat">
+                  <Image src={thumbOf(work.images[0])} alt="" fill sizes="64px" className="object-contain p-1" />
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="truncate font-display text-lg italic leading-tight">{work.title}</span>
+                  <span className="truncate text-xs text-muted-foreground">
+                    {work.category.name}
+                    {work.kind === "print" ? ` · ${availabilityLabel(work)}` : ""}
+                  </span>
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    <span className="mr-1 text-sm font-medium">{taka(work.price)}</span>
+                    <StatusBadge tone={STATUS[work.status].tone}>{STATUS[work.status].label}</StatusBadge>
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="scroll-shade-x hidden overflow-x-auto border bg-card sm:block">
           <table className="w-full min-w-[760px] text-left text-[15px]">
             <thead className="border-b text-sm text-muted-foreground">
               <tr>

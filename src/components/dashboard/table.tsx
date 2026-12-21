@@ -35,7 +35,7 @@ export function TableToolbar({ page, limit, total, noun, onExport, children, hin
     <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
       <p aria-live="polite">
         Showing <span className="font-medium text-foreground">{from}</span> to <span className="font-medium text-foreground">{to}</span> of{" "}
-        <span className="font-medium text-foreground">{total.toLocaleString("en-IN")}</span> {noun}
+        <span className="font-medium text-foreground">{total.toLocaleString("en-IN")}</span> {total === 1 ? (noun === "people" ? "person" : noun.replace(/s$/, "")) : noun}
       </p>
       <div className="flex items-center gap-4">
         {hint && (
