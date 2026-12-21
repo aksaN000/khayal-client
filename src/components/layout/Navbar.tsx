@@ -4,6 +4,7 @@ import { Menu, Search, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import NotificationBell from "@/components/layout/NotificationBell";
@@ -16,7 +17,8 @@ import Logo from "./Logo";
 import MessagesLink from "./MessagesLink";
 import { startLive, stopLive } from "@/lib/realtime";
 import ChatDock from "@/components/messages/ChatDock";
-import { setIdentity } from "@/lib/identity";
+import { currentIdentity, setIdentity } from "@/lib/identity";
+import { useMyStudios } from "@/lib/studio";
 import { studioIdFrom } from "@/lib/workspace";
 import AccountMenu from "./AccountMenu";
 import ArtMenu from "./ArtMenu";
@@ -87,12 +89,25 @@ export default function Navbar() {
     else stopLive();
   }, [userId]);
   // Opening a studio's dashboard means working as that studio; your own dashboard means yourself.
+  // The switch is never silent: a toast says who you now act as and offers a way back.
+  const studios = useMyStudios(Boolean(userId));
   useEffect(() => {
     if (!userId) return;
     const studio = studioIdFrom(pathname);
-    if (studio) setIdentity(studio);
-    else if (/^\/dashboard\/(user|seller)(\/|$)/.test(pathname)) setIdentity(null);
-  }, [pathname, userId]);
+    if (studio && studios === null) return;
+    const before = currentIdentity();
+    const mine = studio ? studios?.find((s) => s._id === studio) : undefined;
+    if (studio && mine && before !== studio) {
+      setIdentity(studio);
+      toast(`You are now working as ${mine.name}`, {
+        description: "Messages, posts and replies you send go out as the studio.",
+        action: { label: "Switch back", onClick: () => setIdentity(before ?? null) },
+      });
+    } else if (!studio && before && /^\/dashboard\/(user|seller)(\/|$)/.test(pathname)) {
+      setIdentity(null);
+      toast("You are working as yourself again");
+    }
+  }, [pathname, userId, studios]);
 
   // A full page load after signing out drops every cached page, list and store, so nothing private stays on screen.
   const logout = async () => {

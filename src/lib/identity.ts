@@ -18,6 +18,8 @@ function read() {
   return current;
 }
 
+export const currentIdentity = () => read();
+
 export function setIdentity(id: string | null) {
   if (read() === id) return;
   current = id;
