@@ -22,7 +22,7 @@ const MAIN = [
 ];
 
 // The phone menu, grouped like the desktop header: you first, then four places (Art opens to its three ways in),
-// then Rubai, the theme and the small pages, quietly at the bottom.
+// then Rubai, the theme and the small pages, held at the foot of the panel so the space sits between the two groups.
 // "with-tabbar-hidden" items are already in the phone's bottom bar, so they only show when that bar does not.
 export default function PhoneMenuLinks({ user, onNavigate }: { user?: SessionUser; onNavigate: () => void }) {
   const pathname = usePathname();
@@ -72,7 +72,8 @@ export default function PhoneMenuLinks({ user, onNavigate }: { user?: SessionUse
         </Link>
       ))}
 
-      <div className="mt-4 flex flex-col gap-1 border-t pt-3 text-[15px]">
+      <div className="min-h-6 flex-1" aria-hidden />
+      <div className="flex flex-col gap-1 border-t pt-3 text-[15px]">
         <Link href="/rubai" onClick={onNavigate} className="flex items-center gap-2 rounded-lg px-3 py-2.5 font-semibold text-primary hover:bg-soft">
           <Sparkles className="size-4" aria-hidden /> Ask Rubai
         </Link>

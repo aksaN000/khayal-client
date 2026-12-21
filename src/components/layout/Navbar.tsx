@@ -179,7 +179,7 @@ export default function Navbar() {
                     </div>
                   </SheetTitle>
                 </SheetHeader>
-                <div className="flex flex-col gap-1 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+                <div className="flex flex-1 flex-col gap-1 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
                   <PhoneMenuLinks user={user} onNavigate={() => setMenuOpen(false)} />
                   {!user && (
                     <div className="mt-4 grid gap-2 border-t pt-4">
