@@ -95,7 +95,14 @@ function Row({ label, value, strong }: { label: string; value: React.ReactNode; 
   );
 }
 
-const BY: Record<Order["timeline"][number]["by"], string> = { buyer: "Buyer", artist: "Studio", admin: "Khayal", system: "Automatic" };
+const BY: Record<Order["timeline"][number]["by"], string> = { buyer: "Buyer", artist: "Artist", admin: "Khayal", system: "Automatic" };
+
+// who did a step: the buyer sees the studio as one shop, while the studio's team and Khayal see which member acted
+function actor(item: Order["timeline"][number], party: "studio" | "artist", side: OrderSide) {
+  if (item.by !== "artist") return BY[item.by];
+  if (party === "artist") return "Artist";
+  return side !== "buyer" && item.byName ? `By ${item.byName} for the studio` : "Studio";
+}
 
 // photos attached to an order (the packed parcel, or a reported problem), each opening full size
 function PhotoLinks({ photos, label }: { photos: string[]; label: string }) {
@@ -373,7 +380,7 @@ export default function OrderView({ order, side, onChange, compact }: { order: O
               <span className="min-w-0">
                 <span className="block text-[15px]">{item.note}</span>
                 <span className="block text-xs text-muted-foreground">
-                  {when(item.at)} · {item.by === "artist" && party === "artist" ? (item.byName ? `By ${item.byName}` : "Artist") : BY[item.by]}
+                  {when(item.at)} · {actor(item, party, side)}
                 </span>
               </span>
             </li>

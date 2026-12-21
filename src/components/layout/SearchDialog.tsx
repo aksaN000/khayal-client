@@ -143,7 +143,7 @@ export default function SearchDialog({ open, onOpenChange }: { open: boolean; on
             aria-expanded
             aria-controls="search-results"
             aria-activedescendant={items[active] ? `search-${items[active].key}` : undefined}
-            className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+            className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground/70"
           />
           <kbd className="hidden rounded border px-1.5 text-[11px] text-muted-foreground sm:block">Esc</kbd>
         </div>

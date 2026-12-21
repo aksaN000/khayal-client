@@ -69,7 +69,7 @@ export default async function CollectionView({ params, fixedCategory, basePath }
           </Suspense>
         </div>
 
-        <main className="flex min-w-0 flex-col gap-11">
+        <div className="flex min-w-0 flex-col gap-11">
           {result instanceof Error ? (
             <div className="bg-mat p-10 text-center">
               <h2 className="text-3xl">The collection could not load</h2>
@@ -97,7 +97,7 @@ export default async function CollectionView({ params, fixedCategory, basePath }
               <Pagination page={result.meta.page} pages={result.meta.totalPages} hrefFor={hrefFor} />
             </>
           )}
-        </main>
+        </div>
       </div>
     </div>
   );

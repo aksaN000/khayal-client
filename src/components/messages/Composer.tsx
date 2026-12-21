@@ -159,7 +159,7 @@ export default function Composer({
           rows={1}
           maxLength={2000}
           placeholder={placeholder}
-          className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 resize-none rounded-3xl border bg-background px-4 py-2.5 text-[15px] outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 resize-none rounded-3xl border bg-background px-4 py-2.5 text-[15px] outline-none placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-ring"
         />
         <button
           type="submit"

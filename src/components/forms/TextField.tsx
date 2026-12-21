@@ -18,6 +18,7 @@ type Props<T extends FieldValues> = {
   autoComplete?: string;
   min?: string | number;
   step?: string | number;
+  required?: boolean;
 };
 
 export default function TextField<T extends FieldValues>({
@@ -31,6 +32,7 @@ export default function TextField<T extends FieldValues>({
   autoComplete,
   min,
   step,
+  required,
 }: Props<T>) {
   const [visible, setVisible] = useState(false);
   const isPassword = type === "password";
@@ -43,7 +45,7 @@ export default function TextField<T extends FieldValues>({
         <Field data-invalid={fieldState.invalid}>
           <FieldLabel htmlFor={name}>{label}</FieldLabel>
           {multiline ? (
-            <Textarea {...field} id={name} rows={5} placeholder={placeholder} aria-invalid={fieldState.invalid} className="rounded-xl px-3.5 py-2.5" />
+            <Textarea {...field} id={name} rows={5} placeholder={placeholder} aria-invalid={fieldState.invalid} aria-required={required || undefined} className="rounded-xl px-3.5 py-2.5" />
           ) : (
             <div className="relative">
               <Input
@@ -59,6 +61,7 @@ export default function TextField<T extends FieldValues>({
                 min={min}
                 step={step}
                 aria-invalid={fieldState.invalid}
+                aria-required={required || undefined}
                 className={isPassword ? "h-10 rounded-xl px-3.5 pr-10" : "h-10 rounded-xl px-3.5"}
               />
               {isPassword && (

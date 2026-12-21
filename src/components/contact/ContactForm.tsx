@@ -36,15 +36,15 @@ export default function ContactForm() {
   return (
     <form onSubmit={form.handleSubmit(onSubmit, () => toast.error("Please fix the highlighted fields"))} noValidate className="self-start bg-card p-7 sm:p-9">
       <FieldGroup>
-        <TextField control={form.control} name="name" label="Your name" placeholder="Nusrat Jahan" autoComplete="name" />
-        <TextField control={form.control} name="email" label="Email" type="email" placeholder="you@example.com" autoComplete="email" />
+        <TextField control={form.control} name="name" label="Your name" placeholder="Nusrat Jahan" autoComplete="name" required />
+        <TextField control={form.control} name="email" label="Email" type="email" placeholder="you@example.com" autoComplete="email" required />
         <Controller
           control={form.control}
           name="topic"
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel htmlFor="topic">Topic</FieldLabel>
-              <select id="topic" {...field} className="h-11 rounded-xl border bg-background px-3.5 outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <select id="topic" {...field} aria-required className="h-11 rounded-xl border bg-background px-3.5 outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 {TOPICS.map((topic) => (
                   <option key={topic}>{topic}</option>
                 ))}
@@ -53,7 +53,7 @@ export default function ContactForm() {
             </Field>
           )}
         />
-        <TextField control={form.control} name="message" label="Message" multiline placeholder="How can we help?" />
+        <TextField control={form.control} name="message" label="Message" multiline placeholder="How can we help?" required />
         <Button type="submit" className="h-12 rounded-full text-base" disabled={form.formState.isSubmitting}>
           {form.formState.isSubmitting ? "Sending..." : "Send message"}
         </Button>

@@ -296,6 +296,11 @@
   :lang(bn) {
     font-family: var(--font-bengali), serif;
   }
+  /* example text in a field stays lighter than anything typed, so it never reads as a filled-in value */
+  input::placeholder,
+  textarea::placeholder {
+    color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+  }
 }
 
 @layer utilities {
