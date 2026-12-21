@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { loadCatalog } from "@/lib/catalog";
 import type { Category } from "@/lib/listing";
 import { type Message, type MessagePhoto, newClientId } from "@/lib/messages";
+import { apiFetch } from "@/lib/api";
 import { uploadImageFull } from "@/lib/upload";
 import { sendJson } from "@/lib/use-api";
 
@@ -51,6 +52,22 @@ export default function OfferDialog({
   const [busy, setBusy] = useState(false);
   const [piece, setPiece] = useState({ title: "", price: "", deliveryFee: "150", medium: "", widthCm: "", heightCm: "", framed: false, categoryId: "", description: "" });
   const picker = useRef<HTMLInputElement>(null);
+  const [link, setLink] = useState("");
+  // a pasted link is copied to the image host like an upload, so the offer never depends on someone else's page
+  const addLink = async () => {
+    const url = link.trim();
+    if (!/^https:\/\/\S+$/i.test(url)) return toast.error("Paste a full image link that starts with https://");
+    setLink("");
+    setUploading((n) => n + 1);
+    try {
+      const saved = await apiFetch<{ url: string; thumb: string }>("/uploads/image", { method: "POST", body: JSON.stringify({ image: url }) });
+      setPhotos((list) => (list.length < MAX_PHOTOS ? [...list, { url: saved.url, thumb: saved.thumb }] : list));
+    } catch (error) {
+      toast.error((error as Error).message);
+    } finally {
+      setUploading((n) => n - 1);
+    }
+  };
   // kept until the offer goes through, so trying again after a lost reply never makes a second piece
   const attempt = useRef<string | null>(null);
 
@@ -139,6 +156,25 @@ export default function OfferDialog({
             )}
             <input ref={picker} type="file" accept="image/*" multiple hidden onChange={(event) => void addPhotos(event.target.files).finally(() => (event.target.value = ""))} />
           </div>
+          {photos.length + uploading < MAX_PHOTOS && (
+            <div className="flex gap-2">
+              <Input
+                value={link}
+                onChange={(event) => setLink(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    addLink();
+                  }
+                }}
+                placeholder="Or paste a photo link"
+                aria-label="Photo link"
+              />
+              <Button type="button" variant="outline" className="shrink-0 rounded-full" onClick={addLink}>
+                Add link
+              </Button>
+            </div>
+          )}
           <Row id="offer-title" label="Title">
             <Input id="offer-title" value={piece.title} onChange={set("title")} maxLength={100} />
           </Row>
