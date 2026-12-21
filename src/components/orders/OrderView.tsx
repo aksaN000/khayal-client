@@ -3,10 +3,12 @@
 import { Check, Clock, ExternalLink, MapPin, Package, ReceiptText, Truck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { StatusBadge } from "@/components/dashboard/ui";
 import { taka } from "@/lib/listing";
 import { CONFIRM_WITHIN_DAYS, deadline, METHOD_LABEL, ORDER_STATUS, type Order, orderCode, type OrderSide, PAYMENT_STATUS, problemWindowOpen, SHIP_WITHIN_DAYS, when, orderPrintLabel } from "@/lib/order";
+import { sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 import OrderActionDialog, { type ActionKind } from "./OrderActions";
 
@@ -53,7 +55,7 @@ function nextStep(order: Order, side: OrderSide) {
   const party = order.seller.businessName ? "studio" : "artist";
   const shipBy = deadline(order.paidAt, SHIP_WITHIN_DAYS);
   const autoDeliver = deadline(order.shippedAt, CONFIRM_WITHIN_DAYS);
-  if (order.status === "pending") return side === "buyer" ? "Payment is not finished yet. The work stays held for you until the timer ends." : "Waiting for the buyer to pay.";
+  if (order.status === "pending") return side === "buyer" ? "Payment is not finished yet. The work is held for you until the time below runs out, then it is released." : "Waiting for the buyer to pay.";
   if (order.status === "confirmed") {
     if (side === "seller") return `Pack and ship by ${when(shipBy!)}. If it is not marked shipped by then, the order is cancelled and the buyer refunded automatically.`;
     if (side === "buyer") return `The ${party} ships by ${when(shipBy!)}. Until it ships you can cancel for a full refund.`;
@@ -108,6 +110,65 @@ function PhotoLinks({ photos, label }: { photos: string[]; label: string }) {
   );
 }
 
+// Minutes and seconds left on an unpaid checkout's hold; refreshes the order once the hold ends.
+function HoldTimer({ until, onEnd }: { until: string; onEnd: () => void }) {
+  const [now, setNow] = useState(() => Date.now());
+  const left = Math.max(0, new Date(until).getTime() - now);
+  useEffect(() => {
+    if (left === 0) {
+      onEnd();
+      return;
+    }
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [left === 0]); // eslint-disable-line react-hooks/exhaustive-deps
+  const minutes = Math.floor(left / 60_000);
+  const seconds = Math.floor((left % 60_000) / 1000);
+  return (
+    <p className="mt-1 font-semibold tabular-nums" aria-live="off">
+      {left > 0 ? `Held for you for ${minutes}:${String(seconds).padStart(2, "0")} more` : "The hold has ended"}
+    </p>
+  );
+}
+
+// The buyer can let go of an unpaid checkout at once, which releases the work for others.
+function CancelCheckout({ id, onDone }: { id: string; onDone: () => void }) {
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  if (!asking)
+    return (
+      <button type="button" onClick={() => setAsking(true)} className="rounded-full border border-destructive/40 px-5 py-2.5 text-sm font-semibold text-destructive hover:bg-destructive/5">
+        Cancel this order
+      </button>
+    );
+  return (
+    <span className="flex flex-wrap items-center gap-2 rounded-full border px-3 py-1.5 text-sm">
+      Release the work?
+      <button
+        type="button"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          try {
+            await sendJson(`/orders/${id}/abandon`, "POST");
+            toast.success("The order is cancelled and the work released");
+            onDone();
+          } catch (error) {
+            toast.error((error as Error).message);
+            setBusy(false);
+          }
+        }}
+        className="rounded-full bg-destructive px-3 py-1 font-semibold text-white"
+      >
+        {busy ? "Cancelling..." : "Yes, cancel"}
+      </button>
+      <button type="button" onClick={() => setAsking(false)} className="rounded-full px-3 py-1 hover:bg-soft">
+        Keep it
+      </button>
+    </span>
+  );
+}
+
 export default function OrderView({ order, side, onChange, compact }: { order: Order; side: OrderSide; onChange: () => void; compact?: boolean }) {
   const [action, setAction] = useState<ActionKind | null>(null);
   const studio = order.seller.businessName ?? order.seller.name;
@@ -146,10 +207,13 @@ export default function OrderView({ order, side, onChange, compact }: { order: O
 
       <div className="flex gap-3 rounded-xl bg-soft p-4 text-[15px]">
         <Clock className="mt-0.5 size-4.5 shrink-0 text-primary" aria-hidden />
-        <p>{nextStep(order, side)}</p>
+        <div>
+          <p>{nextStep(order, side)}</p>
+          {order.status === "pending" && order.holdUntil && side === "buyer" && <HoldTimer until={order.holdUntil} onEnd={onChange} />}
+        </div>
       </div>
 
-      {(actions.length > 0 || paid) && (
+      {(actions.length > 0 || paid || (side === "buyer" && order.status === "pending")) && (
         <div className="flex flex-wrap gap-2">
           {actions.map((item) =>
             item.kind === "pay" ? (
@@ -170,6 +234,7 @@ export default function OrderView({ order, side, onChange, compact }: { order: O
               </button>
             ),
           )}
+          {side === "buyer" && order.status === "pending" && <CancelCheckout id={order._id} onDone={onChange} />}
           {paid && (
             <Link href={`/receipt/${order._id}`} target="_blank" className="flex items-center gap-1.5 rounded-full border px-5 py-2.5 text-sm font-semibold hover:bg-soft">
               <ReceiptText className="size-4" aria-hidden /> Receipt

@@ -17,8 +17,13 @@ export function clearApiToken() {
   cached = null;
 }
 
+// Any successful change tells the page, so counts such as the sidebar badges catch up straight away.
+export const CHANGED_EVENT = "khayal:changed";
+
 export async function authedFetch<T>(path: string, init: RequestInit = {}) {
-  return apiFetch<T>(path, { ...init, token: await getApiToken() });
+  const result = await apiFetch<T>(path, { ...init, token: await getApiToken() });
+  if (init.method && init.method !== "GET" && typeof window !== "undefined") window.dispatchEvent(new Event(CHANGED_EVENT));
+  return result;
 }
 
 // Signed-in readers send their token so the API applies their blocks and privacy (and skips the shared cache);

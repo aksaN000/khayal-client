@@ -25,7 +25,7 @@ import { MenuLink } from "@/components/ui/menu-parts";
 import IdentityChoices, { type Personal } from "@/components/layout/IdentityChoices";
 import { type MyStudio, useMyStudios } from "@/lib/studio";
 import { dashboardPath, type Role } from "@/lib/types";
-import { authedFetch } from "@/lib/use-api";
+import { authedFetch, CHANGED_EVENT } from "@/lib/use-api";
 import { initials } from "@/lib/utils";
 import CommandPalette from "./CommandPalette";
 import { type ArtistState, findIn, navFor, personalLabel, studioNav } from "./nav";
@@ -42,9 +42,11 @@ function useBadges(pathname: string) {
         .catch(() => undefined);
     load();
     const timer = window.setInterval(load, 60_000);
+    window.addEventListener(CHANGED_EVENT, load);
     return () => {
       active = false;
       window.clearInterval(timer);
+      window.removeEventListener(CHANGED_EVENT, load);
     };
   }, [pathname]);
   return badges;
