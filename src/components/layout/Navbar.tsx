@@ -1,10 +1,9 @@
 "use client";
 
-import { LayoutDashboard, Menu, MessageCircle, Search, Sparkles } from "lucide-react";
-import { dashboardPath, type Role } from "@/lib/types";
+import { Menu, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -25,6 +24,8 @@ import AccountMenu from "./AccountMenu";
 import ArtMenu from "./ArtMenu";
 import SearchDialog from "./SearchDialog";
 import ThemePicker from "./ThemePicker";
+import PhoneMenuLinks from "./PhoneMenuLinks";
+import TabBar from "./TabBar";
 
 const LINKS = [
   { href: "/feed", label: "Feed" },
@@ -129,8 +130,13 @@ export default function Navbar() {
   return (
     <>
       {user && user.role !== "admin" && <ChatDock />}
+      {user && (
+        <Suspense>
+          <TabBar user={user} onLogout={logout} />
+        </Suspense>
+      )}
       <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur print:hidden">
-        <div className="mx-auto flex h-20 bar-width items-center justify-between gap-6 px-5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+        <div className="mx-auto flex h-16 bar-width items-center sm:h-20 justify-between gap-6 px-5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr]">
           <Logo className="justify-self-start" />
 
           <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
@@ -151,8 +157,13 @@ export default function Navbar() {
             ) : user ? (
               <>
                 {user.role !== "admin" && <MessagesLink />}
-                <NotificationBell />
-                <AccountMenu user={user} onLogout={logout} />
+                {/* on a phone the bell and the account live in the bottom bar */}
+                <span className="hidden md:flex">
+                  <NotificationBell />
+                </span>
+                <span className="hidden md:flex">
+                  <AccountMenu user={user} onLogout={logout} />
+                </span>
               </>
             ) : (
               <div className="hidden items-center gap-2 sm:flex">
@@ -190,24 +201,7 @@ export default function Navbar() {
                   >
                     <Search className="size-4 shrink-0" aria-hidden /> <span className="truncate">Search art, artists and shows</span>
                   </button>
-                  {/* signed in, the person's own places come first */}
-                  {user && (
-                    <div className="mb-2 flex flex-col gap-1 border-b pb-3">
-                      <Link href={dashboardPath((user.role ?? "user") as Role)} onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-base hover:bg-soft">
-                        <LayoutDashboard className="size-4 text-primary" aria-hidden /> Your dashboard
-                      </Link>
-                      {user.role !== "admin" && (
-                        <Link href="/messages" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-base hover:bg-soft">
-                          <MessageCircle className="size-4 text-primary" aria-hidden /> Messages
-                        </Link>
-                      )}
-                    </div>
-                  )}
-                  <NavLinks vertical onNavigate={() => setMenuOpen(false)} />
-                  <Link href="/rubai" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-base text-muted-foreground hover:text-foreground">
-                    <Sparkles className="size-4" aria-hidden /> Ask Rubai
-                  </Link>
-                  <ThemePicker inline />
+                  <PhoneMenuLinks user={user} onNavigate={() => setMenuOpen(false)} />
                   {!user && (
                     <div className="mt-4 grid gap-2 border-t pt-4">
                       <Button asChild variant="outline" className="rounded-full">

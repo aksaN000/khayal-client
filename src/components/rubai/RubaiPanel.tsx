@@ -65,7 +65,7 @@ export default function RubaiPanel() {
       }}
     >
       {tipShown && (
-        <div role="status" className="fixed right-5 bottom-[calc(max(1.25rem,env(safe-area-inset-bottom))+4.25rem)] z-40 w-72 border bg-card p-4 text-sm shadow-lg max-sm:hidden motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 print:hidden">
+        <div role="status" className="fixed right-5 bottom-[calc(max(1.25rem,env(safe-area-inset-bottom))+4.25rem+var(--tabbar,0px))] z-40 w-72 border bg-card p-4 text-sm shadow-lg max-sm:hidden motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 print:hidden">
           <button type="button" onClick={dismissTip} aria-label="Dismiss tip" className="absolute top-2 right-2 rounded p-1 text-muted-foreground hover:text-foreground">
             <X className="size-3.5" />
           </button>
@@ -78,7 +78,7 @@ export default function RubaiPanel() {
       <SheetTrigger
         aria-label="Ask Rubai"
         className={cn(
-          "fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-40 flex size-12 items-center justify-center gap-2 rounded-full border bg-card text-foreground shadow-lg shadow-foreground/10 transition-transform hover:-translate-y-0.5 sm:h-12 sm:w-auto sm:px-5 print:hidden",
+          "fixed bottom-[calc(max(1.25rem,env(safe-area-inset-bottom))+var(--tabbar,0px))] right-5 z-40 flex size-12 items-center justify-center gap-2 rounded-full border bg-card text-foreground shadow-lg shadow-foreground/10 transition-transform hover:-translate-y-0.5 sm:h-12 sm:w-auto sm:px-5 print:hidden",
           docked && "lg:size-12 lg:px-0",
         )}
       >

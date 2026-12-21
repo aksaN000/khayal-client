@@ -446,3 +446,37 @@
     padding-inline: 0;
   }
 }
+
+/* While the phone's bottom bar shows (TabBar sets data-tabbar), the page ends above it and floating buttons sit
+   over it. --tabbar is 0 everywhere else, so the same rules hold on every screen. */
+@media (max-width: 767px) {
+  html[data-tabbar] {
+    --tabbar: calc(4rem + env(safe-area-inset-bottom));
+  }
+  html[data-tabbar] body {
+    padding-bottom: var(--tabbar);
+  }
+}
+
+/* Phone type, in one place: pages size their titles for desktop, so on a phone the big ones step down.
+   Outside any layer on purpose, so it wins over the per-page sizes; 640px and up keeps each page's own sizes. */
+@media (max-width: 639px) {
+  h1:is(.text-4xl, .text-5xl, .text-6xl) {
+    font-size: 2.25rem;
+    line-height: 1.1;
+  }
+  h1:is(.text-\[3\.2rem\]) {
+    font-size: 2.5rem;
+    line-height: 1.08;
+  }
+  h2:is(.text-4xl, .text-5xl) {
+    font-size: 1.875rem;
+    line-height: 1.15;
+  }
+  h2.text-3xl {
+    font-size: 1.625rem;
+  }
+  .text-\[17px\] {
+    font-size: 15px;
+  }
+}

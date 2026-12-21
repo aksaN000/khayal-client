@@ -36,7 +36,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         <Toaster
           position={phone ? "bottom-center" : "top-center"}
           offset={{ top: 92, bottom: 84 }}
-          mobileOffset={phone ? { bottom: 84 } : { top: 92 }}
+          mobileOffset={phone ? { bottom: "calc(84px + var(--tabbar, 0px))" } : { top: 92 }}
         />
       </TooltipProvider>
     </ThemeProvider>

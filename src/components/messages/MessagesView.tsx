@@ -56,8 +56,8 @@ export default function MessagesView({ conversationId, personId, workId, embedde
           embedded
             ? "h-[calc(100dvh-14rem)] min-h-[28rem]"
             : note
-              ? "h-[calc(100dvh-7.75rem)] border-x-0 md:h-[calc(100dvh-11.75rem)] md:border-x"
-              : "h-[calc(100dvh-5rem)] border-x-0 md:h-[calc(100dvh-9rem)] md:border-x",
+              ? "h-[calc(100dvh-6.75rem-var(--tabbar,0px))] border-x-0 sm:h-[calc(100dvh-7.75rem)] md:h-[calc(100dvh-11.75rem)] md:border-x"
+              : "h-[calc(100dvh-4rem-var(--tabbar,0px))] border-x-0 sm:h-[calc(100dvh-5rem)] md:h-[calc(100dvh-9rem)] md:border-x",
         )}
       >
         <aside className={cn("min-h-0 min-w-0 flex-col md:flex md:border-r", open ? "hidden" : "flex")} aria-label="Conversations">

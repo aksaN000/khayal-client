@@ -60,7 +60,7 @@ export default function MessagesLink() {
 
   return (
     <>
-      <Link href={inbox} className={cn(iconStyle, "hidden sm:flex lg:hidden")} aria-label={label}>
+      <Link href={inbox} className={cn(iconStyle, "hidden md:flex lg:hidden")} aria-label={label}>
         <MessageCircle className="size-5" />
         <Count unread={unread} />
       </Link>

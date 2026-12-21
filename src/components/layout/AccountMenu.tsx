@@ -23,7 +23,8 @@ function studioSummary(studio: MyStudio) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-export default function AccountMenu({ user, onLogout }: { user: User; onLogout: () => void }) {
+// tab: the same menu, opened from the phone's bottom bar ("You") instead of the header picture
+export default function AccountMenu({ user, onLogout, tab = false }: { user: User; onLogout: () => void; tab?: boolean }) {
   const counts = useUnreadCounts();
   const admin = user.role === "admin";
   const studios = useMyStudios(!admin);
@@ -44,9 +45,25 @@ export default function AccountMenu({ user, onLogout }: { user: User; onLogout: 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="relative rounded-full focus-visible:ring-2 focus-visible:ring-ring"
+        className={cn(
+          "relative rounded-full focus-visible:ring-2 focus-visible:ring-ring",
+          tab && "flex h-full w-full flex-col items-center justify-center gap-1 rounded-none text-[11px] text-muted-foreground",
+        )}
         aria-label={`Account menu, using Khayal as ${face.name}${total ? `, ${total} unread ${total === 1 ? "message" : "messages"}` : ""}`}
       >
+        {tab ? (
+          <>
+            <span className="relative">
+              <Avatar className="size-6 border">
+                {face.image && <AvatarImage src={face.image} alt="" />}
+                <AvatarFallback className="bg-soft text-[9px] font-semibold">{initials(face.name)}</AvatarFallback>
+              </Avatar>
+              {elsewhere > 0 && <span className="absolute -right-1 -top-1 size-2.5 rounded-full border-2 border-background bg-primary" aria-hidden />}
+            </span>
+            You
+          </>
+        ) : (
+          <>
         <Avatar className="size-10 border">
           {face.image && <AvatarImage src={face.image} alt="" />}
           <AvatarFallback className="bg-soft text-sm font-semibold">{initials(face.name)}</AvatarFallback>
@@ -57,8 +74,10 @@ export default function AccountMenu({ user, onLogout }: { user: User; onLogout: 
           </span>
         )}
         {total > 0 && <span className={cn("absolute right-0 top-0 size-3 rounded-full border-2 border-background bg-primary", !elsewhere && "sm:hidden")} aria-hidden />}
+          </>
+        )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" sideOffset={10} collisionPadding={12} className="w-[min(21rem,calc(100vw-1.5rem))] p-3">
+      <DropdownMenuContent align="end" side={tab ? "top" : "bottom"} sideOffset={10} collisionPadding={12} className="w-[min(21rem,calc(100vw-1.5rem))] p-3">
         <div className="flex items-center gap-3 px-2 pb-3 pt-1">
           <MenuFace name={face.name} image={face.image} size={44} />
           <span className="min-w-0">
