@@ -250,7 +250,7 @@ export function WorkFeedCard({ work }: { work: FeedWork }) {
         </Link>
         <Link href={`/artists/${work.seller.id}`} className="min-w-0 flex-1 text-sm text-muted-foreground">
           <span className="flex items-center gap-1 text-[15px] font-semibold text-foreground">
-            {studio} <BadgeCheck className="size-4 text-primary" aria-label="Verified artist" />
+            {studio} <BadgeCheck className="size-4 text-primary" aria-label={work.seller.businessName ? "Verified studio" : "Verified artist"} />
           </span>
           Added a new work · {ago(work.at)}
         </Link>
