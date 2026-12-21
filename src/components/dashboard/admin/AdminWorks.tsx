@@ -17,6 +17,7 @@ import { useApiData } from "@/lib/use-api-data";
 import { sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 import { siteChanged } from "@/lib/site-actions";
+import { useDebounced } from "@/lib/use-debounce";
 
 const STATUS: Record<ListingStatus, { label: string; tone: Tone }> = {
   pending: { label: "Waiting", tone: "warning" },
@@ -51,6 +52,7 @@ export default function AdminWorks() {
   const sort = params.get("sort") ?? "newest";
   const search = params.get("search") ?? "";
   const [text, setText] = useState(search);
+  const later = useDebounced();
   const query = new URLSearchParams({ page: String(page), limit: "10", sort, ...(status ? { status } : {}), ...(search ? { search } : {}) });
   const { data, error, reload } = useApiData<Page<Listing>>(`/listings/admin/all?${query}`);
   const week = useApiData<{ work: Listing; chosen: boolean } | null>("/listings/week");
@@ -118,7 +120,11 @@ export default function AdminWorks() {
           <input
             type="search"
             value={text}
-            onChange={(event) => setText(event.target.value)}
+            onChange={(event) => {
+              const value = event.target.value;
+              setText(value);
+              later(() => go({ search: value.trim() }));
+            }}
             placeholder="Search title, artist or studio"
             aria-label="Search works"
             className="h-11 w-72 max-w-full rounded-full border bg-card pl-10 pr-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -279,7 +285,7 @@ export default function AdminWorks() {
             <DetailList
               rows={[
                 ["Price", taka(open.price)],
-                ["Studio receives", taka(open.price * 0.88)],
+                ["Seller receives, before delivery", taka(open.price * 0.88)],
                 ["Delivery fee", taka(open.deliveryFee)],
                 ["Type", typeLabel(open)],
                 ["Availability", availabilityLabel(open)],

@@ -91,7 +91,7 @@ export default function OrdersTable({ side, fullPageBase }: { side: OrderSide; f
     data &&
     downloadCsv(
       `khayal-${side === "seller" ? "sales" : "orders"}-page-${page}.csv`,
-      ["Order", "Date", "Work", "Buyer", "Studio", "Amount", "Studio receives", "Payment", "Status"],
+      ["Order", "Date", "Work", "Buyer", "Studio", "Amount", "Seller receives", "Payment", "Status"],
       data.items.map((o) => [orderCode(o._id), o.createdAt.slice(0, 10), o.listing.title, o.buyer.name, o.seller.businessName ?? o.seller.name, o.amount, o.sellerEarning, o.paymentStatus, o.status]),
     );
 

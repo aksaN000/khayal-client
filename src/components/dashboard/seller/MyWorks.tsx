@@ -234,7 +234,7 @@ export default function MyWorks() {
             <DetailList
               rows={[
                 ["Price", taka(open.price)],
-                ["You receive", taka(open.price * 0.88)],
+                ["You receive, before delivery", taka(open.price * 0.88)],
                 ["Delivery fee", taka(open.deliveryFee)],
                 ["Type", typeLabel(open)],
                 ["Availability", availabilityLabel(open)],

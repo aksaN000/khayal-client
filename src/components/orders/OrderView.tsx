@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Clock, ExternalLink, MapPin, Package, ReceiptText, Truck } from "lucide-react";
+import { Check, Clock, ExternalLink, MapPin, Package, ReceiptText, Star, Truck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -16,7 +16,7 @@ const STEPS = [
   { key: "paid", label: "Paid", icon: ReceiptText },
   { key: "shipped", label: "Shipped", icon: Truck },
   { key: "delivered", label: "Delivered", icon: Package },
-  { key: "reviewed", label: "Reviewed", icon: Check },
+  { key: "reviewed", label: "Reviewed", icon: Star },
 ] as const;
 
 export function OrderTracker({ order }: { order: Order }) {
@@ -203,7 +203,10 @@ export default function OrderView({ order, side, onChange, compact }: { order: O
     <div className="flex flex-col gap-7">
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge tone={ORDER_STATUS[order.status].tone}>{ORDER_STATUS[order.status].label}</StatusBadge>
-        <StatusBadge tone={PAYMENT_STATUS[order.paymentStatus].tone}>{PAYMENT_STATUS[order.paymentStatus].label}</StatusBadge>
+        {/* "Paid" next to "Paid, to be shipped" or "On the way" says nothing new, so the payment shows only when it differs */}
+        {!(order.paymentStatus === "paid" && ["confirmed", "shipped", "delivered"].includes(order.status)) && (
+          <StatusBadge tone={PAYMENT_STATUS[order.paymentStatus].tone}>{PAYMENT_STATUS[order.paymentStatus].label}</StatusBadge>
+        )}
         {order.problem && !order.problem.decision && <StatusBadge tone="danger">Problem reported</StatusBadge>}
         <span className="text-sm text-muted-foreground">
           {orderCode(order._id)} · placed {when(order.createdAt)}
@@ -279,7 +282,7 @@ export default function OrderView({ order, side, onChange, compact }: { order: O
             {side !== "buyer" && (
               <>
                 <Row label="Khayal fee (12% of the work)" value={`− ${taka(order.fee)}`} />
-                <Row label="Studio receives" value={taka(order.sellerEarning)} />
+                <Row label={`${side === "seller" ? "You receive" : party === "studio" ? "The studio receives" : "The artist receives"}, with delivery`} value={taka(order.sellerEarning)} />
               </>
             )}
             {order.refundedAmount > 0 && <Row label="Refunded" value={`− ${taka(order.refundedAmount)}`} />}

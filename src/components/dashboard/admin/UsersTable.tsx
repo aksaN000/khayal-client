@@ -24,6 +24,7 @@ import type { Role, SellerStatus } from "@/lib/types";
 import ReasonDialog from "@/components/dashboard/ReasonDialog";
 import StudioHandOver from "./StudioHandOver";
 import { useApiData } from "@/lib/use-api-data";
+import { useDebounced } from "@/lib/use-debounce";
 import { taka } from "@/lib/listing";
 import { sendJson } from "@/lib/use-api";
 import { initials } from "@/lib/utils";
@@ -121,9 +122,10 @@ type Group = "explorer" | "artist" | "shop" | "studio" | "admin";
 export default function UsersTable({ fixedGroup }: { fixedGroup?: Group }) {
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
+  const later = useDebounced();
   const [group, setGroup] = useState<string>(fixedGroup ?? "");
   const [page, setPage] = useState(1);
-  const [sort, setSort] = useState<"newest" | "oldest" | "name">("newest");
+  const [sort, setSort] = useState<"newest" | "oldest" | "name" | "name-desc">("newest");
   const [openId, setOpenId] = useState<string | null>(null);
   const params = new URLSearchParams({ page: String(page), limit: "12", sort, ...(query ? { search: query } : {}), ...(group ? { group } : {}) });
   const { data, error, reload } = useApiData<Page<AdminUser>>(`/users?${params}`);
@@ -169,7 +171,14 @@ export default function UsersTable({ fixedGroup }: { fixedGroup?: Group }) {
           <input
             type="search"
             value={search}
-            onChange={(event) => setSearch(event.target.value)}
+            onChange={(event) => {
+              const value = event.target.value;
+              setSearch(value);
+              later(() => {
+                setQuery(value.trim());
+                setPage(1);
+              });
+            }}
             placeholder="Search by name, email or studio"
             aria-label="Search people"
             className="h-11 w-72 max-w-full rounded-full border bg-card pl-10 pr-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -208,10 +217,10 @@ export default function UsersTable({ fixedGroup }: { fixedGroup?: Group }) {
           <table className="w-full min-w-[760px] text-left text-[15px] [&_tr>*:first-child]:sticky [&_tr>*:first-child]:left-0 [&_tr>*:first-child]:z-10 [&_tr>*:first-child]:bg-card">
             <thead className="border-b text-sm text-muted-foreground">
               <tr>
-                <SortHeader label="Person" active={sort === "name"} direction="asc" onSort={() => { setSort("name"); setPage(1); }} />
+                <SortHeader label="Person" active={sort.startsWith("name")} direction={sort === "name-desc" ? "desc" : "asc"} onSort={() => { setSort(sort === "name" ? "name-desc" : "name"); setPage(1); }} />
                 <th className="px-4 py-3 font-medium">Role</th>
                 <th className="px-4 py-3 font-medium">City</th>
-                <SortHeader label="Joined" active={sort !== "name"} direction={sort === "oldest" ? "asc" : "desc"} onSort={() => { setSort(sort === "newest" ? "oldest" : "newest"); setPage(1); }} />
+                <SortHeader label="Joined" active={!sort.startsWith("name")} direction={sort === "oldest" ? "asc" : "desc"} onSort={() => { setSort(sort === "newest" ? "oldest" : "newest"); setPage(1); }} />
                 <th className="px-4 py-3 font-medium">Account</th>
                 <th className="px-4 py-3 text-right font-medium">Actions</th>
               </tr>

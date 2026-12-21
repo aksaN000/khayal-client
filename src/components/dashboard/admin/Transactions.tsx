@@ -34,7 +34,7 @@ export default function Transactions() {
     data &&
     downloadCsv(
       `khayal-transactions-page-${page}.csv`,
-      ["Transaction", "Order", "Date", "Buyer", "Studio", "Method", "Amount", "Khayal fee", "Refunded", "Status"],
+      ["Transaction", "Order", "Date", "Buyer", "Seller", "Method", "Amount", "Khayal fee", "Refunded", "Status"],
       data.items.map((p) => [p.transactionId, orderCode(p.orderId), p.createdAt.slice(0, 10), p.order?.buyer.name, p.order?.seller.businessName ?? p.order?.seller.name, p.method, p.amount, p.order?.fee, p.refunded, p.status]),
     );
 
@@ -110,7 +110,7 @@ export default function Transactions() {
             <table className="w-full min-w-[900px] text-left text-[15px]">
               <thead className="border-b text-sm text-muted-foreground">
                 <tr>
-                  {["Transaction", "Order", "Buyer", "Studio", "Method", "Amount", "Khayal fee", "Status"].map((h) => (
+                  {["Transaction", "Order", "Buyer", "Seller", "Method", "Amount", "Khayal fee", "Status"].map((h) => (
                     <th key={h} className="px-4 py-3 font-medium">
                       {h}
                     </th>
@@ -161,7 +161,7 @@ export default function Transactions() {
                 ["Studio", open.order?.seller.businessName ?? open.order?.seller.name ?? "-"],
                 ["Amount", taka(open.amount)],
                 ["Khayal fee", open.order ? taka(open.order.fee) : "-"],
-                ["Studio receives", open.order ? taka(open.order.sellerEarning) : "-"],
+                ["Seller receives, with delivery", open.order ? taka(open.order.sellerEarning) : "-"],
                 ["Refunded", taka(open.refunded)],
               ]}
             />
