@@ -213,7 +213,28 @@ export default function UsersTable({ fixedGroup }: { fixedGroup?: Group }) {
       ) : (
         <>
         <TableToolbar page={data.meta.page} limit={data.meta.limit} total={data.meta.total} noun="people" onExport={exportRows} />
-        <div className="scroll-shade-x overflow-x-auto border bg-card">
+        {/* on a phone each person is a card: who, their role and account state, and the details a tap away */}
+        <ul className="flex flex-col divide-y border bg-card sm:hidden">
+          {data.items.map((user) => (
+            <li key={user._id}>
+              <button type="button" onClick={() => setOpenId(user._id)} className="flex w-full items-center gap-3 p-3 text-left hover:bg-soft/60">
+                <Avatar className="size-10">
+                  {user.image && <AvatarImage src={user.image} alt="" />}
+                  <AvatarFallback className="bg-soft text-xs font-semibold">{initials(user.name)}</AvatarFallback>
+                </Avatar>
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="truncate font-medium">{user.businessName ?? user.name}</span>
+                  <span className="truncate text-xs text-muted-foreground">{user.email}</span>
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    {roleBadge(user)}
+                    {user.isBanned ? <StatusBadge tone="danger">Suspended</StatusBadge> : null}
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="scroll-shade-x hidden overflow-x-auto border bg-card sm:block">
           <table className="w-full min-w-[760px] text-left text-[15px] [&_tr>*:first-child]:sticky [&_tr>*:first-child]:left-0 [&_tr>*:first-child]:z-10 [&_tr>*:first-child]:bg-card">
             <thead className="border-b text-sm text-muted-foreground">
               <tr>

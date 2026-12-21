@@ -156,7 +156,27 @@ export default function AdminWorks() {
       ) : (
         <>
         <TableToolbar page={data.meta.page} limit={data.meta.limit} total={data.meta.total} noun="works" onExport={exportRows} />
-        <div className="scroll-shade-x overflow-x-auto border bg-card">
+        {/* on a phone each work is a card; approve, reject and feature are in its drawer */}
+        <ul className="flex flex-col divide-y border bg-card sm:hidden">
+          {data.items.map((work) => (
+            <li key={work._id}>
+              <button type="button" onClick={() => setOpen(work)} className="flex w-full gap-3 p-3 text-left hover:bg-soft/60">
+                <span className="relative size-16 shrink-0 bg-mat">
+                  <Image src={thumbOf(work.images[0])} alt="" fill sizes="64px" className="object-contain p-1" />
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="truncate font-display text-lg italic leading-tight">{work.title}</span>
+                  <span className="truncate text-xs text-muted-foreground">by {work.seller.businessName ?? work.seller.name}</span>
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    <span className="mr-1 text-sm font-medium">{taka(work.price)}</span>
+                    <StatusBadge tone={STATUS[work.status].tone}>{STATUS[work.status].label}</StatusBadge>
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="scroll-shade-x hidden overflow-x-auto border bg-card sm:block">
           <table className="w-full min-w-[780px] text-left text-[15px] [&_tr>*:first-child]:sticky [&_tr>*:first-child]:left-0 [&_tr>*:first-child]:z-10 [&_tr>*:first-child]:bg-card">
             <thead className="border-b text-sm text-muted-foreground">
               <tr>
