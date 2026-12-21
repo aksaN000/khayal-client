@@ -60,7 +60,7 @@ export default async function PersonalOverview({ name, side, artist = false }: {
           icon={ReceiptText}
           label="Purchases"
           value={String(data.orders.total)}
-          hint={data.orders.inProgress ? `${data.orders.inProgress} on the way` : "See all purchases"}
+          hint={data.orders.inProgress ? `${data.orders.inProgress} in progress` : "See all purchases"}
           href="/dashboard/user/orders"
         />
         <KpiCard

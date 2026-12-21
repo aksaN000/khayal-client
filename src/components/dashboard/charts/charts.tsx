@@ -119,6 +119,9 @@ export function TrendChart({ data, unit, label, money = false, bars = false }: {
       <YAxis tickFormatter={money ? compact : undefined} allowDecimals={false} tickLine={false} axisLine={false} width={money ? 44 : 32} />
     </>
   );
+  // a flat line on an empty axis reads like a broken chart; say plainly that nothing happened yet
+  if (data.every((point) => !point.v))
+    return <p className="flex h-64 items-center justify-center px-6 text-center text-sm text-muted-foreground">Nothing in this period yet.</p>;
   return (
     <ChartContainer config={config} className="h-64 w-full">
       {bars ? (

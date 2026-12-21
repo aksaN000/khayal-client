@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { MenuAction, MenuFace, MenuSection } from "@/components/ui/menu-parts";
-import { setIdentity } from "@/lib/identity";
+import { currentIdentity, setIdentity } from "@/lib/identity";
 import { unreadFor, useUnreadCounts } from "@/lib/messages";
 import type { MyStudio } from "@/lib/studio";
 
@@ -14,9 +14,21 @@ export function useSwitchIdentity(personal: Personal) {
   const router = useRouter();
   const pathname = usePathname();
   return (studio: MyStudio | null) => {
+    const before = currentIdentity();
+    const moved = pathname.startsWith("/dashboard");
     setIdentity(studio?._id ?? null);
-    if (pathname.startsWith("/dashboard")) router.push(studio ? `/dashboard/studio/${studio._id}` : personal.home);
-    toast.success(`You are now using Khayal as ${studio?.name ?? personal.name}`);
+    if (moved) router.push(studio ? `/dashboard/studio/${studio._id}` : personal.home);
+    // the same words as every other way of switching, with a way back
+    toast(studio ? `You are now working as ${studio.name}` : "You are working as yourself again", {
+      description: studio ? "Messages, posts and replies you send go out as the studio." : "Messages, posts and replies you send go out under your own name.",
+      action: {
+        label: "Switch back",
+        onClick: () => {
+          setIdentity(before);
+          if (moved) router.back();
+        },
+      },
+    });
   };
 }
 
