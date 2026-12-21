@@ -6,24 +6,18 @@ import { useCallback, useEffect, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ago } from "@/lib/community";
 import { isLive, useLiveEvent } from "@/lib/realtime";
-import { useMyStudios, useStudioUpkeep } from "@/lib/studio";
+import { type Note, useNoteStudio } from "@/lib/notes";
+import { useStudioUpkeep } from "@/lib/studio";
 import { authedFetch, sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 
-type Note = { _id: string; type: string; message: string; link: string; read: boolean; createdAt: string; studio?: { id: string; name: string } };
 
 export default function NotificationBell() {
   // the bell is there for every signed-in person, so it also keeps their studio rights fresh
   useStudioUpkeep();
   const [data, setData] = useState<{ items: Note[]; unread: number } | null>(null);
   const [open, setOpen] = useState(false);
-  // a note about one of your studios links into that studio's workspace; it says which studio, so "your earnings" is never read as your own
-  const studios = useMyStudios(true);
-  const studioOf = (note: Note) => {
-    if (note.studio) return note.studio.name;
-    const id = note.link.match(/^\/dashboard\/studio\/([a-f\d]{24})/i)?.[1];
-    return id ? (studios?.find((studio) => studio._id === id)?.name ?? "your studio") : null;
-  };
+  const studioOf = useNoteStudio();
 
   const load = useCallback(() => {
     authedFetch<{ items: Note[]; unread: number }>("/notifications")
@@ -100,6 +94,9 @@ export default function NotificationBell() {
             ))}
           </ul>
         )}
+        <Link href="/notifications" onClick={() => setOpen(false)} className="block border-t px-4 py-2.5 text-center text-sm font-semibold text-primary hover:bg-soft">
+          See all notifications
+        </Link>
       </PopoverContent>
     </Popover>
   );

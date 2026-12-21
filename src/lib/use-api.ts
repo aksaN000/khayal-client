@@ -5,16 +5,27 @@ import { apiFetch } from "./api";
 
 let cached: { token: string; expiresAt: number } | null = null;
 
+// requests that start together wait for the same token, so a burst of clicks asks the sign-in service only once
+let pending: Promise<string> | null = null;
+
 export async function getApiToken() {
   if (cached && cached.expiresAt > Date.now()) return cached.token;
-  const { data, error } = await authClient.token();
-  if (error || !data?.token) throw new Error("Please log in to continue");
-  cached = { token: data.token, expiresAt: Date.now() + 12 * 60 * 1000 };
-  return data.token;
+  pending ??= authClient
+    .token()
+    .then(({ data, error }) => {
+      if (error || !data?.token) throw new Error("Please log in to continue");
+      cached = { token: data.token, expiresAt: Date.now() + 12 * 60 * 1000 };
+      return data.token;
+    })
+    .finally(() => {
+      pending = null;
+    });
+  return pending;
 }
 
 export function clearApiToken() {
   cached = null;
+  pending = null;
 }
 
 // Any successful change tells the page, so counts such as the sidebar badges catch up straight away.

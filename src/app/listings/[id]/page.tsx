@@ -77,7 +77,6 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const studio = listing.seller.businessName ?? listing.seller.name;
   const kind = sellerKind(listing.seller);
   const original = listing.original;
-  const sqInch = (listing.widthCm * listing.heightCm) / 6.4516;
 
   return (
     <div className="mx-auto page-width px-5 pb-10 sm:px-8">
@@ -160,7 +159,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
             <span className={sold ? "text-4xl text-muted-foreground line-through" : "text-4xl"}>{taka(listing.price)}</span>
             {!sold && (
               <span className="text-sm text-muted-foreground">
-                {studio} receives {taka(listing.price * (1 - PLATFORM_FEE))} after the {PLATFORM_FEE * 100}% Khayal fee
+                {taka(listing.price * (1 - PLATFORM_FEE))} of it goes to {studio}
               </span>
             )}
           </div>
@@ -207,7 +206,6 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
             )}
             <Detail label="Condition" value={CONDITION_LABEL[listing.condition]} />
             <Detail label="Ships from" value={listing.location} />
-            <Detail label="Price per square inch" value={taka(listing.price / sqInch)} />
           </dl>
 
           {original && (

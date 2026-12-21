@@ -30,6 +30,10 @@ export async function apiFetch<T>(path: string, init: RequestInit & { token?: st
     ...(publicRead ? { next: { revalidate: PUBLIC_REVALIDATE_SECONDS, tags: ["public"] } } : { cache: "no-store" as const }),
     ...rest,
     headers: merged,
+  }).catch((error: Error) => {
+    // the browser's own "Failed to fetch" means the request never arrived; say that in plain words
+    if (error.name === "AbortError") throw error;
+    throw new ApiError(0, "Khayal could not be reached. Check your connection and try again.");
   });
 
   const body = await res.json().catch(() => null);
