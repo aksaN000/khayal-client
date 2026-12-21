@@ -2,14 +2,27 @@ import { ArrowUpRight, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-export function PageTitle({ title, description, children }: { title: string; description?: string; children?: React.ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-      <div className="min-w-[min(100%,22rem)] flex-1">
-        <h1 className="text-3xl leading-tight sm:text-4xl">{title}</h1>
-        {description && <p className="mt-1.5 text-sm text-muted-foreground sm:text-base">{description}</p>}
+// On a phone a single action sits on the title row as a smaller button, with the description under both.
+// stack: the action is a wider control (the date range tabs) and keeps its own row under the title.
+export function PageTitle({ title, description, children, stack = false }: { title: string; description?: string; children?: React.ReactNode; stack?: boolean }) {
+  if (stack || !children) {
+    return (
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <div className="min-w-[min(100%,22rem)] flex-1">
+          <h1 className="text-3xl leading-tight sm:text-4xl">{title}</h1>
+          {description && <p className="mt-1.5 text-sm text-muted-foreground sm:text-base">{description}</p>}
+        </div>
+        {children}
       </div>
-      {children}
+    );
+  }
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 sm:flex sm:flex-wrap sm:items-end sm:justify-between sm:gap-x-6 sm:gap-y-4">
+      <div className="contents sm:block sm:min-w-[min(100%,22rem)] sm:flex-1">
+        <h1 className="text-3xl leading-tight sm:text-4xl">{title}</h1>
+        {description && <p className="col-span-2 text-sm text-muted-foreground sm:mt-1.5 sm:text-base">{description}</p>}
+      </div>
+      <div className="col-start-2 row-start-1 flex items-center max-sm:[&_.bg-primary]:h-9 max-sm:[&_.bg-primary]:px-4 max-sm:[&_.bg-primary]:text-sm">{children}</div>
     </div>
   );
 }

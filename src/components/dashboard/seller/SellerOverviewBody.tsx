@@ -35,7 +35,7 @@ export default async function SellerOverviewBody({ range, base, title, studioId,
 
   return (
     <div className="flex flex-col gap-8">
-      <PageTitle title={title} description={`Sales, views and reviews for the ${period}.`}>
+      <PageTitle title={title} description={`Sales, views and reviews for the ${period}.`} stack>
         <div className="flex flex-wrap items-center gap-3">
           <Suspense>
             <RangeTabs />

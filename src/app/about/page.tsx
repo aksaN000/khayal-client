@@ -95,10 +95,10 @@ export default async function AboutPage() {
           </p>
           <p className="eyebrow mt-5 text-muted-foreground">Rabindranath Tagore, poet and painter, Stray Birds, 1916</p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <Link href="/listings" className="flex h-12 items-center rounded-full bg-primary px-7 font-semibold text-primary-foreground">
+            <Link href="/listings" className="flex h-12 items-center justify-center rounded-full bg-primary px-7 font-semibold max-sm:w-full text-primary-foreground">
               Explore the collection
             </Link>
-            <Link href="/contact" className="flex h-12 items-center rounded-full border px-6 font-medium hover:bg-soft">
+            <Link href="/contact" className="flex h-12 items-center justify-center rounded-full border px-6 font-medium max-sm:w-full hover:bg-soft">
               Write to us
             </Link>
           </div>

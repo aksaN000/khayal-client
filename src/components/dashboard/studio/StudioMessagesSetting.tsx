@@ -26,7 +26,7 @@ export default function StudioMessagesSetting({ studioId, initial }: { studioId:
         onChange={change}
         options={[
           ["everyone", "Everyone"],
-          ["following", "People the studio follows"],
+          ["following", "People we follow"],
           ["nobody", "No one"],
         ]}
         note="This applies to new conversations. Anyone can still ask about one of the studio's works, and conversations already open carry on."

@@ -86,14 +86,14 @@ export default function ColourField({ works }: { works: FieldWork[] }) {
               aria-pressed={family === colour.value}
               aria-label={`${colour.label}, ${colour.count} works`}
               title={`${colour.label}, ${colour.count} works`}
-              className={cn("relative transition-opacity duration-300", family && family !== colour.value && "opacity-30")}
+              className={cn("relative min-w-6 transition-opacity duration-300", family && family !== colour.value && "opacity-30")}
               style={{ background: colour.value === "ink" ? INK_BAND : colour.swatch, flexGrow: colour.count }}
             />
           ))}
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-3 text-sm sm:gap-x-6">
         <Choice label="Arrange" value={arrange} onChange={setArrange} options={[{ value: "colour", label: "By colour" }, { value: "light", label: "By light" }]} />
         <Choice label="Tiles" value={size} onChange={setSize} options={(Object.keys(SIZES) as Size[]).map((key) => ({ value: key, label: SIZES[key].label }))} />
         <label className="flex items-center gap-2">
@@ -161,7 +161,7 @@ export default function ColourField({ works }: { works: FieldWork[] }) {
 function Choice<T extends string>({ label, value, onChange, options }: { label: string; value: T; onChange: (value: T) => void; options: { value: T; label: string }[] }) {
   return (
     <div className="flex items-center gap-2" role="radiogroup" aria-label={label}>
-      <span className="text-muted-foreground">{label}</span>
+      <span className="text-muted-foreground max-sm:hidden">{label}</span>
       <div className="flex rounded-full border p-0.5">
         {options.map((option) => (
           <button
@@ -170,7 +170,7 @@ function Choice<T extends string>({ label, value, onChange, options }: { label: 
             role="radio"
             aria-checked={value === option.value}
             onClick={() => onChange(option.value)}
-            className={cn("rounded-full px-3 py-1", value === option.value ? "bg-foreground text-background" : "hover:bg-soft")}
+            className={cn("min-h-8 rounded-full px-3", value === option.value ? "bg-foreground text-background" : "hover:bg-soft")}
           >
             {option.label}
           </button>

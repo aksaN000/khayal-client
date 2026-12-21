@@ -23,7 +23,7 @@ export default function Hero({ work, label = "Work of the week" }: { work: Listi
           and every work is reviewed with care.
         </p>
         <div className="flex flex-wrap gap-3.5">
-          <Link href="/listings" className="flex h-13 items-center rounded-full bg-primary px-7 font-semibold text-primary-foreground transition-opacity hover:opacity-90">
+          <Link href="/listings" className="flex h-13 items-center justify-center rounded-full bg-primary px-7 font-semibold max-sm:w-full text-primary-foreground transition-opacity hover:opacity-90">
             Explore the collection
           </Link>
           <Link href="/rubai" className="flex h-13 items-center gap-2 rounded-full border px-6 font-medium transition-colors hover:bg-soft">

@@ -315,8 +315,8 @@ export default function SettingsView({
             label="How my reviews are signed"
             value={state.reviewsAs}
             options={[
-              ["name", "With my name"],
-              ["city", state.showCity ? "As a collector in my city" : "As a collector"],
+              ["name", "My name"],
+              ["city", state.showCity ? "Collector in my city" : "Collector"],
             ]}
             onChange={(value) =>
               save({ reviewsAs: value }, () =>

@@ -295,7 +295,7 @@ export default function ListingForm({ categories, listing, defaultLocation }: { 
           />
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-4 sm:gap-5">
           <TextField control={form.control} name="widthCm" label="Width (cm)" type="number" min={1} />
           <TextField control={form.control} name="heightCm" label="Height (cm)" type="number" min={1} />
           <TextField control={form.control} name="depthCm" label="Depth (cm)" type="number" min={0} description="Optional" />
@@ -341,10 +341,12 @@ export default function ListingForm({ categories, listing, defaultLocation }: { 
         )}
 
         <FieldSeparator>Price and delivery</FieldSeparator>
-        <div className="grid gap-5 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-5">
           <TextField control={form.control} name="price" label="Price (৳)" type="number" min={100} />
           <TextField control={form.control} name="deliveryFee" label="Delivery fee (৳)" type="number" min={0} />
-          <TextField control={form.control} name="location" label="Ships from" placeholder="Dhaka" />
+          <div className="col-span-2 sm:col-span-1">
+            <TextField control={form.control} name="location" label="Ships from" placeholder="Dhaka" />
+          </div>
         </div>
         {Number(price) > 0 && (
           <p className="bg-soft px-4 py-3 text-sm text-muted-foreground">

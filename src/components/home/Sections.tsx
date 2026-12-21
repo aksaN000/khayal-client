@@ -215,10 +215,10 @@ export function ArtistInvite() {
           </p>
         </div>
         <div className="flex flex-wrap gap-3 lg:justify-end">
-          <Link href="/register?type=seller" className="flex h-13 items-center rounded-full bg-primary px-7 font-semibold text-primary-foreground transition-opacity hover:opacity-90">
+          <Link href="/register?type=seller" className="flex h-13 items-center justify-center rounded-full bg-primary px-7 font-semibold max-sm:w-full text-primary-foreground transition-opacity hover:opacity-90">
             Open your studio
           </Link>
-          <Link href="/about" className="flex h-13 items-center rounded-full border px-6 font-medium transition-colors hover:bg-background">
+          <Link href="/about" className="flex h-13 items-center justify-center rounded-full border px-6 font-medium max-sm:w-full transition-colors hover:bg-background">
             How it works
           </Link>
         </div>

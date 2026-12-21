@@ -49,7 +49,7 @@ export default async function CollectionView({ params, fixedCategory, basePath }
 
   return (
     <div className="mx-auto page-width px-5 sm:px-8">
-      <section className="flex flex-wrap items-end justify-between gap-6 pb-6 pt-14">
+      <section className="flex flex-wrap items-end justify-between gap-5 pb-4 pt-8 sm:gap-6 sm:pb-6 sm:pt-14">
         <div>
           <h1 className="text-5xl leading-none sm:text-6xl">
             {activeCategory ? activeCategory.name : "The collection"}
@@ -69,14 +69,14 @@ export default async function CollectionView({ params, fixedCategory, basePath }
         </div>
       </section>
 
-      <div className="grid gap-12 pb-12 pt-6 lg:grid-cols-[240px_minmax(0,1fr)]">
+      <div className="grid gap-12 pb-12 pt-2 sm:pt-6 lg:grid-cols-[240px_minmax(0,1fr)]">
         <div className="hidden lg:block">
           <Suspense>
             <BrowseFilters categories={categories} fixedCategory={fixedCategory} facets={facets} />
           </Suspense>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-11">
+        <div className="flex min-w-0 flex-col gap-4 sm:gap-11">
           {result instanceof Error ? (
             <div className="bg-mat p-10 text-center">
               <h2 className="text-3xl">The collection could not load</h2>

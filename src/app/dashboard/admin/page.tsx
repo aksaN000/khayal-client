@@ -42,7 +42,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
 
   return (
     <div className="flex flex-col gap-8">
-      <PageTitle title="Platform overview" description={`Calculated on the server from live data, for the ${period}.`}>
+      <PageTitle title="Platform overview" description={`Calculated on the server from live data, for the ${period}.`} stack>
         <Suspense>
           <RangeTabs />
         </Suspense>
