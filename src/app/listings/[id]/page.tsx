@@ -31,7 +31,8 @@ const getListing = cache(async (id: string) => {
     if (!missing(error)) throw error;
   }
   try {
-    return await serverFetch<Listing>(`/listings/${id}`);
+    // signed in, the owner or a studio member may preview a work that is not public; signed out this is the same read, fresh
+    return await serverFetch<Listing>(`/listings/${id}`, { cache: "no-store", next: undefined });
   } catch (error) {
     if (missing(error)) return null;
     throw error;
