@@ -3,6 +3,9 @@
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from "recharts";
 import { type ChartConfig, ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { taka } from "@/lib/listing";
+import { PIE_COLORS } from "@/lib/chart-colors";
+
+export { PIE_COLORS };
 
 const monthLabel = (month: string) => new Date(`${month}-01T00:00:00Z`).toLocaleString("en-GB", { month: "short", timeZone: "UTC" });
 const compact = (value: number) => (value >= 100000 ? `${Math.round(value / 1000)}k` : value >= 1000 ? `${(value / 1000).toFixed(1)}k` : String(value));
@@ -67,8 +70,6 @@ export function HorizontalBars({ data, dataKey, nameKey, label, suffix = "" }: {
     </ChartContainer>
   );
 }
-
-export const PIE_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 
 export function DonutChart({ data, legend = true, compact = false }: { data: { name: string; value: number }[]; legend?: boolean; compact?: boolean }) {
   const config = Object.fromEntries(data.map((d, i) => [d.name, { label: d.name, color: PIE_COLORS[i % PIE_COLORS.length] }])) satisfies ChartConfig;

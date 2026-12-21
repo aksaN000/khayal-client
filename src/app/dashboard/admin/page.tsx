@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ChartCard, DonutChart, HorizontalBars, TrendChart } from "@/components/dashboard/charts/charts";
+import { PIE_COLORS } from "@/lib/chart-colors";
 import { type ActivityEvent, ActivityFeed, AttentionList, KpiCard, type Metric, RANGE_LABEL, RangeTabs } from "@/components/dashboard/insights";
 import { PageTitle } from "@/components/dashboard/ui";
 import SiteModeCard from "@/components/dashboard/admin/SiteModeCard";
@@ -22,7 +23,7 @@ type Overview = {
   activity: ActivityEvent[];
 };
 
-const STATUS_LABEL: Record<string, string> = { approved: "Live", pending: "Waiting", rejected: "Needs changes", sold: "Sold", active: "Live" };
+const STATUS_LABEL: Record<string, string> = { approved: "Live", pending: "Waiting", rejected: "Needs changes", sold: "Sold", active: "Live", reserved: "Reserved" };
 
 function waitingFor(since: string | null) {
   if (!since) return "";
@@ -91,7 +92,19 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
 
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard title="Works by status" description="Every work on the platform right now">
-          <DonutChart data={data.listingStatus.map((row) => ({ name: STATUS_LABEL[row.status] ?? row.status, value: row.n }))} />
+          <DonutChart data={[...data.listingStatus].sort((a, b) => b.n - a.n).map((row) => ({ name: STATUS_LABEL[row.status] ?? row.status, value: row.n }))} legend={false} />
+          {/* the small groups are slivers on the ring, so the exact numbers sit underneath */}
+          <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-1 border-t pt-3 text-sm">
+            {[...data.listingStatus].sort((a, b) => b.n - a.n).map((row, i) => (
+              <li key={row.status} className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2">
+                  <span className="size-2.5 shrink-0 rounded-full" style={{ background: PIE_COLORS[i % PIE_COLORS.length] }} aria-hidden />
+                  {STATUS_LABEL[row.status] ?? row.status}
+                </span>
+                <span className="text-muted-foreground">{row.n}</span>
+              </li>
+            ))}
+          </ul>
         </ChartCard>
         <ChartCard title="Largest categories" description="Live and sold works per category, with total views">
           <HorizontalBars data={data.topCategories} dataKey="n" nameKey="name" label="Works" />

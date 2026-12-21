@@ -257,13 +257,13 @@ export default function FeedView({ first = null }: { first?: FeedPage | null }) 
                   aria-selected={activeTab === value}
                   onClick={() => switchTab(value)}
                   className={cn(
-                    "-mb-px border-b-2 py-2.5 capitalize",
+                    "-mb-px border-b-2 py-2.5",
                     activeTab === value
                       ? "border-foreground text-foreground"
                       : "border-transparent text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  {value}
+                  {value === "following" ? "Following" : "Discover"}
                 </button>
               ))}
             </div>
