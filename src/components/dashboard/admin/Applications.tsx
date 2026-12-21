@@ -4,6 +4,7 @@ import { BadgeCheck, ExternalLink } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import { toast } from "sonner";
+import ConfirmDialog from "@/components/dashboard/ConfirmDialog";
 import ReasonDialog from "@/components/dashboard/ReasonDialog";
 import { TableToolbar } from "@/components/dashboard/table";
 import { EmptyState, StatusBadge } from "@/components/dashboard/ui";
@@ -44,6 +45,8 @@ export default function Applications() {
   const [page, setPage] = useState(1);
   const { data, error, reload } = useApiData<Page<Application>>(`/seller-applications?status=${status}${type ? `&type=${type}` : ""}&page=${page}&limit=6`);
   const [rejecting, setRejecting] = useState<Application | null>(null);
+  // verifying or opening a shop changes what a person can do on Khayal, so it is checked first like a rejection
+  const [approving, setApproving] = useState<Application | null>(null);
 
   const decide = async (application: Application, decision: "approve" | "reject", reason?: string) => {
     try {
@@ -124,7 +127,7 @@ export default function Applications() {
                   </p>
                 </div>
                 <StatusBadge tone={application.status === "approved" ? "success" : application.status === "rejected" ? "danger" : "warning"}>
-                  {application.status === "pending" ? "Waiting" : application.status}
+                  {application.status === "pending" ? "Waiting" : application.status === "approved" ? "Approved" : "Rejected"}
                 </StatusBadge>
               </div>
               <p className="text-[15px] leading-relaxed text-muted-foreground">{application.businessDescription}</p>
@@ -157,7 +160,7 @@ export default function Applications() {
               {application.rejectionReason && <p className="text-sm text-destructive">Reason given: {application.rejectionReason}</p>}
               {application.status === "pending" && (
                 <div className="flex gap-2">
-                  <Button className="rounded-full" onClick={() => decide(application, "approve")}>
+                  <Button className="rounded-full" onClick={() => setApproving(application)}>
                     {application.type === "verify" ? "Verify artist" : "Open shop"}
                   </Button>
                   <Button variant="outline" className="rounded-full" onClick={() => setRejecting(application)}>
@@ -172,6 +175,18 @@ export default function Applications() {
       )}
       {data && <Pagination page={data.meta.page} pages={data.meta.totalPages} onChange={setPage} />}
 
+      <ConfirmDialog
+        open={Boolean(approving)}
+        title={approving?.type === "verify" ? `Verify ${approving?.applicant.name}?` : `Open a shop for ${approving ? titleOf(approving) : ""}?`}
+        description={
+          approving?.type === "verify"
+            ? "They get the verified artist tick on their profile and works, and are told by notification."
+            : "They can list works for sale under this shop name as soon as you confirm, and are told by notification."
+        }
+        confirmLabel={approving?.type === "verify" ? "Verify artist" : "Open the shop"}
+        onClose={() => setApproving(null)}
+        onConfirm={() => approving && decide(approving, "approve")}
+      />
       <ReasonDialog
         open={Boolean(rejecting)}
         title={`Reject ${rejecting ? titleOf(rejecting) : "this application"}?`}

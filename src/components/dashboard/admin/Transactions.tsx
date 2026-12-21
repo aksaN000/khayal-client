@@ -102,7 +102,11 @@ export default function Transactions() {
       ) : !data ? (
         <div className="h-64 animate-pulse bg-soft" />
       ) : data.items.length === 0 ? (
-        <EmptyState icon={WalletCards} title="No transactions" text="Payments appear here once buyers pay. Every one is verified with the gateway first." />
+        status || method || search ? (
+          <EmptyState icon={WalletCards} title="Nothing here" text="No payments match these filters." />
+        ) : (
+          <EmptyState icon={WalletCards} title="No transactions" text="Payments appear here once buyers pay. Every one is verified with the gateway first." />
+        )
       ) : (
         <>
           <TableToolbar page={data.meta.page} limit={data.meta.limit} total={data.meta.total} noun="transactions" onExport={exportRows} />

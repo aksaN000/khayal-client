@@ -112,9 +112,13 @@ export default function DashboardShell({
                         </Link>
                       </SidebarMenuButton>
                       {badges[href] ? (
-                        <SidebarMenuBadge className="rounded-full bg-primary px-1.5 text-[11px] text-primary-foreground" aria-label={`${badges[href]} waiting`}>
-                          {badges[href]}
-                        </SidebarMenuBadge>
+                        <>
+                          <SidebarMenuBadge className="rounded-full bg-primary px-1.5 text-[11px] text-primary-foreground" aria-label={`${badges[href]} waiting`}>
+                            {badges[href]}
+                          </SidebarMenuBadge>
+                          {/* folded to icons, the count has no room; a dot still says something is waiting */}
+                          <span className="pointer-events-none absolute right-1 top-1 hidden size-2 rounded-full bg-primary group-data-[collapsible=icon]:block" aria-hidden />
+                        </>
                       ) : null}
                     </SidebarMenuItem>
                   ))}

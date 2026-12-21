@@ -204,7 +204,7 @@ export default function OrderView({ order, side, onChange, compact }: { order: O
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge tone={ORDER_STATUS[order.status].tone}>{ORDER_STATUS[order.status].label}</StatusBadge>
         {/* "Paid" next to "Paid, to be shipped" or "On the way" says nothing new, so the payment shows only when it differs */}
-        {!(order.paymentStatus === "paid" && ["confirmed", "shipped", "delivered"].includes(order.status)) && (
+        {!(order.paymentStatus === "paid" && ["confirmed", "shipped", "delivered"].includes(order.status)) && !(order.paymentStatus === "refunded" && order.status === "refunded") && (
           <StatusBadge tone={PAYMENT_STATUS[order.paymentStatus].tone}>{PAYMENT_STATUS[order.paymentStatus].label}</StatusBadge>
         )}
         {order.problem && !order.problem.decision && <StatusBadge tone="danger">Problem reported</StatusBadge>}
@@ -282,7 +282,7 @@ export default function OrderView({ order, side, onChange, compact }: { order: O
             {side !== "buyer" && (
               <>
                 <Row label="Khayal fee (12% of the work)" value={`− ${taka(order.fee)}`} />
-                <Row label={`${side === "seller" ? "You receive" : party === "studio" ? "The studio receives" : "The artist receives"}, with delivery`} value={taka(order.sellerEarning)} />
+                <Row label={`${side === "seller" ? "You receive" : party === "studio" ? "The studio receives" : "The artist receives"}, with delivery`} value={order.refundedAmount >= order.amount ? "Nothing, the order was refunded in full" : taka(order.sellerEarning)} />
               </>
             )}
             {order.refundedAmount > 0 && <Row label="Refunded" value={`− ${taka(order.refundedAmount)}`} />}

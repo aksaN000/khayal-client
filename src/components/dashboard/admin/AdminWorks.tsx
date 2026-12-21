@@ -7,6 +7,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import FeaturedSetting from "@/components/dashboard/admin/FeaturedSetting";
+import ConfirmDialog from "@/components/dashboard/ConfirmDialog";
 import ReasonDialog from "@/components/dashboard/ReasonDialog";
 import { DetailList, DetailSheet, downloadCsv, rowProps, SortHeader, TableToolbar } from "@/components/dashboard/table";
 import { EmptyState, StatusBadge, type Tone } from "@/components/dashboard/ui";
@@ -61,6 +62,8 @@ export default function AdminWorks() {
   const [featuredChoice, setFeaturedChoice] = useState<SiteState["featuredFor"] | null>(null);
   const featuredFor = featuredChoice ?? site.data?.featuredFor ?? "always";
   const [rejecting, setRejecting] = useState<Listing | null>(null);
+  // approving from the list, without opening the work, is checked first: it goes on public view at once
+  const [approving, setApproving] = useState<Listing | null>(null);
   const [open, setOpen] = useState<Listing | null>(null);
   const day = (value: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
   const exportRows = () =>
@@ -201,7 +204,7 @@ export default function AdminWorks() {
                           <button
                             type="button"
                             aria-label={`Approve ${work.title}`}
-                            onClick={() => act(work, sendJson(`/listings/${work._id}/review`, "PATCH", { decision: "approve" }), "The work is now live")}
+                            onClick={() => setApproving(work)}
                             className="flex size-9 items-center justify-center rounded-full text-success hover:bg-success/10"
                           >
                             <Check className="size-4" />
@@ -356,6 +359,14 @@ export default function AdminWorks() {
         )}
       </DetailSheet>
 
+      <ConfirmDialog
+        open={Boolean(approving)}
+        title={`Approve "${approving?.title ?? ""}"?`}
+        description="It goes on public view straight away and the artist is told. Open the work first if you have not looked at it yet."
+        confirmLabel="Approve"
+        onClose={() => setApproving(null)}
+        onConfirm={() => approving && act(approving, sendJson(`/listings/${approving._id}/review`, "PATCH", { decision: "approve" }), "The work is now live")}
+      />
       <ReasonDialog
         open={Boolean(rejecting)}
         title={rejecting?.status === "approved" ? `Take down "${rejecting.title}"?` : `Reject "${rejecting?.title ?? ""}"?`}

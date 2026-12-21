@@ -14,6 +14,7 @@ import { day, deadline, ORDER_STATUS, type Order, orderCode, type OrderSide, PAY
 import { useApiData } from "@/lib/use-api-data";
 import { cn } from "@/lib/utils";
 import OrderView from "./OrderView";
+import { useDebounced } from "@/lib/use-debounce";
 
 const ENDPOINT: Record<OrderSide, string> = { buyer: "/orders/mine", seller: "/orders/sales", admin: "/orders" };
 
@@ -65,6 +66,7 @@ export default function OrdersTable({ side, fullPageBase }: { side: OrderSide; f
   const page = Number(params.get("page") ?? "1") || 1;
   const openId = params.get("order");
   const [term, setTerm] = useState(search);
+  const later = useDebounced();
 
   const query = new URLSearchParams({
     page: String(page),
@@ -129,7 +131,11 @@ export default function OrdersTable({ side, fullPageBase }: { side: OrderSide; f
             <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <input
               value={term}
-              onChange={(event) => setTerm(event.target.value)}
+              onChange={(event) => {
+                const value = event.target.value;
+                setTerm(value);
+                later(() => go({ q: value.trim() }));
+              }}
               placeholder={side === "admin" ? "Order ID, buyer, studio or work" : "Order ID, buyer or work"}
               aria-label="Search orders"
               className="h-11 w-full rounded-full border bg-background pl-11 pr-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
