@@ -11,21 +11,40 @@ import { cn } from "@/lib/utils";
 export default function WalkThrough({ works, title }: { works: ShowWork[]; title: string }) {
   const [index, setIndex] = useState<number | null>(null);
   const start = useRef<number | null>(null);
+  const dialog = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const open = index !== null;
   const go = useCallback((step: number) => setIndex((current) => (current === null ? current : Math.min(works.length - 1, Math.max(0, current + step)))), [works.length]);
 
   useEffect(() => {
     if (!open) return;
+    // focus moves into the walk-through, Tab stays inside it, and closing returns focus to the button that opened it
+    const opener = trigger.current;
+    dialog.current?.querySelector<HTMLElement>("button")?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "ArrowRight") go(1);
       if (event.key === "ArrowLeft") go(-1);
       if (event.key === "Escape") setIndex(null);
+      if (event.key === "Tab" && dialog.current) {
+        const items = [...dialog.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")];
+        if (items.length === 0) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
+      opener?.focus();
     };
   }, [open, go]);
 
@@ -34,15 +53,17 @@ export default function WalkThrough({ works, title }: { works: ShowWork[]; title
 
   return (
     <>
-      <button type="button" onClick={() => setIndex(0)} className="flex h-12 w-fit items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground hover:opacity-90">
+      <button ref={trigger} type="button" onClick={() => setIndex(0)} className="flex h-12 w-fit items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground hover:opacity-90">
         <Footprints className="size-4" aria-hidden /> Walk through
       </button>
       {work && index !== null && (
         <div
           role="dialog"
           aria-modal="true"
+          ref={dialog}
           aria-label={`${title}, work ${index + 1} of ${works.length}`}
-          className="fixed inset-0 z-50 flex flex-col bg-[#14110f] text-white"
+          // pan-y keeps a sideways swipe for moving between works instead of letting the browser take it
+          className="fixed inset-0 z-50 flex touch-pan-y flex-col bg-[#14110f] text-white"
           onPointerDown={(event) => (start.current = event.clientX)}
           onPointerUp={(event) => {
             if (start.current === null) return;
