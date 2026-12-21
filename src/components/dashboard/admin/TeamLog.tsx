@@ -53,9 +53,14 @@ const AREAS = [
 ] as const;
 
 const when = (value: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(value));
+// field names as words: "isHidden" reads "Hidden", "featuredDays" reads "Featured days"
+const words = (key: string) => {
+  const plain = key.replace(/^is(?=[A-Z])/, "").replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
+  return plain.charAt(0).toUpperCase() + plain.slice(1);
+};
 const describe = (detail: Record<string, unknown>) =>
   Object.entries(detail)
-    .map(([key, value]) => (typeof value === "boolean" ? `${key}: ${value ? "yes" : "no"}` : `${key}: ${String(value)}`))
+    .map(([key, value]) => (typeof value === "boolean" ? `${words(key)}: ${value ? "yes" : "no"}` : `${words(key)}: ${String(value)}`))
     .join(" · ");
 
 // Who on the team did what, and when: every admin action that changed something.
