@@ -22,12 +22,19 @@ function toQuery(params: Search, extra: Record<string, string> = {}) {
   return query;
 }
 
+// the filters that narrow the category counts: everything in use except the category itself and the paging
+function facetQuery(params: Search) {
+  const query = toQuery(params);
+  for (const key of ["category", "page", "sort"]) query.delete(key);
+  return query;
+}
+
 export default async function CollectionView({ params, fixedCategory, basePath }: { params: Search; fixedCategory?: string; basePath: string }) {
   const query = toQuery(params, { limit: "12", ...(fixedCategory ? { category: fixedCategory } : {}) });
   const [result, categories, facets] = await Promise.all([
     apiFetch<Page<Listing>>(`/listings?${query}`).catch((error: Error) => error),
     apiFetch<Category[]>("/categories").catch(() => [] as Category[]),
-    apiFetch<NonNullable<Facets>>("/listings/facets").catch((): Facets => null),
+    apiFetch<NonNullable<Facets>>(`/listings/facets?${facetQuery(params)}`).catch((): Facets => null),
   ]);
 
   const activeCategory = categories.find((category) => category.slug === (fixedCategory ?? params.category));

@@ -4,13 +4,7 @@ import { SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { COLOURS } from "@/lib/colours";
 import { type Category, CONDITION_LABEL, type Condition } from "@/lib/listing";
 import { cn } from "@/lib/utils";
@@ -23,7 +17,8 @@ const KINDS = [
 ];
 
 // the kinds and conditions the public works actually have; null when the API could not say, and then every choice shows
-export type Facets = { kinds: string[]; conditions: string[] } | null;
+// categories: how many works each category holds under the other filters in use, keyed by category id
+export type Facets = { kinds: string[]; conditions: string[]; categories?: Record<string, number> } | null;
 
 export function useQueryUpdater() {
   const router = useRouter();
@@ -44,69 +39,33 @@ export function useQueryUpdater() {
 }
 
 function Heading({ children }: { children: React.ReactNode }) {
-  return (
-    <h2 className="eyebrow mb-3.5 font-sans text-xs font-semibold text-muted-foreground">
-      {children}
-    </h2>
-  );
+  return <h2 className="eyebrow mb-3.5 font-sans text-xs font-semibold text-muted-foreground">{children}</h2>;
 }
 
-export function MobileFilters({
-  categories,
-  fixedCategory,
-  facets,
-}: {
-  categories: Category[];
-  fixedCategory?: string;
-  facets: Facets;
-}) {
+export function MobileFilters({ categories, fixedCategory, facets }: { categories: Category[]; fixedCategory?: string; facets: Facets }) {
   const params = useSearchParams();
-  const count = [
-    "category",
-    "colour",
-    "condition",
-    "kind",
-    "minPrice",
-    "maxPrice",
-  ].filter((key) => params.get(key)).length;
+  const count = ["category", "colour", "condition", "kind", "minPrice", "maxPrice"].filter((key) => params.get(key)).length;
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <button
-          type="button"
-          className="flex h-12 items-center gap-2 rounded-full border bg-card px-5 text-[15px] lg:hidden"
-        >
+        <button type="button" className="flex h-12 items-center gap-2 rounded-full border bg-card px-5 text-[15px] lg:hidden">
           <SlidersHorizontal className="size-4" aria-hidden /> Filters
           {count ? ` (${count})` : ""}
         </button>
       </SheetTrigger>
       <SheetContent side="left" className="w-[88vw] max-w-sm overflow-y-auto">
         <SheetHeader>
-          <SheetTitle className="font-display text-3xl font-normal">
-            Filters
-          </SheetTitle>
+          <SheetTitle className="font-display text-3xl font-normal">Filters</SheetTitle>
         </SheetHeader>
         <div className="px-4 pb-8">
-          <BrowseFilters
-            categories={categories}
-            fixedCategory={fixedCategory}
-            facets={facets}
-          />
+          <BrowseFilters categories={categories} fixedCategory={fixedCategory} facets={facets} />
         </div>
       </SheetContent>
     </Sheet>
   );
 }
 
-export default function BrowseFilters({
-  categories,
-  fixedCategory,
-  facets,
-}: {
-  categories: Category[];
-  fixedCategory?: string;
-  facets: Facets;
-}) {
+export default function BrowseFilters({ categories, fixedCategory, facets }: { categories: Category[]; fixedCategory?: string; facets: Facets }) {
   const params = useSearchParams();
   const update = useQueryUpdater();
   const [minPrice, setMinPrice] = useState(params.get("minPrice") ?? "");
@@ -116,29 +75,13 @@ export default function BrowseFilters({
   const kind = params.get("kind") ?? "";
   const colour = params.get("colour") ?? "";
   // a choice no work has would only ever show an empty page, so it is left out (unless it is the one selected, so it can be cleared)
-  const kinds = KINDS.filter(
-    (item) =>
-      !item.value ||
-      !facets ||
-      facets.kinds.includes(item.value) ||
-      kind === item.value,
-  );
-  const conditions = CONDITIONS.filter(
-    ([value]) =>
-      !facets || facets.conditions.includes(value) || condition === value,
-  );
+  const kinds = KINDS.filter((item) => !item.value || !facets || facets.kinds.includes(item.value) || kind === item.value);
+  const conditions = CONDITIONS.filter(([value]) => !facets || facets.conditions.includes(value) || condition === value);
   const showKinds = kinds.length > 2 || Boolean(kind);
   const showConditions = conditions.length > 1 || Boolean(condition);
-  const hasFilters = [
-    fixedCategory ? "" : "category",
-    "colour",
-    "condition",
-    "kind",
-    "minPrice",
-    "maxPrice",
-    "search",
-    "location",
-  ].some((key) => params.get(key));
+  const hasFilters = [fixedCategory ? "" : "category", "colour", "condition", "kind", "minPrice", "maxPrice", "search", "location"].some((key) =>
+    params.get(key),
+  );
 
   const urlPrices = `${params.get("minPrice") ?? ""}|${params.get("maxPrice") ?? ""}`;
   const [syncedPrices, setSyncedPrices] = useState(urlPrices);
@@ -162,9 +105,7 @@ export default function BrowseFilters({
                 aria-pressed={kind === item.value}
                 className={cn(
                   "rounded-full border px-3.5 py-1.5 text-sm transition-colors",
-                  kind === item.value
-                    ? "border-foreground bg-foreground text-background"
-                    : "hover:border-foreground/50",
+                  kind === item.value ? "border-foreground bg-foreground text-background" : "hover:border-foreground/50",
                 )}
               >
                 {item.label}
@@ -181,9 +122,7 @@ export default function BrowseFilters({
             <button
               key={item.value}
               type="button"
-              onClick={() =>
-                update({ colour: colour === item.value ? null : item.value })
-              }
+              onClick={() => update({ colour: colour === item.value ? null : item.value })}
               aria-pressed={colour === item.value}
               aria-label={item.label}
               title={item.label}
@@ -196,11 +135,7 @@ export default function BrowseFilters({
           ))}
         </div>
         {colour && (
-          <button
-            type="button"
-            onClick={() => update({ colour: null })}
-            className="mt-2.5 w-fit text-sm text-primary underline-offset-4 hover:underline"
-          >
+          <button type="button" onClick={() => update({ colour: null })} className="mt-2.5 w-fit text-sm text-primary underline-offset-4 hover:underline">
             Any colour
           </button>
         )}
@@ -209,10 +144,7 @@ export default function BrowseFilters({
       {fixedCategory ? (
         <div>
           <Heading>Category</Heading>
-          <Link
-            href="/categories"
-            className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
-          >
+          <Link href="/categories" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
             See all categories
           </Link>
         </div>
@@ -223,20 +155,13 @@ export default function BrowseFilters({
             <button
               type="button"
               onClick={() => update({ category: null })}
-              className={cn(
-                "flex justify-between text-left",
-                !active
-                  ? "font-semibold text-foreground"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
+              className={cn("flex justify-between text-left", !active ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground")}
             >
               <span>All categories</span>
             </button>
             {categories
-              .filter(
-                (category) =>
-                  category.availableCount > 0 || category.slug === active,
-              )
+              .map((category) => ({ ...category, shown: facets?.categories ? (facets.categories[category._id] ?? 0) : category.availableCount }))
+              .filter((category) => category.shown > 0 || category.slug === active)
               .map((category) => (
                 <button
                   key={category._id}
@@ -245,15 +170,11 @@ export default function BrowseFilters({
                   aria-pressed={active === category.slug}
                   className={cn(
                     "flex justify-between gap-3 text-left",
-                    active === category.slug
-                      ? "font-semibold text-foreground"
-                      : "text-muted-foreground hover:text-foreground",
+                    active === category.slug ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   <span>{category.name}</span>
-                  <span className="text-muted-foreground">
-                    {category.availableCount}
-                  </span>
+                  <span className="text-muted-foreground">{category.shown}</span>
                 </button>
               ))}
           </div>
@@ -276,9 +197,7 @@ export default function BrowseFilters({
             <input
               inputMode="numeric"
               value={minPrice}
-              onChange={(event) =>
-                setMinPrice(event.target.value.replace(/\D/g, ""))
-              }
+              onChange={(event) => setMinPrice(event.target.value.replace(/\D/g, ""))}
               placeholder="Min"
               className="h-11 w-full rounded-xl border bg-card px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
@@ -288,18 +207,13 @@ export default function BrowseFilters({
             <input
               inputMode="numeric"
               value={maxPrice}
-              onChange={(event) =>
-                setMaxPrice(event.target.value.replace(/\D/g, ""))
-              }
+              onChange={(event) => setMaxPrice(event.target.value.replace(/\D/g, ""))}
               placeholder="Max"
               className="h-11 w-full rounded-xl border bg-card px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </label>
         </div>
-        <button
-          type="submit"
-          className="mt-2.5 h-10 w-full rounded-full border text-sm font-medium transition-colors hover:bg-soft"
-        >
+        <button type="submit" className="mt-2.5 h-10 w-full rounded-full border text-sm font-medium transition-colors hover:bg-soft">
           Apply price
         </button>
       </form>
@@ -309,10 +223,7 @@ export default function BrowseFilters({
           <Heading>Condition</Heading>
           <div className="flex flex-col gap-2.5">
             {conditions.map(([value, label]) => (
-              <label
-                key={value}
-                className="flex cursor-pointer items-center gap-2.5"
-              >
+              <label key={value} className="flex cursor-pointer items-center gap-2.5">
                 <input
                   type="radio"
                   name="condition"
@@ -324,11 +235,7 @@ export default function BrowseFilters({
               </label>
             ))}
             {condition && (
-              <button
-                type="button"
-                onClick={() => update({ condition: null })}
-                className="w-fit text-sm text-primary underline-offset-4 hover:underline"
-              >
+              <button type="button" onClick={() => update({ condition: null })} className="w-fit text-sm text-primary underline-offset-4 hover:underline">
                 Any condition
               </button>
             )}

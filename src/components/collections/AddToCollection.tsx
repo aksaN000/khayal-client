@@ -20,14 +20,22 @@ export default function AddToCollection({ listingId, title, className }: { listi
   const [busy, setBusy] = useState<string | null>(null);
   const [name, setName] = useState("");
 
+  // while the dialog is open the rows keep their places (a new collection goes on top), so nothing jumps under the pointer
   const load = () =>
     authedFetch<CollectionCard[]>(`/collections/mine?work=${listingId}`)
-      .then(setList)
+      .then((fresh) =>
+        setList((before) => {
+          if (!before) return fresh;
+          const place = new Map(before.map((item, index) => [item._id, index]));
+          return [...fresh].sort((a, b) => (place.get(a._id) ?? -1) - (place.get(b._id) ?? -1));
+        }),
+      )
       .catch((error: Error) => toast.error(error.message));
 
   const show = () => {
     if (!requireLogin()) return;
     setOpen(true);
+    setList(null);
     load();
   };
 
