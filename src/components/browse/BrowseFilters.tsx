@@ -29,6 +29,8 @@ export function useQueryUpdater() {
     if (!("page" in changes)) next.delete("page");
     const query = next.toString();
     router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    // new results start at the top; staying far down would leave the empty-state message out of sight
+    if (window.scrollY > 400) window.scrollTo({ top: 0, behavior: "smooth" });
   };
 }
 
