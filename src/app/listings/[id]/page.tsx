@@ -263,7 +263,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           <>
             <h2 className="text-4xl">About the original</h2>
             <div className="flex max-w-2xl flex-col gap-4">
-              <p className="whitespace-pre-line font-display text-xl leading-relaxed">{original.note.text}</p>
+              <p className="whitespace-pre-line font-display text-lg leading-relaxed sm:text-xl">{original.note.text}</p>
               <p className="text-sm text-muted-foreground">
                 From the {original.note.source}&apos;s notes on {original.title}
                 {original.note.license === "CC BY 4.0" ? (

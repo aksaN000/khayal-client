@@ -7,7 +7,7 @@ import { bylineOf, type Listing, taka } from "@/lib/listing";
 export default function Hero({ work, label = "Work of the week" }: { work: Listing | null; label?: string }) {
   const image = work?.images[0];
   return (
-    <section className="grid items-center gap-14 pb-24 pt-14 lg:grid-cols-2 lg:gap-20 lg:pb-28 lg:pt-16">
+    <section className="grid items-center gap-10 pb-14 pt-8 sm:gap-14 sm:pb-24 sm:pt-14 lg:grid-cols-2 lg:gap-20 lg:pb-28 lg:pt-16">
       <Reveal eager className="flex flex-col gap-7">
         <p className="eyebrow text-muted-foreground">A quiet home for Bangladeshi art</p>
         <h1 className="text-[3.2rem] font-normal leading-[1.08] tracking-[0.01em] sm:text-[4.1rem] 3xl:text-[5rem]">
@@ -38,7 +38,7 @@ export default function Hero({ work, label = "Work of the week" }: { work: Listi
       {work && image ? (
         <Reveal eager delay={0.15}>
           <Link href={`/listings/${work._id}`} className="group flex flex-col gap-5">
-            <div className="art-mat relative aspect-[4/5] p-10 sm:p-14 lg:max-h-[min(80svh,52rem)] lg:w-full">
+            <div className="art-mat relative aspect-[4/5] p-6 sm:p-14 lg:max-h-[min(80svh,52rem)] lg:w-full">
               <span className="relative block size-full">
                 <Image src={image.url} alt={image.alt ?? work.title} fill priority sizes="(min-width: 1024px) 45vw, 90vw" className="object-contain drop-shadow-[0_24px_30px_rgb(0_0_0/0.25)]" />
               </span>

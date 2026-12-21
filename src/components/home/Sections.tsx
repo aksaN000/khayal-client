@@ -27,7 +27,7 @@ export type ArtistSummary = {
 
 export function Quote({ text, by, bordered = false }: { text: string; by: string; bordered?: boolean }) {
   return (
-    <section className={bordered ? "border-y py-24 text-center" : "py-20 text-center"}>
+    <section className={bordered ? "border-y py-14 text-center sm:py-24" : "py-12 text-center sm:py-20"}>
       <Reveal>
         <p className="mx-auto max-w-3xl font-display text-3xl italic leading-snug sm:text-4xl">&ldquo;{text}&rdquo;</p>
         <p className="eyebrow mt-5 text-muted-foreground">{by}</p>
@@ -38,7 +38,7 @@ export function Quote({ text, by, bordered = false }: { text: string; by: string
 
 export function WorksGrid({ title, text, href, linkLabel, works, empty }: { title: string; text?: string; href: string; linkLabel: string; works: Listing[]; empty: string }) {
   return (
-    <section className="py-20">
+    <section className="py-12 sm:py-20">
       <SectionHeading title={title} text={text} href={href} linkLabel={linkLabel} />
       {works.length === 0 ? (
         <p className="bg-mat p-10 text-center text-muted-foreground">{empty}</p>
@@ -65,7 +65,7 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <section className="border-t py-24">
+    <section className="border-t py-14 sm:py-24">
       <SectionHeading title="How Khayal works" text="Four quiet steps from first look to a work on your wall." />
       <Stagger className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
         {STEPS.map((step, index) => (
@@ -85,7 +85,7 @@ export function CategoryStrip({ categories: all }: { categories: Category[] }) {
   const categories = all.filter((category) => (category.availableCount ?? 0) > 0);
   if (categories.length === 0) return null;
   return (
-    <section className="py-20">
+    <section className="py-12 sm:py-20">
       <SectionHeading title="Popular categories" text="Ways into the collection, ordered by how many works each one holds." href="/categories" linkLabel="All categories" />
       <Stagger className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-6">
         {categories.map((category) => (
@@ -135,7 +135,7 @@ export function ColourStrip({ available }: { available: string[] | null }) {
 export function FeaturedArtists({ artists }: { artists: ArtistSummary[] }) {
   if (artists.length === 0) return null;
   return (
-    <section className="border-t py-24">
+    <section className="border-t py-14 sm:py-24">
       <SectionHeading title="Artists and studios to know" text="Verified artists who offer their own work, and studios with their teams, with what collectors say." />
       <Stagger className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         {artists.map((artist) => {
@@ -180,7 +180,7 @@ const BENEFITS = [
 
 export function WhyKhayal() {
   return (
-    <section className="grid gap-12 border-t py-24 lg:grid-cols-[1fr_1.3fr]">
+    <section className="grid gap-8 border-t py-14 sm:gap-12 sm:py-24 lg:grid-cols-[1fr_1.3fr]">
       <Reveal>
         <h2 className="text-4xl leading-tight sm:text-5xl">Why choose Khayal</h2>
         <p className="mt-4 max-w-md text-muted-foreground">
@@ -205,8 +205,8 @@ export function WhyKhayal() {
 
 export function ArtistInvite() {
   return (
-    <section className="py-20">
-      <Reveal className="grid items-center gap-10 bg-mat p-10 sm:p-14 lg:grid-cols-[1.4fr_1fr]">
+    <section className="py-12 sm:py-20">
+      <Reveal className="grid items-center gap-8 bg-mat p-6 sm:gap-10 sm:p-14 lg:grid-cols-[1.4fr_1fr]">
         <div>
           <h2 className="text-4xl leading-tight sm:text-5xl">Are you an artist?</h2>
           <p className="mt-4 max-w-xl text-muted-foreground">

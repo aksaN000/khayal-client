@@ -214,7 +214,7 @@ export default async function ShowPage({ params }: { params: Promise<{ slug: str
       <section className="mx-auto grid w-full page-width gap-10 px-5 sm:px-8 lg:grid-cols-[1.4fr_1fr]">
         <div className="flex flex-col gap-4">
           <p className="eyebrow text-xs font-semibold text-muted-foreground">About the show</p>
-          <p className="whitespace-pre-line font-display text-2xl leading-relaxed">{show.statement}</p>
+          <p className="whitespace-pre-line font-display text-xl leading-relaxed sm:text-2xl">{show.statement}</p>
         </div>
         <div className="flex flex-col gap-6">
           <VisitCard show={show} />

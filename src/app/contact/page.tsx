@@ -17,8 +17,9 @@ export default async function ContactPage() {
   const { mode } = await getSite();
   const faq = FAQ.filter((item) => !("demo" in item) || mode === "demo");
   return (
-    <div className="mx-auto grid page-width gap-14 px-5 pb-16 pt-16 sm:px-8 lg:grid-cols-2">
-      <div className="flex flex-col gap-6">
+    // Phones read intro, then the form, then the questions; from lg the questions sit under the intro beside the form.
+    <div className="mx-auto grid page-width gap-10 px-5 pb-16 pt-10 sm:gap-14 sm:px-8 sm:pt-16 lg:grid-cols-2">
+      <div className="flex flex-col gap-6 lg:col-start-1">
         <p className="eyebrow text-muted-foreground">Contact</p>
         <h1 className="text-5xl leading-tight sm:text-6xl">Come say hello.</h1>
         <p className="text-[17px] leading-relaxed text-muted-foreground">
@@ -27,7 +28,12 @@ export default async function ContactPage() {
         <p className="border-y py-5 text-[15px]">
           <span className="font-semibold">Studio</span> <span className="text-muted-foreground">Dhaka, Bangladesh</span>
         </p>
-        <h2 className="mt-2 text-3xl">Before you write</h2>
+      </div>
+      <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <ContactForm />
+      </div>
+      <div className="flex flex-col gap-6 lg:col-start-1">
+        <h2 className="text-3xl">Before you write</h2>
         <dl className="flex flex-col gap-5">
           {faq.map((item) => (
             <div key={item.q}>
@@ -37,7 +43,6 @@ export default async function ContactPage() {
           ))}
         </dl>
       </div>
-      <ContactForm />
     </div>
   );
 }

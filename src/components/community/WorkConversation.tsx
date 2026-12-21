@@ -37,7 +37,7 @@ export default function WorkConversation({ listingId, sellerId, appreciationCoun
           <ReportDialog targetType="listing" targetId={listingId} ownerId={sellerId} label="Report this work" />
         </div>
       </div>
-      <Comments targetType="listing" targetId={listingId} onCount={setCount} ownerId={sellerId} ownerLabel={sellerKind === "studio" ? "Studio" : "Artist"} placeholder={`Ask the ${sellerKind} a question, or share what this work makes you feel`} />
+      <Comments targetType="listing" targetId={listingId} onCount={setCount} ownerId={sellerId} ownerLabel={sellerKind === "studio" ? "Studio" : "Artist"} placeholder={`Ask the ${sellerKind} a question or share a thought`} />
     </section>
   );
 }

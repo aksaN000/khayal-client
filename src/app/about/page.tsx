@@ -46,7 +46,7 @@ export default async function AboutPage() {
           </p>
         </Reveal>
         <Reveal delay={0.15}>
-          <div className="art-mat relative aspect-[4/5] p-12">
+          <div className="art-mat relative aspect-[4/5] p-6 sm:p-12">
             {work?.images[0] && (
               <span className="relative block size-full">
                 <Image src={work.images[0].url} alt={work.images[0].alt ?? work.title} fill priority sizes="(min-width: 1024px) 40vw, 90vw" className="object-contain" />
@@ -56,7 +56,7 @@ export default async function AboutPage() {
         </Reveal>
       </section>
 
-      <section className="grid gap-10 border-t py-20 lg:grid-cols-[1fr_1.2fr]">
+      <section className="grid gap-8 border-t py-12 sm:gap-10 sm:py-20 lg:grid-cols-[1fr_1.2fr]">
         <Reveal>
           <p className="eyebrow mb-3 text-muted-foreground">Why the name</p>
           <h2 className="text-4xl leading-tight sm:text-5xl">
@@ -74,7 +74,7 @@ export default async function AboutPage() {
         </Reveal>
       </section>
 
-      <section className="border-t py-20">
+      <section className="border-t py-12 sm:py-20">
         <h2 className="mb-11 text-4xl sm:text-5xl">Four things you can do here</h2>
         <Stagger className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {PILLARS.map((pillar) => (
@@ -88,7 +88,7 @@ export default async function AboutPage() {
 
       <WhyKhayal />
 
-      <section className="border-t py-24 text-center">
+      <section className="border-t py-14 text-center sm:py-24">
         <Reveal>
           <p className="mx-auto max-w-3xl font-display text-3xl italic leading-snug sm:text-4xl">
             &ldquo;The artist is the lover of Nature, therefore he is her slave and her master.&rdquo;

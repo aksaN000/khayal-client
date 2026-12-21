@@ -49,7 +49,7 @@ function Composer({ placeholder, onSend, autoFocus, onCancel }: { placeholder: s
         rows={1}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="block max-h-32 min-h-11 flex-1 resize-none rounded-[22px] border bg-background px-4 py-2.5 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="block max-h-32 min-h-11 flex-1 resize-none rounded-[22px] [field-sizing:content] border bg-background px-4 py-2.5 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
       {onCancel && (
         <button type="button" onClick={onCancel} className="h-11 rounded-full px-3 text-sm text-muted-foreground hover:text-foreground">
