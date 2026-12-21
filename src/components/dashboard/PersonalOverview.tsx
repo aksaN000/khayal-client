@@ -45,7 +45,7 @@ export default async function PersonalOverview({ name, side, artist = false }: {
       {artist && data.art && (
         <section aria-label="Your art" className="flex flex-col gap-3">
           <h2 className="font-sans text-base font-semibold">Your art</h2>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <StatCard icon={Users} label="Followers" value={String(data.art.followers)} hint="People who follow your work" />
             <StatCard icon={Newspaper} label="Posts" value={String(data.art.posts)} hint="Share a sketch or a work in progress" href="/feed" />
             <StatCard icon={Sparkles} label="Appreciations" value={String(data.art.appreciations)} hint="On everything you posted" />
@@ -55,7 +55,7 @@ export default async function PersonalOverview({ name, side, artist = false }: {
         </section>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard
           icon={ReceiptText}
           label="Purchases"

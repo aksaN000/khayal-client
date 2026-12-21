@@ -41,16 +41,16 @@ export default function Transactions() {
   return (
     <div className="flex flex-col gap-5">
       {data && (
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4">
           {[
             ["Received", taka(data.sums.amount), "All payments matching these filters"],
             ["Refunded", taka(data.sums.refunded), "Sent back through the same gateway"],
             ["Net", taka(data.sums.amount - data.sums.refunded), "Received minus refunds"],
           ].map(([label, value, hint]) => (
-            <div key={label} className="border bg-card p-5">
-              <p className="text-sm text-muted-foreground">{label}</p>
-              <p className="mt-2 font-display text-3xl">{value}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
+            <div key={label} className="min-w-0 border bg-card p-3 sm:p-5">
+              <p className="text-xs text-muted-foreground sm:text-sm">{label}</p>
+              <p className="mt-1 truncate font-display text-lg sm:mt-2 sm:text-3xl">{value}</p>
+              <p className="mt-1 hidden text-xs text-muted-foreground sm:block">{hint}</p>
             </div>
           ))}
         </div>

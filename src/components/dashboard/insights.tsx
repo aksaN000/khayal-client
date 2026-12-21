@@ -31,7 +31,7 @@ function Delta({ current, previous, range }: { current: number; previous: number
   return (
     <span className={cn("flex items-center gap-1 text-xs font-medium", up ? "text-success" : "text-destructive")}>
       <Icon className="size-3.5" aria-hidden />
-      {Math.abs(pct)}%<span className="font-normal text-muted-foreground"> vs previous {RANGE_LABEL[range]?.replace("last ", "")}</span>
+      {Math.abs(pct)}%<span className="font-normal text-muted-foreground max-sm:sr-only"> vs previous {RANGE_LABEL[range]?.replace("last ", "")}</span>
     </span>
   );
 }
@@ -54,9 +54,9 @@ export function KpiCard({
   href?: string;
 }) {
   const body = (
-    <div className={cn("flex h-full min-w-0 flex-col gap-3 overflow-hidden border bg-card p-5", href && "transition-colors group-hover:border-primary/50")}>
+    <div className={cn("flex h-full min-w-0 flex-col gap-3 overflow-hidden border bg-card p-4 sm:p-5", href && "transition-colors group-hover:border-primary/50")}>
       <div className="flex items-center justify-between gap-3">
-        <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <span className="flex items-center gap-1.5 text-xs text-muted-foreground sm:text-sm">
           {label}
           <span className="relative z-10">
             <InfoTip text={info} />
@@ -65,8 +65,11 @@ export function KpiCard({
         <Icon className="size-4.5 text-primary" aria-hidden />
       </div>
       <div className="flex min-w-0 items-end justify-between gap-3">
-        <p className="shrink-0 whitespace-nowrap font-display text-4xl leading-none">{value}</p>
-        <Sparkline series={metric.series} />
+        <p className="shrink-0 whitespace-nowrap font-display text-2xl leading-none sm:text-4xl">{value}</p>
+        {/* the trend line needs room; on a phone the card shows the figure and the change */}
+        <span className="hidden min-w-0 flex-1 justify-end sm:flex">
+          <Sparkline series={metric.series} />
+        </span>
       </div>
       <Delta current={metric.current} previous={metric.previous} range={range} />
     </div>

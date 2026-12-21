@@ -48,7 +48,7 @@ export default async function SellerOverviewBody({ range, base, title, studioId,
         </div>
       </PageTitle>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <KpiCard icon={ReceiptText} label="Paid orders" value={String(data.kpis.orders.current)} metric={data.kpis.orders} range={data.range} info={`Orders for your works whose payment was confirmed in the ${period}.`} href={to("/dashboard/seller/sales")} />
         <KpiCard
           icon={WalletCards}

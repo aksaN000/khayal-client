@@ -6,8 +6,8 @@ export function PageTitle({ title, description, children }: { title: string; des
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
       <div className="min-w-[min(100%,22rem)] flex-1">
-        <h1 className="text-4xl leading-tight">{title}</h1>
-        {description && <p className="mt-1.5 text-muted-foreground">{description}</p>}
+        <h1 className="text-3xl leading-tight sm:text-4xl">{title}</h1>
+        {description && <p className="mt-1.5 text-sm text-muted-foreground sm:text-base">{description}</p>}
       </div>
       {children}
     </div>
@@ -30,12 +30,13 @@ export function StatusBadge({ tone, children }: { tone: Tone; children: React.Re
 
 export function StatCard({ icon: Icon, label, value, hint, href }: { icon: LucideIcon; label: string; value: string; hint?: string; href?: string }) {
   const body = (
-    <div className={cn("h-full border bg-card p-5", href && "transition-colors group-hover:border-primary/50")}>
+    // compact on a phone, where two sit side by side
+    <div className={cn("h-full border bg-card p-4 sm:p-5", href && "transition-colors group-hover:border-primary/50")}>
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">{label}</p>
+        <p className="text-xs text-muted-foreground sm:text-sm">{label}</p>
         <Icon className="size-4.5 text-primary" aria-hidden />
       </div>
-      <p className="mt-3 whitespace-nowrap font-display text-4xl leading-none">{value}</p>
+      <p className="mt-3 whitespace-nowrap font-display text-2xl leading-none sm:text-4xl">{value}</p>
       {hint && (
         <p className="mt-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
           {hint}

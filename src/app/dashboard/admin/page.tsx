@@ -50,7 +50,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
 
       <SiteModeCard site={site} />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <KpiCard icon={Users} label="People who joined" value={String(data.kpis.people.current)} metric={data.kpis.people} range={data.range} info={`New accounts of any role created in the ${period}.`} href="/dashboard/admin/users" />
         <KpiCard icon={Palette} label="Works added" value={String(data.kpis.works.current)} metric={data.kpis.works} range={data.range} info={`Works submitted by artists and studios in the ${period}, whatever their review status.`} href="/dashboard/admin/listings?status=" />
         <KpiCard icon={ReceiptText} label="Paid orders" value={String(data.kpis.orders.current)} metric={data.kpis.orders} range={data.range} info={`Orders paid in the ${period} and kept: ones refunded in full or cancelled are left out, the same as in the sales value.`} href="/dashboard/admin/orders" />
