@@ -1,4 +1,4 @@
-export type WelcomeKind = "google" | "back" | "new";
+export type WelcomeKind = "google" | "back" | "new" | "bye";
 
 export function withWelcome(path: string, kind: WelcomeKind) {
   const url = new URL(path, window.location.origin);

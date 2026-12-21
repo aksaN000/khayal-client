@@ -2,9 +2,8 @@
 
 import { Menu, Search, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import NotificationBell from "@/components/layout/NotificationBell";
@@ -68,7 +67,6 @@ function NavLinks({ vertical = false, onNavigate }: { vertical?: boolean; onNavi
 
 export default function Navbar() {
   const { data: session, isPending } = useSession();
-  const router = useRouter();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -96,12 +94,11 @@ export default function Navbar() {
     else if (/^\/dashboard\/(user|seller)(\/|$)/.test(pathname)) setIdentity(null);
   }, [pathname, userId]);
 
+  // A full page load after signing out drops every cached page, list and store, so nothing private stays on screen.
   const logout = async () => {
-    await signOut();
+    await signOut().catch(() => null);
     clearClientSession();
-    toast.success("You have logged out. Come back soon.");
-    router.push("/");
-    router.refresh();
+    window.location.replace("/?welcome=bye");
   };
 
   return (
@@ -148,7 +145,7 @@ export default function Navbar() {
                   <Menu className="size-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-80">
+              <SheetContent side="right" className="w-80 overflow-y-auto">
                 <SheetHeader>
                   <SheetTitle asChild>
                     <div>
@@ -156,7 +153,7 @@ export default function Navbar() {
                     </div>
                   </SheetTitle>
                 </SheetHeader>
-                <div className="flex flex-col gap-1 px-4">
+                <div className="flex flex-col gap-1 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
                   <button
                     type="button"
                     onClick={() => {

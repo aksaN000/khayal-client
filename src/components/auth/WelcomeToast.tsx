@@ -16,7 +16,9 @@ export default function WelcomeToast() {
     const kind = params.get("welcome");
     if (!kind || isPending || shown.current) return;
     shown.current = true;
-    if (session) {
+    if (kind === "bye") {
+      if (!session) toast.success("You have logged out. Come back soon.");
+    } else if (session) {
       const first = session.user.name.split(" ")[0];
       const message =
         kind === "google"
