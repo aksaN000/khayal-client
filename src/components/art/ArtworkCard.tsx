@@ -8,7 +8,7 @@ export default function ArtworkCard({ listing, priority = false }: { listing: Li
   const sold = listing.status === "sold";
   return (
     <article className="group flex h-full flex-col">
-      <Link href={`/listings/${listing._id}`} className="block focus-visible:outline-none" aria-label={`${listing.title}, ${bylineOf(listing)}`}>
+      <Link href={`/listings/${listing._id}`} className="block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring" aria-label={`${listing.title}, ${bylineOf(listing)}`}>
         <div className="relative flex aspect-square items-center justify-center bg-mat p-6 transition-[padding] duration-500 group-hover:p-5 sm:p-8 sm:group-hover:p-7">
           {image && (
             <span className="relative block size-full">

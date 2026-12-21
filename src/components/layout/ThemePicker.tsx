@@ -78,7 +78,8 @@ export default function ThemePicker({ className, inline = false }: { className?:
           </span>
         </button>
         {open && (
-          <div className="mt-2 flex flex-col gap-4 px-1 pb-2">
+          // the list opens below the menu's last rows, so it is brought into view rather than left under the fold
+          <div ref={(node) => node?.scrollIntoView({ block: "nearest", behavior: "smooth" })} className="mt-2 flex flex-col gap-4 px-1 pb-2">
             {groups.map((group) => (
               <div key={group.label}>
                 <p className="eyebrow mb-2 text-[11px] text-muted-foreground">{group.label}</p>

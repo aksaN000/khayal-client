@@ -35,7 +35,7 @@ export function OrderTracker({ order }: { order: Order }) {
               <span
                 className={cn(
                   "flex size-10 shrink-0 items-center justify-center rounded-full border-2",
-                  done ? "border-success bg-success text-white" : index === current + 1 && !stopped ? "border-primary text-primary" : "border-border text-muted-foreground",
+                  done ? "border-success bg-success text-background" : index === current + 1 && !stopped ? "border-primary text-primary" : "border-border text-muted-foreground",
                 )}
                 aria-current={index === current ? "step" : undefined}
               >

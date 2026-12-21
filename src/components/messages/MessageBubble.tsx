@@ -11,10 +11,10 @@ import { cn } from "@/lib/utils";
 
 function WorkCard({ work, mine }: { work: MessageWork; mine: boolean }) {
   return (
-    <Link href={`/listings/${work._id}`} className={cn("mb-1.5 flex items-center gap-3 p-2 text-sm", mine ? "bg-primary-foreground/15" : "bg-background")}>
+    <Link href={`/listings/${work._id}`} className={cn("mb-1.5 flex items-center gap-3 p-2 text-sm", mine ? "bg-black/15" : "bg-background")}>
       <span className="relative size-12 shrink-0 overflow-hidden bg-soft">{work.image && <Image src={work.image} alt="" fill sizes="48px" className="object-cover" />}</span>
       <span className="min-w-0">
-        <span className="block text-xs opacity-75">About this work</span>
+        <span className="block text-xs">About this work</span>
         <span className="block truncate font-medium">{work.title}</span>
       </span>
     </Link>

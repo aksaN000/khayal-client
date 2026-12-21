@@ -127,7 +127,7 @@ export default function BrowseFilters({ categories, fixedCategory, facets }: { c
               aria-label={item.label}
               title={item.label}
               className={cn(
-                "size-8 rounded-full border border-foreground/15 ring-offset-2 ring-offset-background transition-transform hover:scale-110",
+                "size-8 rounded-full border border-foreground/35 ring-offset-2 ring-offset-background transition-transform hover:scale-110",
                 colour === item.value && "ring-2 ring-foreground",
               )}
               style={{ background: item.swatch }}

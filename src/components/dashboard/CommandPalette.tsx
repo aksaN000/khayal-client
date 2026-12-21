@@ -101,7 +101,7 @@ export default function CommandPalette({ groups, open, onOpenChange, searchIn = 
                 type="button"
                 onMouseEnter={() => setActive(index)}
                 onClick={() => go(entry.href)}
-                className={cn("flex w-full items-center justify-between gap-3 rounded-md px-3 py-2.5 text-left", index === active && "bg-soft")}
+                className={cn("flex w-full items-center justify-between gap-3 rounded-md px-3 py-2.5 text-left", index === active && "bg-primary/12 ring-1 ring-primary/30")}
               >
                 <span className="min-w-0">
                   <span className="block text-sm font-medium">{entry.label}</span>

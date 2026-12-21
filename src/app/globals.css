@@ -296,6 +296,15 @@
   :lang(bn) {
     font-family: var(--font-bengali), serif;
   }
+  /* a clear focus mark for keyboard users wherever a control does not draw its own ring */
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible,
+  [role="button"]:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
   /* example text in a field stays lighter than anything typed, so it never reads as a filled-in value */
   input::placeholder,
   textarea::placeholder {

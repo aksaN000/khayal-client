@@ -119,7 +119,7 @@ export function ColourStrip({ available }: { available: string[] | null }) {
           <StaggerItem key={colour.value}>
             <Link href={`/listings?colour=${colour.value}`} className="group flex w-20 flex-col items-center gap-3 text-center sm:w-24">
               <span
-                className="block size-16 rounded-full shadow-[inset_0_-6px_14px_rgb(0_0_0/0.18),0_10px_24px_rgb(0_0_0/0.10)] transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-105 sm:size-20"
+                className="block size-16 rounded-full border border-foreground/25 shadow-[inset_0_-6px_14px_rgb(0_0_0/0.18),0_10px_24px_rgb(0_0_0/0.10)] transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-105 sm:size-20"
                 style={{ background: colour.swatch }}
                 aria-hidden
               />

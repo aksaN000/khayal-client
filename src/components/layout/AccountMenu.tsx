@@ -58,7 +58,7 @@ export default function AccountMenu({ user, onLogout }: { user: User; onLogout: 
         )}
         {total > 0 && <span className={cn("absolute right-0 top-0 size-3 rounded-full border-2 border-background bg-primary", !elsewhere && "sm:hidden")} aria-hidden />}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" sideOffset={10} className="w-[min(21rem,calc(100vw-1.5rem))] p-3">
+      <DropdownMenuContent align="end" sideOffset={10} collisionPadding={12} className="w-[min(21rem,calc(100vw-1.5rem))] p-3">
         <div className="flex items-center gap-3 px-2 pb-3 pt-1">
           <MenuFace name={face.name} image={face.image} size={44} />
           <span className="min-w-0">

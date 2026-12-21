@@ -106,14 +106,14 @@ export default function DashboardShell({
                 <SidebarMenu>
                   {group.items.map(({ href, label, icon: Icon }) => (
                     <SidebarMenuItem key={href}>
-                      <SidebarMenuButton asChild isActive={href === current?.href} tooltip={label}>
+                      <SidebarMenuButton asChild isActive={href === current?.href} tooltip={label} className="data-[active=true]:bg-primary/12 data-[active=true]:font-semibold">
                         <Link href={href}>
                           <Icon /> <span>{label}</span>
                         </Link>
                       </SidebarMenuButton>
                       {badges[href] ? (
                         <>
-                          <SidebarMenuBadge className="rounded-full bg-primary px-1.5 text-[11px] text-primary-foreground" aria-label={`${badges[href]} waiting`}>
+                          <SidebarMenuBadge className="rounded-full bg-primary px-1.5 text-[11px] text-primary-foreground! peer-hover/menu-button:text-primary-foreground! peer-data-[active=true]/menu-button:text-primary-foreground!" aria-label={`${badges[href]} waiting`}>
                             {badges[href]}
                           </SidebarMenuBadge>
                           {/* folded to icons, the count has no room; a dot still says something is waiting */}

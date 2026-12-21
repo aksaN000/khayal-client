@@ -7,6 +7,9 @@ import { PIE_COLORS } from "@/lib/chart-colors";
 
 export { PIE_COLORS };
 
+// axis labels follow the theme's quiet text colour; the chart library's own grey is too faint on the dark themes
+const AXIS_TEXT = "var(--muted-foreground)";
+
 const monthLabel = (month: string) => new Date(`${month}-01T00:00:00Z`).toLocaleString("en-GB", { month: "short", timeZone: "UTC" });
 const compact = (value: number) => (value >= 100000 ? `${Math.round(value / 1000)}k` : value >= 1000 ? `${(value / 1000).toFixed(1)}k` : String(value));
 
@@ -32,8 +35,8 @@ export function MoneyAreaChart({ data, dataKey, label }: { data: Record<string, 
           </linearGradient>
         </defs>
         <CartesianGrid vertical={false} />
-        <XAxis dataKey="month" tickFormatter={monthLabel} tickLine={false} axisLine={false} tickMargin={8} />
-        <YAxis tickFormatter={compact} tickLine={false} axisLine={false} width={44} />
+        <XAxis dataKey="month" tickFormatter={monthLabel} tick={{ fill: AXIS_TEXT }} tickLine={false} axisLine={false} tickMargin={8} />
+        <YAxis tickFormatter={compact} tick={{ fill: AXIS_TEXT }} tickLine={false} axisLine={false} width={44} />
         <ChartTooltip content={<ChartTooltipContent labelFormatter={(value) => monthLabel(String(value))} formatter={(value) => taka(Number(value))} />} />
         <Area type="monotone" dataKey={dataKey} stroke={`var(--color-${dataKey})`} strokeWidth={2} fill={`url(#fill-${dataKey})`} />
       </AreaChart>
@@ -47,8 +50,8 @@ export function MonthlyCountChart({ data, dataKey, label }: { data: Record<strin
     <ChartContainer config={config} className="h-64 w-full">
       <BarChart data={data} margin={{ left: 4, right: 8, top: 8 }}>
         <CartesianGrid vertical={false} />
-        <XAxis dataKey="month" tickFormatter={monthLabel} tickLine={false} axisLine={false} tickMargin={8} />
-        <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={32} />
+        <XAxis dataKey="month" tickFormatter={monthLabel} tick={{ fill: AXIS_TEXT }} tickLine={false} axisLine={false} tickMargin={8} />
+        <YAxis allowDecimals={false} tick={{ fill: AXIS_TEXT }} tickLine={false} axisLine={false} width={32} />
         <ChartTooltip content={<ChartTooltipContent labelFormatter={(value) => monthLabel(String(value))} />} />
         <Bar dataKey={dataKey} fill={`var(--color-${dataKey})`} radius={[4, 4, 0, 0]} />
       </BarChart>
@@ -63,7 +66,7 @@ export function HorizontalBars({ data, dataKey, nameKey, label, suffix = "" }: {
       <BarChart data={data} layout="vertical" margin={{ left: 8, right: 24 }}>
         <CartesianGrid horizontal={false} />
         <XAxis type="number" hide domain={[0, "dataMax"]} />
-        <YAxis type="category" dataKey={nameKey} tickLine={false} axisLine={false} width={150} tick={{ fontSize: 12 }} tickFormatter={(v: string) => (v.length > 22 ? `${v.slice(0, 21)}…` : v)} />
+        <YAxis type="category" dataKey={nameKey} tickLine={false} axisLine={false} width={150} tick={{ fontSize: 12, fill: AXIS_TEXT }} tickFormatter={(v: string) => (v.length > 22 ? `${v.slice(0, 21)}…` : v)} />
         <ChartTooltip content={<ChartTooltipContent formatter={(value) => `${value}${suffix}`} />} />
         <Bar dataKey={dataKey} fill={`var(--color-${dataKey})`} radius={[0, 6, 6, 0]} />
       </BarChart>
@@ -116,7 +119,7 @@ export function TrendChart({ data, unit, label, money = false, bars = false }: {
     <>
       <CartesianGrid vertical={false} />
       <XAxis dataKey="t" tickFormatter={(value: string) => pointLabel(value, unit)} tickLine={false} axisLine={false} tickMargin={8} minTickGap={24} />
-      <YAxis tickFormatter={money ? compact : undefined} allowDecimals={false} tickLine={false} axisLine={false} width={money ? 44 : 32} />
+      <YAxis tickFormatter={money ? compact : undefined} allowDecimals={false} tick={{ fill: AXIS_TEXT }} tickLine={false} axisLine={false} width={money ? 44 : 32} />
     </>
   );
   // a flat line on an empty axis reads like a broken chart; say plainly that nothing happened yet
