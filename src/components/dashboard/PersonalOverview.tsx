@@ -22,7 +22,7 @@ export type Overview = {
 const day = (value: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
 
 // What you collect, save and review: the same for explorers and for artists, who collect too.
-export default async function PersonalOverview({ name, side }: { name: string; side: (data: Overview) => React.ReactNode }) {
+export default async function PersonalOverview({ name, side, artist = false }: { name: string; side: (data: Overview) => React.ReactNode; artist?: boolean }) {
   const [data, saved] = await Promise.all([
     serverFetch<Overview>("/analytics/me"),
     serverFetch<Listing[]>("/wishlist").catch(() => [] as Listing[]),
@@ -34,7 +34,7 @@ export default async function PersonalOverview({ name, side }: { name: string; s
 
   return (
     <div className="flex flex-col gap-8">
-      <PageTitle title={`Welcome, ${first}`} description="What you collected, the works you saved and the kind of art you keep coming back to.">
+      <PageTitle title={`Welcome, ${first}`} description={artist ? "Your shop at a glance, then what you collected and saved as a collector yourself." : "What you collected, the works you saved and the kind of art you keep coming back to."}>
         <Link href="/listings" className="flex h-11 items-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-foreground">
           <Compass className="size-4" aria-hidden /> Explore art
         </Link>
@@ -149,6 +149,7 @@ export default async function PersonalOverview({ name, side }: { name: string; s
 
           {side(data)}
 
+          {done < data.journey.length && (
           <section className="border bg-card p-5">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-sans text-base font-semibold">Getting started</h2>
@@ -170,6 +171,7 @@ export default async function PersonalOverview({ name, side }: { name: string; s
               ))}
             </ul>
           </section>
+          )}
 
           <section className="border bg-card">
             <h2 className="flex items-center justify-between border-b px-5 py-4 font-sans text-base font-semibold">

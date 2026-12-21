@@ -45,7 +45,7 @@ export default function AccountMenu({ user, onLogout }: { user: User; onLogout: 
     <DropdownMenu>
       <DropdownMenuTrigger
         className="relative rounded-full focus-visible:ring-2 focus-visible:ring-ring"
-        aria-label={`Account menu, using Khayal as ${face.name}${total ? `, ${total} unread messages` : ""}`}
+        aria-label={`Account menu, using Khayal as ${face.name}${total ? `, ${total} unread ${total === 1 ? "message" : "messages"}` : ""}`}
       >
         <Avatar className="size-10 border">
           {face.image && <AvatarImage src={face.image} alt="" />}

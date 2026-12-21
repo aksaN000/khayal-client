@@ -143,7 +143,7 @@ export default function OrderActionDialog({ order, kind, onClose, onDone }: { or
         </div>
         <div className="flex flex-col gap-2">
           <Label>Photo of the packed parcel</Label>
-          <ArtworkImagesField value={photos} onChange={(next) => setPhotos(next.slice(0, 3))} max={3} hint="1 to 3 photos of the work wrapped and boxed. The buyer sees them with the order." />
+          <ArtworkImagesField cover={false} value={photos} onChange={(next) => setPhotos(next.slice(0, 3))} max={3} hint="1 to 3 photos of the work wrapped and boxed. The buyer sees them with the order." />
         </div>
       </Shell>
     );

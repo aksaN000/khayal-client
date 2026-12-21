@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import type { ListingImage } from "@/lib/listing";
 import { uploadImageFull } from "@/lib/upload";
 
-export default function ArtworkImagesField({ value, onChange, max = 8, hint }: { value: ListingImage[]; onChange: (next: ListingImage[]) => void; max?: number; hint?: string }) {
+export default function ArtworkImagesField({ value, onChange, max = 8, hint, cover = true }: { value: ListingImage[]; onChange: (next: ListingImage[]) => void; max?: number; hint?: string; cover?: boolean }) {
   const id = useId();
   const [uploading, setUploading] = useState(0);
   const [link, setLink] = useState("");
@@ -67,7 +67,7 @@ export default function ArtworkImagesField({ value, onChange, max = 8, hint }: {
             <span className="relative block size-full">
               <Image src={image.thumb ?? image.url} alt="" fill sizes="160px" className="object-contain" />
             </span>
-            {index === 0 && <span className="absolute left-2 top-2 rounded-full bg-background/90 px-2 py-0.5 text-[11px] font-semibold">Cover</span>}
+            {cover && index === 0 && <span className="absolute left-2 top-2 rounded-full bg-background/90 px-2 py-0.5 text-[11px] font-semibold">Cover</span>}
             <span className="absolute inset-x-2 bottom-2 flex justify-between opacity-100 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
               <span className="flex gap-1">
                 {index > 0 && (

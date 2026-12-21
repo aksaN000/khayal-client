@@ -7,5 +7,5 @@ export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function ArtistOverview() {
   const user = await currentUser("/dashboard/seller");
-  return <PersonalOverview name={user.name} side={() => <ShopSnapshot />} />;
+  return <PersonalOverview artist name={user.name} side={() => <ShopSnapshot />} />;
 }

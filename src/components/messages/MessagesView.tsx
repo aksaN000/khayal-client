@@ -49,7 +49,7 @@ export default function MessagesView({ conversationId, personId, workId, embedde
             <div className="m-auto flex max-w-xs flex-col items-center gap-3 p-6 text-center text-muted-foreground">
               <MessagesSquare className="size-10" aria-hidden />
               <p className="text-2xl text-foreground">Your conversations</p>
-              <p className="text-sm">Choose a conversation, or write to an artist from their profile.</p>
+              <p className="text-sm">Choose a conversation to read it here.</p>
             </div>
           )}
         </section>
