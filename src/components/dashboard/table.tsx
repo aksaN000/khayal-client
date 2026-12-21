@@ -54,7 +54,8 @@ export function TableToolbar({ page, limit, total, noun, onExport, children, hin
   );
 }
 
-const INTERACTIVE = "a, button, input, select, textarea, label, [role=switch], [role=checkbox]";
+// menu items render in a portal but their clicks still bubble to the row through React, so they count as controls too
+const INTERACTIVE = "a, button, input, select, textarea, label, [role=switch], [role=checkbox], [role=menu], [role=menuitem]";
 
 export function rowProps(open: () => void) {
   return {

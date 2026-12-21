@@ -3,7 +3,7 @@
 import { Building2, ChevronRight, ChevronsUpDown, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Sidebar,
@@ -77,21 +77,25 @@ export default function DashboardShell({
   const [paletteOpen, setPaletteOpen] = useState(false);
   const profileHref = nav.groups.flatMap((group) => group.items).find((item) => item.label === "My profile")?.href ?? nav.groups.at(-1)!.items.at(-1)!.href;
   const isMac = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform);
+  // on laptops narrower than 1280px the sidebar starts folded to icons so tables keep their columns; the toggle keeps the person's choice
+  const narrow = useSyncExternalStore(subscribeNarrow, () => window.matchMedia(NARROW).matches, () => false);
+  const [chosen, setChosen] = useState<boolean | null>(null);
 
   return (
-    <SidebarProvider className="min-h-[calc(100svh-5rem)] [--sidebar-width:15.5rem]!">
-      <Sidebar className="top-20 !h-[calc(100svh-5rem)]">
+    <SidebarProvider open={chosen ?? !narrow} onOpenChange={setChosen} className="min-h-[calc(100svh-5rem)] [--sidebar-width:15.5rem]!">
+      <Sidebar collapsible="icon" className="top-20 !h-[calc(100svh-5rem)]">
         <SidebarContent className="gap-0 pt-2">
           {studios && (studios.length > 0 || studioId) && <WorkspaceSwitcher studios={studios} current={studio ?? null} personal={{ name: user.name, image: user.image ?? null, home: dashboardPath(role), label: personal }} />}
-          <div className="px-3 pb-1 pt-2">
+          <div className="px-3 pb-1 pt-2 group-data-[collapsible=icon]:px-2">
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
-              className="flex h-9 w-full items-center gap-2 rounded-md border bg-background px-3 text-sm text-muted-foreground transition-colors hover:border-foreground/40"
+              aria-label="Jump to a page"
+              className="flex h-9 w-full items-center gap-2 rounded-md border bg-background px-3 text-sm text-muted-foreground transition-colors hover:border-foreground/40 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
             >
-              <Search className="size-4" aria-hidden />
-              Jump to...
-              <kbd className="ml-auto rounded border px-1.5 text-[11px]">{isMac ? "⌘" : "Ctrl"} K</kbd>
+              <Search className="size-4 shrink-0" aria-hidden />
+              <span className="group-data-[collapsible=icon]:hidden">Jump to...</span>
+              <kbd className="ml-auto rounded border px-1.5 text-[11px] group-data-[collapsible=icon]:hidden pointer-coarse:hidden">{isMac ? "⌘" : "Ctrl"} K</kbd>
             </button>
           </div>
           {nav.groups.map((group) => (
@@ -119,12 +123,15 @@ export default function DashboardShell({
           ))}
         </SidebarContent>
         <SidebarFooter>
-          <Link href={studio ? `/artists/${studio._id}` : profileHref} className="flex items-center gap-3 border bg-card p-3 transition-colors hover:border-primary/50">
+          <Link
+            href={studio ? `/artists/${studio._id}` : profileHref}
+            className="flex items-center gap-3 border bg-card p-3 transition-colors hover:border-primary/50 group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0"
+          >
             <Avatar className="size-10">
               {(studio ? studio.image : user.image) && <AvatarImage src={(studio ? studio.image : user.image)!} alt="" />}
               <AvatarFallback className="bg-soft font-semibold">{initials(studio?.name ?? user.name)}</AvatarFallback>
             </Avatar>
-            <div className="min-w-0">
+            <div className="min-w-0 group-data-[collapsible=icon]:hidden">
               <p className="truncate text-sm font-semibold">{studio?.name ?? user.name}</p>
               <p className="truncate text-xs text-muted-foreground">{studio ? `${user.name.split(" ")[0]}, ${studio.roleName}` : personal}</p>
             </div>
@@ -133,7 +140,7 @@ export default function DashboardShell({
       </Sidebar>
       <SidebarInset className="min-w-0 bg-background">
         <div className="flex h-12 items-center gap-2 border-b px-4 sm:px-6 xl:px-10">
-          <SidebarTrigger className="md:hidden" />
+          <SidebarTrigger aria-label="Show or hide the menu" />
           <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
             <Link href={nav.groups[0].items[0].href} className="shrink-0 hover:text-foreground">
               {studioId ? nav.title : `${nav.title} dashboard`}
@@ -163,22 +170,33 @@ export default function DashboardShell({
   );
 }
 
+const NARROW = "(max-width: 1279px)";
+
+function subscribeNarrow(onChange: () => void) {
+  const query = window.matchMedia(NARROW);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
 function WorkspaceSwitcher({ studios, current, personal }: { studios: MyStudio[]; current: MyStudio | null; personal: Personal }) {
   const shown = current ? { name: current.name, image: current.image, label: current.roleName } : personal;
   return (
-    <div className="px-3 pt-2">
-      <p className="px-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Working as</p>
+    <div className="px-3 pt-2 group-data-[collapsible=icon]:px-2">
+      <p className="px-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground group-data-[collapsible=icon]:hidden">Working as</p>
       <DropdownMenu>
-        <DropdownMenuTrigger className="flex w-full items-center gap-2.5 rounded-md border bg-background p-2 text-left transition-colors hover:border-foreground/40">
+        <DropdownMenuTrigger
+          aria-label={`Working as ${shown.name}. Switch`}
+          className="flex w-full items-center gap-2.5 rounded-md border bg-background p-2 text-left transition-colors hover:border-foreground/40 group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:p-0"
+        >
           <Avatar className="size-8">
             {shown.image && <AvatarImage src={shown.image} alt="" />}
             <AvatarFallback className="bg-soft text-xs font-semibold">{initials(shown.name)}</AvatarFallback>
           </Avatar>
-          <span className="min-w-0 flex-1">
+          <span className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
             <span className="block truncate text-sm font-semibold">{shown.name}</span>
             <span className="block truncate text-xs text-muted-foreground">{shown.label}</span>
           </span>
-          <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-72 p-3">
           <IdentityChoices personal={personal} studios={studios} current={current} title="Switch to" />

@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, Users } from "lucide-react";
+import { MoreHorizontal, Search, Users } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -18,6 +18,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { Page } from "@/lib/listing";
 import type { Role, SellerStatus } from "@/lib/types";
 import ReasonDialog from "@/components/dashboard/ReasonDialog";
@@ -224,7 +225,7 @@ export default function UsersTable({ fixedGroup }: { fixedGroup?: Group }) {
                         {user.image && <AvatarImage src={user.image} alt="" />}
                         <AvatarFallback className="bg-soft text-xs font-semibold">{initials(user.name)}</AvatarFallback>
                       </Avatar>
-                      <span className="min-w-0">
+                      <span className="min-w-0 max-w-[18rem]">
                         <span className="block truncate font-medium">{user.businessName ?? user.name}</span>
                         <span className="block truncate text-xs text-muted-foreground">{user.businessName ? `${user.name} · ${user.email}` : user.email}</span>
                       </span>
@@ -232,17 +233,29 @@ export default function UsersTable({ fixedGroup }: { fixedGroup?: Group }) {
                   </td>
                   <td className="px-4 py-3">{roleBadge(user)}</td>
                   <td className="px-4 py-3 text-muted-foreground">{user.city ?? "Not set"}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{day(user.createdAt)}</td>
+                  <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">{day(user.createdAt)}</td>
                   <td className="px-4 py-3">{user.isBanned ? <StatusBadge tone="danger">Suspended</StatusBadge> : <StatusBadge tone="success">Active</StatusBadge>}</td>
-                  <td className="px-4 py-3">
-                    <div className="flex flex-wrap justify-end gap-2 text-sm">
-                      {user.role === "seller" && user.sellerStatus === "approved" && (
-                        <Link href={`/artists/${user._id}`} className="rounded-full border px-3 py-1 hover:bg-soft">
-                          Studio
-                        </Link>
-                      )}
-                      <ActionButtons user={user} onPick={setPending} />
-                    </div>
+                  <td className="px-4 py-3 text-right">
+                    {/* one menu per row, so the column stays narrow on laptops and phones */}
+                    <DropdownMenu>
+                      <DropdownMenuTrigger className="inline-flex size-9 items-center justify-center rounded-full border hover:bg-soft" aria-label={`Actions for ${user.businessName ?? user.name}`}>
+                        <MoreHorizontal className="size-4" aria-hidden />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="min-w-48">
+                        <DropdownMenuItem onSelect={() => setOpenId(user._id)}>Open details</DropdownMenuItem>
+                        {user.role === "seller" && user.sellerStatus === "approved" && (
+                          <DropdownMenuItem asChild>
+                            <Link href={`/artists/${user._id}`}>Open their shop page</Link>
+                          </DropdownMenuItem>
+                        )}
+                        {actionsFor(user).length > 0 && <DropdownMenuSeparator />}
+                        {actionsFor(user).map((action) => (
+                          <DropdownMenuItem key={action} onSelect={() => setPending({ user, action })} className={ACTION[action].danger ? "text-destructive focus:text-destructive" : undefined}>
+                            {ACTION[action].label}
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </td>
                 </tr>
               ))}

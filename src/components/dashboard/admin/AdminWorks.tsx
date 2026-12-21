@@ -148,11 +148,10 @@ export default function AdminWorks() {
         <>
         <TableToolbar page={data.meta.page} limit={data.meta.limit} total={data.meta.total} noun="works" onExport={exportRows} />
         <div className="overflow-x-auto border bg-card">
-          <table className="w-full min-w-[960px] text-left text-[15px] [&_tr>*:first-child]:sticky [&_tr>*:first-child]:left-0 [&_tr>*:first-child]:z-10 [&_tr>*:first-child]:bg-card">
+          <table className="w-full min-w-[780px] text-left text-[15px] [&_tr>*:first-child]:sticky [&_tr>*:first-child]:left-0 [&_tr>*:first-child]:z-10 [&_tr>*:first-child]:bg-card">
             <thead className="border-b text-sm text-muted-foreground">
               <tr>
                 <th className="px-4 py-3 font-medium">Work</th>
-                <th className="px-4 py-3 font-medium">Studio</th>
                 <SortHeader label="Price" active={sort.startsWith("price")} direction={sort === "price-asc" ? "asc" : "desc"} onSort={() => go({ sort: sort === "price-desc" ? "price-asc" : "price-desc" })} />
                 <SortHeader label="Views" active={sort === "popular"} direction="desc" onSort={() => go({ sort: "popular" })} />
                 <SortHeader label="Added" active={sort === "newest"} direction="desc" onSort={() => go({ sort: "newest" })} />
@@ -169,21 +168,20 @@ export default function AdminWorks() {
                         <Image src={thumbOf(work.images[0])} alt="" fill sizes="56px" className="object-contain p-1" />
                       </span>
                       <span className="min-w-0">
-                        <span className="block max-w-[18rem] truncate font-display text-lg italic" title={work.title}>
+                        <span className="block max-w-[14rem] truncate font-display text-lg italic" title={work.title}>
                           {work.title}
                         </span>
-                        <span className="block text-xs text-muted-foreground">
-                          {work.category.name}
+                        <span className="block max-w-[16rem] truncate text-xs text-muted-foreground">
+                          by {work.seller.businessName ?? work.seller.name} · {work.category.name}
                           {work._id === weekId ? " · work of the week" : work.featuredNow ? " · featured" : ""}
                         </span>
                         {work.categoryPending && <span className="mt-1 inline-block rounded-full bg-primary/12 px-2 py-0.5 text-[11px] font-medium text-primary">New category suggested</span>}
                       </span>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-muted-foreground">{work.seller.businessName ?? work.seller.name}</td>
-                  <td className="px-4 py-3">{taka(work.price)}</td>
+                  <td className="whitespace-nowrap px-4 py-3">{taka(work.price)}</td>
                   <td className="px-4 py-3">{work.views.toLocaleString("en-IN")}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{day(work.createdAt)}</td>
+                  <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">{day(work.createdAt)}</td>
                   <td className="px-4 py-3">
                     <StatusBadge tone={STATUS[work.status].tone}>{STATUS[work.status].label}</StatusBadge>
                   </td>

@@ -30,7 +30,7 @@ const TABS: Record<OrderSide, { value: string; label: string }[]> = {
   seller: [
     { value: "", label: "All" },
     { value: "confirmed", label: "To ship" },
-    { value: "shipped", label: "Shipped" },
+    { value: "shipped", label: "On the way" },
     { value: "delivered", label: "Delivered" },
     { value: "refunded", label: "Refunded" },
     { value: "cancelled", label: "Cancelled" },
@@ -38,9 +38,9 @@ const TABS: Record<OrderSide, { value: string; label: string }[]> = {
   ],
   admin: [
     { value: "", label: "All" },
-    { value: "pending", label: "Checkout open" },
-    { value: "confirmed", label: "To ship" },
-    { value: "shipped", label: "Shipped" },
+    { value: "pending", label: "Waiting for payment" },
+    { value: "confirmed", label: "To be shipped" },
+    { value: "shipped", label: "On the way" },
     { value: "delivered", label: "Delivered" },
     { value: "refunded", label: "Refunded" },
     { value: "cancelled", label: "Cancelled" },
@@ -162,7 +162,7 @@ export default function OrdersTable({ side, fullPageBase }: { side: OrderSide; f
           ))}
         </div>
       ) : data.items.length === 0 ? (
-        <EmptyState icon={ReceiptText} title={status || search ? "Nothing here" : EMPTY[side].title} text={status || search ? "No orders match these filters." : EMPTY[side].text}>
+        <EmptyState icon={ReceiptText} title={status || search || paymentStatus ? "Nothing here" : EMPTY[side].title} text={status || search || paymentStatus ? "No orders match these filters." : EMPTY[side].text}>
           {side === "buyer" && (
             <Link href="/listings" className="flex h-11 items-center rounded-full bg-primary px-6 font-semibold text-primary-foreground">
               Explore the collection
@@ -173,20 +173,19 @@ export default function OrdersTable({ side, fullPageBase }: { side: OrderSide; f
         <>
           <TableToolbar page={data.meta.page} limit={data.meta.limit} total={data.meta.total} noun="orders" onExport={exportRows} />
           <div className="overflow-x-auto border bg-card">
-            <table className="w-full min-w-[860px] text-left text-[15px] [&_tr>*:first-child]:sticky [&_tr>*:first-child]:left-0 [&_tr>*:first-child]:z-10 [&_tr>*:first-child]:bg-card">
+            <table className="w-full min-w-[760px] text-left text-[15px] [&_tr>*:first-child]:sticky [&_tr>*:first-child]:left-0 [&_tr>*:first-child]:z-10 [&_tr>*:first-child]:bg-card">
               <thead className="border-b text-sm text-muted-foreground">
                 <tr>
                   <SortHeader label="Order" active={sort === "newest" || sort === "oldest"} direction={sort === "oldest" ? "asc" : "desc"} onSort={() => go({ sort: sort === "newest" ? "oldest" : "newest" })} />
                   <th className="px-4 py-3 font-medium">Work</th>
-                  {side !== "buyer" && <th className="px-4 py-3 font-medium">Buyer</th>}
-                  {side !== "seller" && side !== "buyer" && <th className="px-4 py-3 font-medium">Studio</th>}
+                  {side === "seller" && <th className="px-4 py-3 font-medium">Buyer</th>}
+                  {side === "admin" && <th className="px-4 py-3 font-medium">Buyer and seller</th>}
                   <SortHeader
                     label={side === "seller" ? "You receive" : "Amount"}
                     active={sort.startsWith("amount")}
                     direction={sort === "amount-asc" ? "asc" : "desc"}
                     onSort={() => go({ sort: sort === "amount-desc" ? "amount-asc" : "amount-desc" })}
                   />
-                  {side !== "seller" && <th className="px-4 py-3 font-medium">Payment</th>}
                   <th className="px-4 py-3 font-medium">Status</th>
                 </tr>
               </thead>
@@ -205,25 +204,33 @@ export default function OrdersTable({ side, fullPageBase }: { side: OrderSide; f
                             {order.listing.image && <Image src={order.listing.image} alt="" fill sizes="48px" className="object-contain p-1" />}
                           </span>
                           <span className="min-w-0">
-                            <span className="block max-w-[16rem] truncate font-display text-lg italic" title={order.listing.title}>
+                            <span className="block max-w-[14rem] truncate font-display text-lg italic" title={order.listing.title}>
                               {order.listing.title}
                             </span>
                             <span className="block truncate text-xs text-muted-foreground">{side === "buyer" ? order.seller.businessName ?? order.seller.name : order.listing.kind === "print" ? (order.listing.edition ? `Print no. ${order.listing.edition}` : "Print") : "Original"}</span>
                           </span>
                         </div>
                       </td>
-                      {side !== "buyer" && <td className="px-4 py-3">{order.buyer.name}</td>}
-                      {side !== "seller" && side !== "buyer" && <td className="px-4 py-3">{order.seller.businessName ?? order.seller.name}</td>}
-                      <td className="px-4 py-3">
-                        {taka(side === "seller" ? order.sellerEarning : order.amount)}
-                        {order.refundedAmount > 0 && <span className="block text-xs text-muted-foreground">{taka(order.refundedAmount)} refunded</span>}
-                      </td>
-                      {side !== "seller" && (
-                        <td className="px-4 py-3">
-                          <StatusBadge tone={PAYMENT_STATUS[order.paymentStatus].tone}>{PAYMENT_STATUS[order.paymentStatus].label}</StatusBadge>
+                      {side === "seller" && <td className="px-4 py-3">{order.buyer.name}</td>}
+                      {side === "admin" && (
+                        <td className="max-w-[12rem] px-4 py-3">
+                          <span className="block truncate" title={order.buyer.name}>{order.buyer.name}</span>
+                          <span className="block truncate text-xs text-muted-foreground" title={order.seller.businessName ?? order.seller.name}>
+                            from {order.seller.businessName ?? order.seller.name}
+                          </span>
                         </td>
                       )}
-                      <td className="px-4 py-3">
+                      <td className="whitespace-nowrap px-4 py-3">
+                        {taka(side === "seller" ? order.sellerEarning : order.amount)}
+                        {order.refundedAmount > 0 && <span className="block text-xs text-muted-foreground">{taka(order.refundedAmount)} refunded</span>}
+                        {/* payment sits with the money, so the status column stays in view on narrower screens */}
+                        {side !== "seller" && (
+                          <span className="mt-1 block">
+                            <StatusBadge tone={PAYMENT_STATUS[order.paymentStatus].tone}>{PAYMENT_STATUS[order.paymentStatus].label}</StatusBadge>
+                          </span>
+                        )}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3">
                         <div className="flex flex-col items-start gap-1">
                           <StatusBadge tone={ORDER_STATUS[order.status].tone}>{side === "seller" && order.status === "confirmed" ? "To ship" : ORDER_STATUS[order.status].label}</StatusBadge>
                           {order.problem && !order.problem.decision && <StatusBadge tone="danger">Problem reported</StatusBadge>}
