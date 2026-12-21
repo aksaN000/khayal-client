@@ -219,7 +219,7 @@ export default function UsersTable({ fixedGroup }: { fixedGroup?: Group }) {
         <>
         <TableToolbar page={data.meta.page} limit={data.meta.limit} total={data.meta.total} noun="people" onExport={exportRows} />
         {/* on a phone each person is a card: who, their role and account state, and the details a tap away */}
-        <ul className="flex flex-col divide-y border bg-card sm:hidden">
+        <ul className="flex flex-col divide-y border bg-card lg:hidden">
           {data.items.map((user) => (
             <li key={user._id}>
               <button type="button" onClick={() => setOpenId(user._id)} className="flex w-full items-center gap-3 p-3 text-left hover:bg-soft/60">
@@ -239,7 +239,7 @@ export default function UsersTable({ fixedGroup }: { fixedGroup?: Group }) {
             </li>
           ))}
         </ul>
-        <div className="scroll-shade-x hidden overflow-x-auto border bg-card sm:block">
+        <div className="scroll-shade-x hidden overflow-x-auto border bg-card lg:block">
           <table className="w-full min-w-[760px] text-left text-[15px] [&_tr>*:first-child]:sticky [&_tr>*:first-child]:left-0 [&_tr>*:first-child]:z-10 [&_tr>*:first-child]:bg-card">
             <thead className="border-b text-sm text-muted-foreground">
               <tr>

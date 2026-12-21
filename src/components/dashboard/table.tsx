@@ -39,7 +39,7 @@ export function TableToolbar({ page, limit, total, noun, onExport, children, hin
       </p>
       <div className="flex items-center gap-4">
         {hint && (
-          <span className="hidden items-center gap-1.5 md:flex">
+          <span className="hidden items-center gap-1.5 lg:flex">
             <MousePointerClick className="size-4 text-primary" aria-hidden /> Click a row for details
           </span>
         )}

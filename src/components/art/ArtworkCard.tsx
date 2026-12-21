@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { bylineOf, CONDITION_LABEL, type Listing, taka, thumbOf, availabilityLabel } from "@/lib/listing";
+import { bylineOf, type Listing, taka, thumbOf, availabilityLabel } from "@/lib/listing";
 import { cn } from "@/lib/utils";
 
 export default function ArtworkCard({ listing, priority = false }: { listing: Listing; priority?: boolean }) {
@@ -8,7 +8,8 @@ export default function ArtworkCard({ listing, priority = false }: { listing: Li
   const sold = listing.status === "sold";
   return (
     <article className="group flex h-full flex-col">
-      <Link href={`/listings/${listing._id}`} className="block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring" aria-label={`${listing.title}, ${bylineOf(listing)}`}>
+      {/* the picture and the title open the same page; only the title is a stop for the keyboard and screen readers */}
+      <Link href={`/listings/${listing._id}`} tabIndex={-1} aria-hidden className="block">
         <div className="relative flex aspect-square items-center justify-center bg-mat p-3 transition-[padding] duration-500 group-hover:p-2.5 sm:p-8 sm:group-hover:p-7">
           {image && (
             <span className="relative block size-full">
@@ -29,31 +30,21 @@ export default function ArtworkCard({ listing, priority = false }: { listing: Li
           )}
         </div>
       </Link>
-      {/* on a phone two cards share a row, so each shows the essentials: who, the price, the title and what is left */}
+      {/* A card is for choosing what to open: who, the price, the title and what is left.
+          The story, category, condition and where it ships from are on the work's own page. */}
       <div className="flex flex-1 flex-col gap-1 pt-2.5 text-[13px] text-muted-foreground sm:pt-4 sm:text-sm">
         <div className="flex items-baseline justify-between gap-2 text-foreground sm:gap-3">
           <span className="truncate font-semibold">{bylineOf(listing)}</span>
           <span className={cn("shrink-0", sold && "text-muted-foreground line-through")}>{taka(listing.price)}</span>
         </div>
-        <Link href={`/listings/${listing._id}`} className="font-display text-[17px] italic leading-snug text-foreground line-clamp-2 hover:underline sm:text-xl">
-          {listing.title}
-        </Link>
-        <p className="line-clamp-1 max-sm:hidden">{listing.description}</p>
-        <p className="hidden flex-wrap items-center gap-x-2 gap-y-1 text-[13px] sm:flex">
-          <span>{listing.category.name}</span>
-          <span className="rounded-full border px-2 py-px text-xs">{CONDITION_LABEL[listing.condition]}</span>
-        </p>
-        <p className="text-xs sm:text-[13px]">
-          {listing.kind === "print" ? availabilityLabel(listing) : listing.medium}
-          <span className="hidden sm:inline"> · {listing.location}</span>
-        </p>
         <Link
           href={`/listings/${listing._id}`}
-          tabIndex={-1}
-          className="mt-auto hidden w-fit pt-2 text-[13px] font-semibold text-primary underline-offset-4 hover:underline sm:block"
+          aria-label={`${listing.title}, ${bylineOf(listing)}`}
+          className="font-display text-[17px] italic leading-snug text-foreground line-clamp-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-xl"
         >
-          View details
+          {listing.title}
         </Link>
+        <p className="text-xs sm:text-[13px]">{listing.kind === "print" ? availabilityLabel(listing) : listing.medium}</p>
       </div>
     </article>
   );

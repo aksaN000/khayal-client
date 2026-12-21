@@ -166,7 +166,7 @@ export default function OrdersTable({ side, fullPageBase }: { side: OrderSide; f
         <>
           <TableToolbar page={data.meta.page} limit={data.meta.limit} total={data.meta.total} noun="orders" onExport={exportRows} />
           {/* on a phone each order is a card, so the amount and status are never off to the side */}
-          <ul className="flex flex-col divide-y border bg-card sm:hidden">
+          <ul className="flex flex-col divide-y border bg-card lg:hidden">
             {data.items.map((order) => (
               <li key={order._id}>
                 <button type="button" onClick={() => go({ order: order._id, page: String(page) })} className="flex w-full gap-3 p-3 text-left hover:bg-soft/60">
@@ -189,7 +189,7 @@ export default function OrdersTable({ side, fullPageBase }: { side: OrderSide; f
               </li>
             ))}
           </ul>
-          <div className="scroll-shade-x hidden overflow-x-auto border bg-card sm:block">
+          <div className="scroll-shade-x hidden overflow-x-auto border bg-card lg:block">
             <table className="w-full min-w-[760px] text-left text-[15px] [&_tr>*:first-child]:sticky [&_tr>*:first-child]:left-0 [&_tr>*:first-child]:z-10 [&_tr>*:first-child]:bg-card">
               <thead className="border-b text-sm text-muted-foreground">
                 <tr>

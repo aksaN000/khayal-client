@@ -106,7 +106,7 @@ export default function MyWorks() {
         <>
         <TableToolbar page={data.meta.page} limit={data.meta.limit} total={data.meta.total} noun="works" onExport={exportRows} />
         {/* on a phone each work is a card, so its status and price are always in view */}
-        <ul className="flex flex-col divide-y border bg-card sm:hidden">
+        <ul className="flex flex-col divide-y border bg-card lg:hidden">
           {data.items.map((work) => (
             <li key={work._id}>
               <button type="button" onClick={() => setOpen(work)} className="flex w-full gap-3 p-3 text-left hover:bg-soft/60">
@@ -128,7 +128,7 @@ export default function MyWorks() {
             </li>
           ))}
         </ul>
-        <div className="scroll-shade-x hidden overflow-x-auto border bg-card sm:block">
+        <div className="scroll-shade-x hidden overflow-x-auto border bg-card lg:block">
           <table className="w-full min-w-[760px] text-left text-[15px]">
             <thead className="border-b text-sm text-muted-foreground">
               <tr>

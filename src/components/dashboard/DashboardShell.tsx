@@ -129,6 +129,8 @@ export default function DashboardShell({
           ))}
           </nav>
         </SidebarContent>
+        {/* who you are, at the foot; with studios the "Working as" switcher at the top already says it */}
+        {!(studios && (studios.length > 0 || studioId)) && (
         <SidebarFooter>
           <Link
             href={studio ? `/artists/${studio._id}` : profileHref}
@@ -144,6 +146,7 @@ export default function DashboardShell({
             </div>
           </Link>
         </SidebarFooter>
+        )}
       </Sidebar>
       <SidebarInset className="min-w-0 bg-background">
         <div className="flex h-12 items-center gap-2 border-b px-4 sm:px-6 xl:px-10">

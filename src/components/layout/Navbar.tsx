@@ -126,7 +126,7 @@ export default function Navbar() {
         <div className="mx-auto flex h-16 bar-width items-center sm:h-20 justify-between gap-6 px-5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr]">
           <Logo className="justify-self-start" />
 
-          <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
+          <nav aria-label="Main" className="hidden items-center gap-5 md:flex lg:gap-7">
             {/* the same order as the phone menu: Feed first, then Art, Artists and Shows */}
             <NavLinks links={LINKS.slice(0, 1)} />
             <ArtMenu />
@@ -135,7 +135,7 @@ export default function Navbar() {
 
           {/* on a phone the icons sit together at the right edge, so search does not float in the middle of the bar */}
           <div className="flex items-center gap-0.5 justify-self-end sm:gap-2.5">
-            <ThemePicker className="hidden sm:flex" />
+            <ThemePicker className="hidden lg:flex" />
             <Button variant="ghost" size="icon" className="rounded-full" aria-label="Search (press /)" onClick={() => setSearchOpen(true)}>
               <Search className="size-5" />
             </Button>
@@ -167,7 +167,7 @@ export default function Navbar() {
 
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="rounded-full lg:hidden" aria-label="Open menu">
+                <Button variant="ghost" size="icon" className="rounded-full md:hidden" aria-label="Open menu">
                   <Menu className="size-5" />
                 </Button>
               </SheetTrigger>
