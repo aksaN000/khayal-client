@@ -2,6 +2,7 @@
 
 import { MoreHorizontal, Search, Users } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { DetailList, DetailSheet, downloadCsv, rowProps, SortHeader, TableToolbar } from "@/components/dashboard/table";
@@ -122,8 +123,10 @@ function ActionButtons({ user, onPick, size = "sm" }: { user: AdminUser; onPick:
 type Group = "explorer" | "artist" | "shop" | "studio" | "admin";
 
 export default function UsersTable({ fixedGroup }: { fixedGroup?: Group }) {
-  const [search, setSearch] = useState("");
-  const [query, setQuery] = useState("");
+  // a search can arrive in the address (from Ctrl+K), and the box starts with it
+  const initial = useSearchParams().get("search") ?? "";
+  const [search, setSearch] = useState(initial);
+  const [query, setQuery] = useState(initial);
   const later = useDebounced();
   const [group, setGroup] = useState<string>(fixedGroup ?? "");
   const [page, setPage] = useState(1);

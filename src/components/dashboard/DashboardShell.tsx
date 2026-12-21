@@ -28,7 +28,7 @@ import { type MyStudio, useMyStudios } from "@/lib/studio";
 import { dashboardPath, type Role } from "@/lib/types";
 import { authedFetch, CHANGED_EVENT } from "@/lib/use-api";
 import { initials } from "@/lib/utils";
-import CommandPalette from "./CommandPalette";
+import CommandPalette, { type PaletteSearch } from "./CommandPalette";
 import { type ArtistState, findIn, navFor, personalLabel, studioNav } from "./nav";
 import { sellerHref, studioIdFrom, workspaceBase } from "@/lib/workspace";
 
@@ -174,7 +174,7 @@ export default function DashboardShell({
         </div>
         <div className="w-full max-w-[1320px] px-4 pt-8 pb-28 sm:px-6 md:pb-8 xl:px-10 2xl:max-w-none">{children}</div>
       </SidebarInset>
-      <CommandPalette groups={nav.groups} open={paletteOpen} onOpenChange={setPaletteOpen} />
+      <CommandPalette groups={nav.groups} open={paletteOpen} onOpenChange={setPaletteOpen} searchIn={role === "admin" ? ADMIN_SEARCHES : []} />
       <CloseOnNavigate pathname={pathname} />
     </SidebarProvider>
   );
@@ -188,6 +188,13 @@ function CloseOnNavigate({ pathname }: { pathname: string }) {
   }, [pathname, setOpenMobile]);
   return null;
 }
+
+// for the team, typed words can also be searched in the main lists straight from Ctrl+K
+const ADMIN_SEARCHES: PaletteSearch[] = [
+  { label: "Search people", href: (q) => `/dashboard/admin/users?search=${encodeURIComponent(q)}`, section: "People" },
+  { label: "Search orders", href: (q) => `/dashboard/admin/orders?q=${encodeURIComponent(q)}`, section: "Money" },
+  { label: "Search works", href: (q) => `/dashboard/admin/listings?status=&search=${encodeURIComponent(q)}`, section: "Catalogue" },
+];
 
 const NARROW = "(max-width: 1279px)";
 

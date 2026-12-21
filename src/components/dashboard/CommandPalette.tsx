@@ -14,7 +14,10 @@ const SITE = [
   { href: "/rubai", label: "Ask Rubai", description: "Find art from four lines." },
 ];
 
-export default function CommandPalette({ groups, open, onOpenChange }: { groups: NavGroup[]; open: boolean; onOpenChange: (open: boolean) => void }) {
+// searchIn: lists the typed words can be searched in, offered after the matching pages ("Search people for ...")
+export type PaletteSearch = { label: string; href: (q: string) => string; section: string };
+
+export default function CommandPalette({ groups, open, onOpenChange, searchIn = [] }: { groups: NavGroup[]; open: boolean; onOpenChange: (open: boolean) => void; searchIn?: PaletteSearch[] }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -33,12 +36,14 @@ export default function CommandPalette({ groups, open, onOpenChange }: { groups:
       if (label.includes(q)) return 1;
       return `${entry.description} ${entry.section}`.toLowerCase().includes(q) ? 2 : 3;
     };
-    return all
+    const pages = all
       .map((entry, index) => ({ entry, index, rank: score(entry) }))
       .filter((item) => item.rank < 3)
       .sort((a, b) => a.rank - b.rank || a.index - b.index)
       .map((item) => item.entry);
-  }, [groups, query]);
+    const searches = query.trim().length >= 2 ? searchIn.map((s) => ({ href: s.href(query.trim()), label: `${s.label} for "${query.trim()}"`, description: "Open the list with these words already searched", section: s.section })) : [];
+    return [...pages, ...searches];
+  }, [groups, query, searchIn]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
