@@ -1,4 +1,4 @@
-import { Circle, CircleCheck, Compass, Heart, ReceiptText, Star, Wallet } from "lucide-react";
+import { Circle, CircleCheck, Compass, Heart, MessageCircle, Newspaper, ReceiptText, Sparkles, Star, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { ChartCard, DonutChart, PIE_COLORS, TrendChart } from "@/components/dashboard/charts/charts";
@@ -17,6 +17,7 @@ export type Overview = {
   recentOrders: { _id: string; listing?: { title: string }; amount: number; status: string; createdAt: string }[];
   application: { type?: "verify" | "shop"; businessName: string | null; status: "pending" | "approved" | "rejected"; rejectionReason: string | null; createdAt: string } | null;
   journey: { key: string; label: string; done: boolean; href: string }[];
+  art?: { followers: number; posts: number; appreciations: number; comments: number };
 };
 
 const day = (value: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
@@ -34,11 +35,25 @@ export default async function PersonalOverview({ name, side, artist = false }: {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageTitle title={`Welcome, ${first}`} description={artist ? "Your shop at a glance, then what you collected and saved as a collector yourself." : "What you collected, the works you saved and the kind of art you keep coming back to."}>
+      <PageTitle title={`Welcome, ${first}`} description={artist ? "What you share and who follows it, then what you collected and saved as a collector yourself." : "What you collected, the works you saved and the kind of art you keep coming back to."}>
         <Link href="/listings" className="flex h-11 items-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-foreground">
           <Compass className="size-4" aria-hidden /> Explore art
         </Link>
       </PageTitle>
+
+      {/* an artist's home starts with their own work and the people around it, not with shopping */}
+      {artist && data.art && (
+        <section aria-label="Your art" className="flex flex-col gap-3">
+          <h2 className="font-sans text-base font-semibold">Your art</h2>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard icon={Users} label="Followers" value={String(data.art.followers)} hint="People who follow your work" />
+            <StatCard icon={Newspaper} label="Posts" value={String(data.art.posts)} hint="Share a sketch or a work in progress" href="/feed" />
+            <StatCard icon={Sparkles} label="Appreciations" value={String(data.art.appreciations)} hint="On everything you posted" />
+            <StatCard icon={MessageCircle} label="Comments" value={String(data.art.comments)} hint="Conversations under your posts" />
+          </div>
+          <h2 className="mt-3 font-sans text-base font-semibold">As a collector</h2>
+        </section>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
