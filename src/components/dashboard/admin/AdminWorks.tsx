@@ -98,7 +98,7 @@ export default function AdminWorks() {
   return (
     <div className="flex flex-col gap-5">
       {site.data && <FeaturedSetting value={featuredFor} onChange={setFeaturedChoice} />}
-      <div className="flex flex-wrap gap-2">
+      <div className="chip-row scroll-shade-x [--shade-base:var(--background)]">
         {TABS.map((tab) => (
           <button
             key={tab.value || "all"}

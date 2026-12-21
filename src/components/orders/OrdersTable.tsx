@@ -22,7 +22,7 @@ const TABS: Record<OrderSide, { value: string; label: string }[]> = {
   buyer: [
     { value: "", label: "All" },
     { value: "pending", label: "Waiting for payment" },
-    { value: "confirmed", label: "Being prepared" },
+    { value: "confirmed", label: "To be shipped" },
     { value: "shipped", label: "On the way" },
     { value: "delivered", label: "Delivered" },
     { value: "refunded", label: "Refunded" },
@@ -104,7 +104,7 @@ export default function OrdersTable({ side, fullPageBase }: { side: OrderSide; f
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter orders">
+      <div className="chip-row scroll-shade-x [--shade-base:var(--background)]" role="tablist" aria-label="Filter orders">
         {TABS[side].map((tab) => (
           <button
             key={tab.value}

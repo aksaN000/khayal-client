@@ -419,3 +419,30 @@
     radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.16), transparent) right center / 0.9rem 100% no-repeat scroll,
     var(--shade-base, var(--card));
 }
+
+/* A row of filter chips: one line that scrolls sideways on a phone (edge to edge, with the shade showing there is
+   more), wrapping normally on wider screens. */
+.chip-row {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: -1rem;
+  padding-inline: 1rem;
+  padding-block: 2px;
+}
+.chip-row::-webkit-scrollbar {
+  display: none;
+}
+.chip-row > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+@media (min-width: 640px) {
+  .chip-row {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}

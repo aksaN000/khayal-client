@@ -86,7 +86,7 @@ export default function MyWorks() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter works">
+      <div className="chip-row scroll-shade-x [--shade-base:var(--background)]" role="tablist" aria-label="Filter works">
         {TABS.map((tab) => (
           <button
             key={tab.value}

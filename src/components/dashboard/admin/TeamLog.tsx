@@ -71,7 +71,7 @@ export default function TeamLog() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter the team log">
+      <div className="chip-row scroll-shade-x [--shade-base:var(--background)]" role="tablist" aria-label="Filter the team log">
         {AREAS.map(([value, label]) => (
           <button
             key={value || "all"}

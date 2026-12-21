@@ -48,7 +48,7 @@ export default function AdminReviews() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex gap-2" role="tablist" aria-label="Filter by visibility">
+        <div className="chip-row scroll-shade-x [--shade-base:var(--background)]" role="tablist" aria-label="Filter by visibility">
           {[
             ["all", "All"],
             ["visible", "Visible"],

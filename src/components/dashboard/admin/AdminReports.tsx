@@ -73,7 +73,7 @@ export default function AdminReports() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter reports">
+      <div className="chip-row scroll-shade-x [--shade-base:var(--background)]" role="tablist" aria-label="Filter reports">
         {[
           ["open", "Open"],
           ["actioned", "Actioned"],
