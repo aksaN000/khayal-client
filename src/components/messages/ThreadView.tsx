@@ -252,6 +252,17 @@ export default function ThreadView({
     if (box && stickToBottom.current) box.scrollTop = box.scrollHeight;
   }, [count]);
 
+  // photos and work cards finish loading after a message appears; keep following them while at the bottom
+  useEffect(() => {
+    const box = scroller.current;
+    if (!box) return;
+    const observer = new ResizeObserver(() => {
+      if (stickToBottom.current) box.scrollTop = box.scrollHeight;
+    });
+    for (const child of box.children) observer.observe(child);
+    return () => observer.disconnect();
+  }, [count, thread?._id]);
+
   const deliver = async (item: Pending) => {
     try {
       const message = await sendJson<Message>(
@@ -360,7 +371,7 @@ export default function ThreadView({
               {newDay && <p className="my-2 text-center text-xs text-muted-foreground">{dayLabel(message.createdAt)}</p>}
               <MessageBubble
                 message={message}
-                state={seen ? `Seen · ${messageTime(message.createdAt)}` : messageTime(message.createdAt)}
+                state={seen ? `${messageTime(message.createdAt)} · Seen` : messageTime(message.createdAt)}
                 signature={!message.mine && message.by ? `${message.by} · ${thread.person.name}` : message.mine && message.by && !message.byYou ? message.by : null}
                 compact={compact}
                 otherName={thread.person.name}
