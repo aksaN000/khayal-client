@@ -20,15 +20,15 @@ export default function FilterChips<T extends string>({
   className?: string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className={cn("chip-row scroll-shade-x [--shade-base:var(--background)]", className)}>
+    // a set of pressed and unpressed buttons: Tab moves between them, which is what a filter row needs
+    <div role="group" aria-label={label} className={cn("chip-row scroll-shade-x [--shade-base:var(--background)]", className)}>
       {options.map((option) => {
         const chosen = option.value === value;
         return (
           <button
             key={option.value || "all"}
             type="button"
-            role="tab"
-            aria-selected={chosen}
+            aria-pressed={chosen}
             onClick={() => onChange(option.value)}
             className={cn(
               "flex h-9 items-center gap-1.5 rounded-full border px-4 text-sm transition-colors",
