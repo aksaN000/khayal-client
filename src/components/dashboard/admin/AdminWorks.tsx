@@ -38,7 +38,7 @@ const TABS = [
 // with the one-week setting, when a featured work leaves the home page
 function featuredUntil(at: string) {
   const end = new Date(new Date(at).getTime() + 7 * 24 * 60 * 60 * 1000);
-  const day = end.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  const day = end.toLocaleDateString("en-GB", { timeZone: "Asia/Dhaka", day: "numeric", month: "short" });
   return end.getTime() > Date.now() ? `Featured until ${day}` : `Featured week ended ${day}`;
 }
 
@@ -60,7 +60,7 @@ export default function AdminWorks() {
   const featuredFor = featuredChoice ?? site.data?.featuredFor ?? "always";
   const [rejecting, setRejecting] = useState<Listing | null>(null);
   const [open, setOpen] = useState<Listing | null>(null);
-  const day = (value: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
+  const day = (value: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
   const exportRows = () =>
     data &&
     downloadCsv(

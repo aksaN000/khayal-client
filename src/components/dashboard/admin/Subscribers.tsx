@@ -11,7 +11,7 @@ import { sendJson } from "@/lib/use-api";
 
 type Subscriber = { _id: string; email: string; createdAt: string };
 
-const day = (value: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
+const day = (value: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
 
 // The people who asked for Letters from Khayal: an address and the day they signed up, nothing else.
 export default function Subscribers() {

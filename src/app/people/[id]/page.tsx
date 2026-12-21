@@ -39,7 +39,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
   const { tab, page, stars } = await searchParams;
   const profile = await getProfile(id);
   if (!profile) notFound();
-  const joined = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" }).format(new Date(profile.createdAt));
+  const joined = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", month: "long", year: "numeric" }).format(new Date(profile.createdAt));
   const lists = (
     <FollowLists
       userId={profile._id}

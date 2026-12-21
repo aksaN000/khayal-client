@@ -21,7 +21,7 @@ type Application = {
   reviewedAt: string | null;
 };
 
-const date = (value: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date(value));
+const date = (value: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", day: "numeric", month: "long", year: "numeric" }).format(new Date(value));
 
 const STEPS = {
   verify: [

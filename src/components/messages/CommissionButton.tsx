@@ -36,7 +36,7 @@ export default function CommissionButton({ userId, name, note }: { userId: strin
       `What I would like: ${brief.what.trim()}`,
       brief.size.trim() && `Size: ${brief.size.trim()}`,
       brief.budget.trim() && `Budget: ${brief.budget.trim()} taka`,
-      brief.when && `Needed by: ${new Date(brief.when).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`,
+      brief.when && `Needed by: ${new Date(brief.when).toLocaleDateString("en-GB", { timeZone: "Asia/Dhaka", day: "numeric", month: "long", year: "numeric" })}`,
     ].filter(Boolean);
     setBusy(true);
     try {

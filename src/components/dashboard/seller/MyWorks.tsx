@@ -42,7 +42,7 @@ const TABS = [
   { value: "sold", label: "Sold" },
 ];
 
-const day = (value: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
+const day = (value: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
 
 export default function MyWorks() {
   const params = useSearchParams();

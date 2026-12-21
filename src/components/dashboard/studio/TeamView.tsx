@@ -87,6 +87,7 @@ function reachOf(team: Team) {
 const selectClass =
   "h-9 rounded-md border bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const joined = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Dhaka",
   month: "short",
   year: "numeric",
 });

@@ -49,7 +49,7 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
   const profile = await serverFetch<PublicProfile>(`/users/${artist._id}/public`).catch(() => null);
   const name = artist.businessName ?? artist.name;
   const cover = artist.coverImage ?? artist.cover;
-  const joined = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" }).format(new Date(artist.createdAt));
+  const joined = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", month: "long", year: "numeric" }).format(new Date(artist.createdAt));
 
   return (
     <div className="mx-auto page-width px-5 pb-10 sm:px-8">

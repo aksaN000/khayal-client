@@ -7,7 +7,7 @@ import { currentUser } from "@/lib/require-role";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-const day = (value: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
+const day = (value: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
 
 function ArtistCard({ application, verified, makesArt, userId }: { application: Overview["application"]; verified: boolean; makesArt: boolean; userId: string }) {
   const what = application?.type === "verify" ? "verification request" : "shop application";

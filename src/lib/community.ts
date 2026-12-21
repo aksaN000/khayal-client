@@ -154,7 +154,7 @@ export function ago(value: string) {
   if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
   const days = Math.round(hours / 24);
   if (days < 7) return `${days} day${days === 1 ? "" : "s"} ago`;
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: days > 300 ? "numeric" : undefined }).format(new Date(value));
+  return new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", day: "numeric", month: "short", year: days > 300 ? "numeric" : undefined }).format(new Date(value));
 }
 
 export const profileHref = (author: { id: string; type?: string }) => (author.type === "studio" ? `/artists/${author.id}` : `/people/${author.id}`);

@@ -19,7 +19,7 @@ export type Overview = {
   journey: { key: string; label: string; done: boolean; href: string }[];
 };
 
-const day = (value: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
+const day = (value: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
 
 // What you collect, save and review: the same for explorers and for artists, who collect too.
 export default async function PersonalOverview({ name, side, artist = false }: { name: string; side: (data: Overview) => React.ReactNode; artist?: boolean }) {

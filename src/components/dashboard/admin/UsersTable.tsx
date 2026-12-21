@@ -85,7 +85,7 @@ function request(user: AdminUser, action: Action, reason?: string) {
   return sendJson(`/users/${user._id}/ban`, "PATCH", { isBanned: action === "ban" });
 }
 
-const day = (value: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
+const day = (value: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
 
 // what the person is on Khayal: a studio, a shop, a verified artist, an artist, or an explorer
 function roleBadge(user: AdminUser) {

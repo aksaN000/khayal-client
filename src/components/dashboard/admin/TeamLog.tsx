@@ -52,7 +52,7 @@ const AREAS = [
   ["site", "Site"],
 ] as const;
 
-const when = (value: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(value));
+const when = (value: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(value));
 const describe = (detail: Record<string, unknown>) =>
   Object.entries(detail)
     .map(([key, value]) => (typeof value === "boolean" ? `${key}: ${value ? "yes" : "no"}` : `${key}: ${String(value)}`))
