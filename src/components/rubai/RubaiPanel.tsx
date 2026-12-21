@@ -59,7 +59,7 @@ export default function RubaiPanel() {
       }}
     >
       {tipShown && (
-        <div role="status" className="fixed right-5 bottom-[calc(max(1.25rem,env(safe-area-inset-bottom))+4.25rem)] z-40 w-72 border bg-card p-4 text-sm shadow-lg motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 print:hidden">
+        <div role="status" className="fixed right-5 bottom-[calc(max(1.25rem,env(safe-area-inset-bottom))+4.25rem)] z-40 w-72 border bg-card p-4 text-sm shadow-lg max-sm:hidden motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 print:hidden">
           <button type="button" onClick={dismissTip} aria-label="Dismiss tip" className="absolute top-2 right-2 rounded p-1 text-muted-foreground hover:text-foreground">
             <X className="size-3.5" />
           </button>
