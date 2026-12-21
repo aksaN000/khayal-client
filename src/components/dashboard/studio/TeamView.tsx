@@ -150,8 +150,8 @@ export default function TeamView({ studioId }: { studioId: string }) {
                       size={44}
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="flex items-center gap-1.5 font-semibold">
-                        <span className="truncate">{member.person.name}</span>
+                      <p className="flex flex-wrap items-center gap-x-1.5 font-semibold sm:flex-nowrap">
+                        <span className="break-words sm:truncate">{member.person.name}</span>
                         {me && (
                           <span className="text-sm font-normal text-muted-foreground">
                             (you)
