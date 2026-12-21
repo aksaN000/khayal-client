@@ -85,7 +85,7 @@ export default function LoginForm({ demos = true }: { demos?: boolean }) {
           <TextField control={form.control} name="email" label="Email" type="email" placeholder="you@example.com" autoComplete="email" />
           <TextField control={form.control} name="password" label="Password" type="password" placeholder="Your password" autoComplete="current-password" />
           <Button type="submit" className="h-12 w-full rounded-full text-base" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? "Logging in..." : "Login"}
+            {form.formState.isSubmitting ? "Logging in..." : "Log in"}
           </Button>
         </FieldGroup>
       </form>

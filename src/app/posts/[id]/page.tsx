@@ -32,6 +32,8 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
       <Link href="/feed" className="inline-flex w-fit items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" aria-hidden /> Back to the feed
       </Link>
+      {/* the page's heading for screen readers; the card shows the same name visually */}
+      <h1 className="sr-only">Post by {post.author.businessName ?? post.author.name}</h1>
       <PostCard post={post} expanded />
     </div>
   );

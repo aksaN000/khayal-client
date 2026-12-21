@@ -4,7 +4,7 @@ import AuthShell, { AUTH_ART } from "@/components/auth/AuthShell";
 import LoginForm from "@/components/auth/LoginForm";
 import { getSite } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Login" };
+export const metadata: Metadata = { title: "Log in" };
 
 export default async function LoginPage() {
   const { mode } = await getSite();

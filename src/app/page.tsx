@@ -43,7 +43,7 @@ export default async function HomePage() {
       {featuredRest.length > 0 && (
         <WorksGrid
           title="Featured works"
-          text={site.featuredFor === "week" ? "Chosen by our team this week, from miniatures to woodblocks." : "Chosen by our team, from miniatures to woodblocks."}
+          text={site.featuredFor === "week" ? "Chosen by our team this week, from across the collection." : "Chosen by our team, from across the collection."}
           href="/listings"
           linkLabel="See the whole collection"
           works={featuredRest}
@@ -66,7 +66,7 @@ export default async function HomePage() {
           title="Trending now"
           text="The works people are looking at most this week."
           href="/listings?sort=popular"
-          linkLabel="Most viewed of all time"
+          linkLabel="All works, most viewed first"
           works={trendingShown}
           empty=""
         />

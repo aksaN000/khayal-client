@@ -207,6 +207,7 @@ export default function FeedView({ first = null }: { first?: FeedPage | null }) 
 
   return (
     <div className="mx-auto flex max-w-[1120px] justify-center gap-12 2xl:max-w-[1320px] px-5 pb-24 pt-10 sm:px-8">
+      <h1 className="sr-only">Community feed</h1>
       <div
         className={cn(
           "flex w-full min-w-0 flex-col gap-8 transition-[max-width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]",

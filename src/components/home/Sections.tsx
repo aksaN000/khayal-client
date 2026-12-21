@@ -173,7 +173,7 @@ export function FeaturedArtists({ artists }: { artists: ArtistSummary[] }) {
 const BENEFITS = [
   { icon: BadgeCheck, title: "Verified artists and studios", text: "Every studio sends an ID and proof of its own work before it can offer anything to collectors." },
   { icon: Eye, title: "Every work reviewed", text: "Our team looks at each listing before it goes live, and again whenever the artist changes it." },
-  { icon: ShieldCheck, title: "Safe payments", text: "Card payments today, with bKash, Nagad and local cards coming soon, always confirmed with the payment gateway on our server, never trusted from the browser." },
+  { icon: ShieldCheck, title: "Safe payments", text: "Card payments today, with bKash, Nagad and local cards coming soon, and every payment is confirmed with the payment gateway before an order goes ahead." },
   { icon: MessageSquareHeart, title: "Honest reviews", text: "Only people who received a work can review its studio, one review for each order." },
   { icon: Sparkles, title: "Rubai, your art guide", text: "Describe your room, light, feeling and budget, and Rubai suggests real works from the collection." },
 ];

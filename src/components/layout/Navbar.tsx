@@ -155,7 +155,7 @@ export default function Navbar() {
             ) : (
               <div className="hidden items-center gap-2 sm:flex">
                 <Button asChild variant="ghost" className="rounded-full">
-                  <Link href="/login">Login</Link>
+                  <Link href="/login">Log in</Link>
                 </Button>
                 <Button asChild className="rounded-full px-5">
                   <Link href="/register">Register</Link>
@@ -197,7 +197,7 @@ export default function Navbar() {
                     <div className="mt-4 grid gap-2 border-t pt-4">
                       <Button asChild variant="outline" className="rounded-full">
                         <Link href="/login" onClick={() => setMenuOpen(false)}>
-                          Login
+                          Log in
                         </Link>
                       </Button>
                       <Button asChild className="rounded-full">
