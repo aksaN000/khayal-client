@@ -33,35 +33,22 @@ const LINKS = [
   { href: "/shows", label: "Shows" },
 ];
 
-const MENU_LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/listings", label: "Browse all art" },
-  { href: "/categories", label: "Categories" },
-  { href: "/colours", label: "Colour field" },
-  ...LINKS,
-  { href: "/about", label: "About us" },
-  { href: "/contact", label: "Contact" },
-];
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function NavLinks({ vertical = false, onNavigate }: { vertical?: boolean; onNavigate?: () => void }) {
+// the header's links; the phone menu has its own grouped list (PhoneMenuLinks)
+function NavLinks({ links }: { links: { href: string; label: string }[] }) {
   const pathname = usePathname();
-  return (vertical ? MENU_LINKS : LINKS).map(({ href, label }) => {
+  return links.map(({ href, label }) => {
     const active = isActive(pathname, href);
     return (
       <Link
         key={href}
         href={href}
-        onClick={onNavigate}
         aria-current={active ? "page" : undefined}
-        className={cn(
-          "whitespace-nowrap transition-colors",
-          vertical ? "rounded-lg px-3 py-2.5 text-base" : "border-b pb-0.5 text-[15px]",
-          active ? cn("text-foreground", vertical ? "bg-soft" : "border-foreground") : cn("text-muted-foreground hover:text-foreground", !vertical && "border-transparent"),
-        )}
+        className={cn("whitespace-nowrap border-b pb-0.5 text-[15px] transition-colors", active ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
       >
         {label}
       </Link>
@@ -140,8 +127,10 @@ export default function Navbar() {
           <Logo className="justify-self-start" />
 
           <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
+            {/* the same order as the phone menu: Feed first, then Art, Artists and Shows */}
+            <NavLinks links={LINKS.slice(0, 1)} />
             <ArtMenu />
-            <NavLinks />
+            <NavLinks links={LINKS.slice(1)} />
           </nav>
 
           {/* on a phone the icons sit together at the right edge, so search does not float in the middle of the bar */}
