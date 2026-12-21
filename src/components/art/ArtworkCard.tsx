@@ -38,7 +38,7 @@ export default function ArtworkCard({ listing, priority = false }: { listing: Li
         <Link href={`/listings/${listing._id}`} className="font-display text-[17px] italic leading-snug text-foreground line-clamp-2 hover:underline sm:text-xl">
           {listing.title}
         </Link>
-        <p className="hidden line-clamp-1 sm:block">{listing.description}</p>
+        <p className="line-clamp-1 max-sm:hidden">{listing.description}</p>
         <p className="hidden flex-wrap items-center gap-x-2 gap-y-1 text-[13px] sm:flex">
           <span>{listing.category.name}</span>
           <span className="rounded-full border px-2 py-px text-xs">{CONDITION_LABEL[listing.condition]}</span>

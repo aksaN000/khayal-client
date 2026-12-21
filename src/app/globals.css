@@ -496,4 +496,13 @@
   .text-\[26px\] {
     font-size: 22px;
   }
+  /* Cards and empty states are padded for desktop; inside a phone's 16 to 20px page margin that padding
+     left fields at 79% of the screen. One step down here keeps every card and form in step. */
+  .border.bg-card:is(.p-5, .p-6, .p-7, .p-8) {
+    padding: 1rem;
+  }
+  .bg-mat:is(.p-10, .p-12),
+  .border-dashed.p-12 {
+    padding: 2rem 1.25rem;
+  }
 }

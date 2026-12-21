@@ -153,6 +153,18 @@ export default function SettingsView({
     },
   });
   const [confirmHide, setConfirmHide] = useState(false);
+  // Below lg the tabs show one section at a time instead of one long page; the address keeps the open section,
+  // so links like settings#appearance open it. From lg every section shows and the tabs jump down the page.
+  const [active, setActive] = useState<string>("privacy");
+  useEffect(() => {
+    const read = () => {
+      const id = window.location.hash.slice(1);
+      if (SECTIONS.some(([key]) => key === id)) setActive(id);
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
 
   const save = async (
     patch: Record<string, unknown>,
@@ -185,7 +197,9 @@ export default function SettingsView({
           <a
             key={id}
             href={`#${id}`}
-            className="flex shrink-0 items-center gap-2 rounded-full px-3 py-2 text-sm text-muted-foreground hover:bg-soft hover:text-foreground"
+            onClick={() => setActive(id)}
+            aria-current={active === id ? "true" : undefined}
+            className="flex shrink-0 items-center gap-2 rounded-full px-3 py-2 text-sm text-muted-foreground hover:bg-soft hover:text-foreground max-lg:aria-[current]:bg-foreground max-lg:aria-[current]:text-background"
           >
             <Icon className="size-4" aria-hidden /> {label}
           </a>
@@ -194,6 +208,7 @@ export default function SettingsView({
 
       <div className="flex min-w-0 flex-col gap-8">
         <Section
+          active={active}
           id="privacy"
           title="Privacy"
           text="Choose what people can see and who can reach you."
@@ -343,6 +358,7 @@ export default function SettingsView({
         </Section>
 
         <Section
+          active={active}
           id="notifications"
           title="Notifications"
           text="Choose what lands in your bell. Orders, payments, refunds and decisions about your account always reach you."
@@ -368,6 +384,7 @@ export default function SettingsView({
         </Section>
 
         <Section
+          active={active}
           id="blocked"
           title="Blocked accounts"
           text="Blocked people cannot see your profile or posts, follow you, message you or comment on your posts. They are not told."
@@ -376,6 +393,7 @@ export default function SettingsView({
         </Section>
 
         <Section
+          active={active}
           id="account"
           title="Account"
           text={`Signed in as ${me.email}.`}
@@ -416,6 +434,7 @@ export default function SettingsView({
         </Section>
 
         <Section
+          active={active}
           id="appearance"
           title="Appearance"
           text="Your theme is saved on this device."
@@ -424,6 +443,7 @@ export default function SettingsView({
         </Section>
 
         <Section
+          active={active}
           id="close"
           title="Close account"
           text="Closing your account removes it for good. It cannot be undone."
@@ -483,11 +503,13 @@ async function download() {
 
 function Section({
   id,
+  active,
   title,
   text,
   children,
 }: {
   id: string;
+  active: string;
   title: string;
   text: string;
   children: React.ReactNode;
@@ -495,7 +517,7 @@ function Section({
   return (
     <section
       id={id}
-      className="flex scroll-mt-24 flex-col gap-5 border bg-card p-6 sm:p-8"
+      className={cn("flex scroll-mt-24 flex-col gap-5 border bg-card p-6 sm:p-8", active !== id && "max-lg:hidden")}
     >
       <div>
         <h2 className="text-2xl">{title}</h2>
