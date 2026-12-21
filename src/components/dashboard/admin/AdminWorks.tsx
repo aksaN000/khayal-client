@@ -19,6 +19,7 @@ import { sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 import { siteChanged } from "@/lib/site-actions";
 import { useDebounced } from "@/lib/use-debounce";
+import FilterChips from "@/components/ui/filter-chips";
 
 const STATUS: Record<ListingStatus, { label: string; tone: Tone }> = {
   pending: { label: "Waiting", tone: "warning" },
@@ -98,18 +99,7 @@ export default function AdminWorks() {
   return (
     <div className="flex flex-col gap-5">
       {site.data && <FeaturedSetting value={featuredFor} onChange={setFeaturedChoice} />}
-      <div className="chip-row scroll-shade-x [--shade-base:var(--background)]">
-        {TABS.map((tab) => (
-          <button
-            key={tab.value || "all"}
-            type="button"
-            onClick={() => go({ status: tab.value })}
-            className={cn("rounded-full border px-4 py-1.5 text-sm", status === tab.value ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      <FilterChips label="Filter works" options={TABS} value={status} onChange={(value) => go({ status: value })} />
       <div className="flex flex-wrap gap-3">
         <form
           role="search"

@@ -7,7 +7,7 @@ import { downloadCsv, TableToolbar } from "@/components/dashboard/table";
 import { EmptyState } from "@/components/dashboard/ui";
 import Pagination from "@/components/Pagination";
 import { useApiData } from "@/lib/use-api-data";
-import { cn } from "@/lib/utils";
+import FilterChips from "@/components/ui/filter-chips";
 
 type Entry = { _id: string; adminName: string; action: string; label: string | null; link: string | null; detail: Record<string, unknown>; at: string };
 
@@ -71,23 +71,15 @@ export default function TeamLog() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="chip-row scroll-shade-x [--shade-base:var(--background)]" role="tablist" aria-label="Filter the team log">
-        {AREAS.map(([value, label]) => (
-          <button
-            key={value || "all"}
-            type="button"
-            role="tab"
-            aria-selected={area === value}
-            onClick={() => {
-              setArea(value);
-              setPage(1);
-            }}
-            className={cn("rounded-full border px-4 py-1.5 text-sm", area === value ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <FilterChips
+        label="Filter the team log"
+        options={AREAS.map(([value, label]) => ({ value, label }))}
+        value={area}
+        onChange={(value) => {
+          setArea(value);
+          setPage(1);
+        }}
+      />
 
       {error ? (
         <p className="text-destructive">{error}</p>

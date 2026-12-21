@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import type { Page } from "@/lib/listing";
 import { useApiData } from "@/lib/use-api-data";
 import { sendJson } from "@/lib/use-api";
-import { cn } from "@/lib/utils";
+import FilterChips from "@/components/ui/filter-chips";
 
 type Application = {
   _id: string;
@@ -67,35 +67,29 @@ export default function Applications() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center gap-2">
-        {(["pending", "approved", "rejected"] as const).map((value) => (
-          <button
-            key={value}
-            type="button"
-            onClick={() => {
-              setStatus(value);
-              setPage(1);
-            }}
-            className={cn("rounded-full border px-4 py-1.5 text-sm", status === value ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}
-          >
-            {value === "pending" ? "Waiting" : value === "approved" ? "Approved" : "Rejected"}
-          </button>
-        ))}
-        <span className="mx-2 h-6 w-px bg-border" aria-hidden />
-        {TYPES.map(([value, label]) => (
-          <button
-            key={label}
-            type="button"
-            aria-pressed={type === value}
-            onClick={() => {
-              setType(value);
-              setPage(1);
-            }}
-            className={cn("rounded-full border px-4 py-1.5 text-sm", type === value ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+        <FilterChips
+          label="Filter by decision"
+          options={[
+            { value: "pending", label: "Waiting" },
+            { value: "approved", label: "Approved" },
+            { value: "rejected", label: "Rejected" },
+          ]}
+          value={status}
+          onChange={(value) => {
+            setStatus(value);
+            setPage(1);
+          }}
+        />
+        <FilterChips
+          label="Filter by kind"
+          options={TYPES.map(([value, label]) => ({ value: value ?? "all", label }))}
+          value={type ?? "all"}
+          onChange={(value) => {
+            setType(value === "all" ? null : (value as "verify" | "shop"));
+            setPage(1);
+          }}
+        />
       </div>
       <p className="max-w-3xl text-sm text-muted-foreground">
         Verification gives the artist a tick on their profile and posts and nothing else. A shop also lets them list works for sale. Verified artists who later ask for a shop do not

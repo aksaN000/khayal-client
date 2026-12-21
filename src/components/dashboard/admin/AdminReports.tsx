@@ -24,7 +24,7 @@ import { ago, REPORT_REASONS } from "@/lib/community";
 import type { Page } from "@/lib/listing";
 import { useApiData } from "@/lib/use-api-data";
 import { sendJson } from "@/lib/use-api";
-import { cn } from "@/lib/utils";
+import FilterChips from "@/components/ui/filter-chips";
 
 type Report = {
   _id: string;
@@ -73,28 +73,20 @@ export default function AdminReports() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="chip-row scroll-shade-x [--shade-base:var(--background)]" role="tablist" aria-label="Filter reports">
-        {[
-          ["open", "Open"],
-          ["actioned", "Actioned"],
-          ["dismissed", "Dismissed"],
-          ["all", "All"],
-        ].map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            role="tab"
-            aria-selected={status === value}
-            onClick={() => {
-              setStatus(value);
-              setPage(1);
-            }}
-            className={cn("rounded-full border px-4 py-1.5 text-sm", status === value ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <FilterChips
+        label="Filter reports"
+        options={[
+          { value: "open", label: "Open" },
+          { value: "actioned", label: "Actioned" },
+          { value: "dismissed", label: "Dismissed" },
+          { value: "all", label: "All" },
+        ]}
+        value={status}
+        onChange={(value) => {
+          setStatus(value);
+          setPage(1);
+        }}
+      />
 
       {error ? (
         <p className="text-destructive">{error}</p>

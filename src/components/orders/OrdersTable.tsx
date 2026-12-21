@@ -12,9 +12,9 @@ import type { Page } from "@/lib/listing";
 import { taka } from "@/lib/listing";
 import { day, deadline, ORDER_STATUS, type Order, orderCode, type OrderSide, PAYMENT_STATUS, SHIP_WITHIN_DAYS } from "@/lib/order";
 import { useApiData } from "@/lib/use-api-data";
-import { cn } from "@/lib/utils";
 import OrderView from "./OrderView";
 import { useDebounced } from "@/lib/use-debounce";
+import FilterChips from "@/components/ui/filter-chips";
 
 const ENDPOINT: Record<OrderSide, string> = { buyer: "/orders/mine", seller: "/orders/sales", admin: "/orders" };
 
@@ -104,20 +104,7 @@ export default function OrdersTable({ side, fullPageBase }: { side: OrderSide; f
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="chip-row scroll-shade-x [--shade-base:var(--background)]" role="tablist" aria-label="Filter orders">
-        {TABS[side].map((tab) => (
-          <button
-            key={tab.value}
-            type="button"
-            role="tab"
-            aria-selected={status === tab.value}
-            onClick={() => go({ status: tab.value })}
-            className={cn("rounded-full border px-4 py-1.5 text-sm", status === tab.value ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      <FilterChips label="Filter orders" options={TABS[side]} value={status} onChange={(value) => go({ status: value })} />
 
       {side !== "buyer" && (
         <div className="flex flex-wrap gap-3">

@@ -22,7 +22,7 @@ import type { Page } from "@/lib/listing";
 import type { Review } from "@/lib/order";
 import { useApiData } from "@/lib/use-api-data";
 import { sendJson } from "@/lib/use-api";
-import { cn } from "@/lib/utils";
+import FilterChips from "@/components/ui/filter-chips";
 
 export default function AdminReviews() {
   const [visibility, setVisibility] = useState("all");
@@ -48,27 +48,19 @@ export default function AdminReviews() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="chip-row scroll-shade-x [--shade-base:var(--background)]" role="tablist" aria-label="Filter by visibility">
-          {[
-            ["all", "All"],
-            ["visible", "Visible"],
-            ["hidden", "Hidden"],
-          ].map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              role="tab"
-              aria-selected={visibility === value}
-              onClick={() => {
-                setVisibility(value);
-                setPage(1);
-              }}
-              className={cn("rounded-full border px-4 py-1.5 text-sm", visibility === value ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <FilterChips
+          label="Filter by visibility"
+          options={[
+            { value: "all", label: "All" },
+            { value: "visible", label: "Visible" },
+            { value: "hidden", label: "Hidden" },
+          ]}
+          value={visibility}
+          onChange={(value) => {
+            setVisibility(value);
+            setPage(1);
+          }}
+        />
         <select
           aria-label="Rating"
           value={rating}

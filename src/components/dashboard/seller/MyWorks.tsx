@@ -23,7 +23,7 @@ import {
 import { CONDITION_LABEL, type Listing, type ListingStatus, type Page, sizeLabel, taka, thumbOf, availabilityLabel, typeLabel } from "@/lib/listing";
 import { useApiData } from "@/lib/use-api-data";
 import { sendJson } from "@/lib/use-api";
-import { cn } from "@/lib/utils";
+import FilterChips from "@/components/ui/filter-chips";
 
 const STATUS: Record<ListingStatus, { label: string; tone: Tone }> = {
   pending: { label: "Waiting for review", tone: "warning" },
@@ -86,23 +86,7 @@ export default function MyWorks() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="chip-row scroll-shade-x [--shade-base:var(--background)]" role="tablist" aria-label="Filter works">
-        {TABS.map((tab) => (
-          <button
-            key={tab.value}
-            type="button"
-            role="tab"
-            aria-selected={status === tab.value}
-            onClick={() => go({ status: tab.value, page: "" })}
-            className={cn(
-              "rounded-full border px-4 py-1.5 text-sm transition-colors",
-              status === tab.value ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40",
-            )}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      <FilterChips label="Filter works" options={TABS} value={status} onChange={(value) => go({ status: value, page: "" })} />
 
       {error ? (
         <p className="border border-destructive/40 p-6 text-destructive">{error}</p>
