@@ -62,14 +62,14 @@ export default function RubaiPanel() {
       <SheetTrigger
         aria-label="Ask Rubai"
         className={cn(
-          "fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-40 flex size-14 items-center justify-center gap-2 rounded-full border bg-card text-foreground shadow-lg shadow-foreground/10 transition-transform hover:-translate-y-0.5 sm:h-12 sm:w-auto sm:px-5 print:hidden",
+          "fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-40 flex size-12 items-center justify-center gap-2 rounded-full border bg-card text-foreground shadow-lg shadow-foreground/10 transition-transform hover:-translate-y-0.5 sm:h-12 sm:w-auto sm:px-5 print:hidden",
           docked && "lg:size-12 lg:px-0",
         )}
       >
         <Sparkles className="size-5 text-primary sm:size-4" aria-hidden />
         <span className={cn("hidden text-sm font-semibold sm:inline", docked && "lg:hidden")}>Ask Rubai</span>
       </SheetTrigger>
-      <SheetContent side="right" showOverlay={false} onInteractOutside={(event) => event.preventDefault()} className="flex w-full flex-col gap-0 p-0 shadow-2xl sm:max-w-md">
+      <SheetContent side="right" showOverlay={false} onInteractOutside={(event) => event.preventDefault()} className="flex w-full flex-col gap-0 p-0 shadow-2xl data-[side=right]:w-full sm:max-w-md">
         <SheetHeader className="border-b px-5 py-4">
           <SheetTitle className="flex items-center gap-2 font-display text-2xl">
             <Sparkles className="size-5 text-primary" aria-hidden /> Ask Rubai

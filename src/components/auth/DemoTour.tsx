@@ -111,13 +111,16 @@ export default function DemoTour() {
   if (!state.open)
     return (
       <div className={cn(place, "flex items-center rounded-full border bg-card shadow-lg shadow-foreground/10")}>
-        <button type="button" onClick={() => write(email, { open: true })} className="flex h-12 items-center gap-2 pl-4 pr-2 text-sm font-semibold">
-          <Compass className="size-4 text-primary" aria-hidden /> Things to try
+        <button type="button" onClick={() => write(email, { open: true })} aria-label={`Things to try, ${done} of ${steps.length} done`} className="flex h-11 items-center gap-2 pl-3.5 pr-1.5 text-sm font-semibold sm:h-12 sm:pl-4 sm:pr-2">
+          <Compass className="size-4 text-primary" aria-hidden /> <span className="hidden sm:inline">Things to try</span>
           <span className="text-xs font-normal text-muted-foreground">
-            {done} of {steps.length}
+            {done}
+            <span className="hidden sm:inline"> of </span>
+            <span className="sm:hidden">/</span>
+            {steps.length}
           </span>
         </button>
-        <button type="button" onClick={() => write(email, { hidden: true })} className="mr-1 flex size-9 items-center justify-center rounded-full text-muted-foreground hover:bg-soft hover:text-foreground" aria-label="Hide the tour">
+        <button type="button" onClick={() => write(email, { hidden: true })} className="mr-1 flex size-8 sm:size-9 items-center justify-center rounded-full text-muted-foreground hover:bg-soft hover:text-foreground" aria-label="Hide the tour">
           <X className="size-4" />
         </button>
       </div>

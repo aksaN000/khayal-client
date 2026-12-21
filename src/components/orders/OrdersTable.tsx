@@ -173,7 +173,7 @@ export default function OrdersTable({ side, fullPageBase }: { side: OrderSide; f
         <>
           <TableToolbar page={data.meta.page} limit={data.meta.limit} total={data.meta.total} noun="orders" onExport={exportRows} />
           <div className="overflow-x-auto border bg-card">
-            <table className="w-full min-w-[860px] text-left text-[15px]">
+            <table className="w-full min-w-[860px] text-left text-[15px] [&_tr>*:first-child]:sticky [&_tr>*:first-child]:left-0 [&_tr>*:first-child]:z-10 [&_tr>*:first-child]:bg-card">
               <thead className="border-b text-sm text-muted-foreground">
                 <tr>
                   <SortHeader label="Order" active={sort === "newest" || sort === "oldest"} direction={sort === "oldest" ? "asc" : "desc"} onSort={() => go({ sort: sort === "newest" ? "oldest" : "newest" })} />
@@ -196,7 +196,7 @@ export default function OrdersTable({ side, fullPageBase }: { side: OrderSide; f
                   return (
                     <tr key={order._id} {...rowProps(() => go({ order: order._id, page: String(page) }))}>
                       <td className="px-4 py-3">
-                        <span className="block font-mono text-sm">{orderCode(order._id)}</span>
+                        <span className="block whitespace-nowrap font-mono text-sm">{orderCode(order._id)}</span>
                         <span className="block text-xs text-muted-foreground">{day(order.createdAt)}</span>
                       </td>
                       <td className="px-4 py-3">

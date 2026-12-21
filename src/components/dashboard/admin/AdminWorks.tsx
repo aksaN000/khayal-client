@@ -148,7 +148,7 @@ export default function AdminWorks() {
         <>
         <TableToolbar page={data.meta.page} limit={data.meta.limit} total={data.meta.total} noun="works" onExport={exportRows} />
         <div className="overflow-x-auto border bg-card">
-          <table className="w-full min-w-[960px] text-left text-[15px]">
+          <table className="w-full min-w-[960px] text-left text-[15px] [&_tr>*:first-child]:sticky [&_tr>*:first-child]:left-0 [&_tr>*:first-child]:z-10 [&_tr>*:first-child]:bg-card">
             <thead className="border-b text-sm text-muted-foreground">
               <tr>
                 <th className="px-4 py-3 font-medium">Work</th>

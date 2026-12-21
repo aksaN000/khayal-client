@@ -276,7 +276,7 @@ export default function RubaiChat({ contextId, variant = "page", attachment = nu
             disabled={pending}
             aria-label="Find works like a photo"
             title="Find works like a photo (not saved)"
-            className={cn("flex shrink-0 items-center justify-center rounded-full border bg-card text-muted-foreground hover:text-foreground disabled:opacity-40", compact ? "size-12" : "size-14")}
+            className={cn("flex shrink-0 items-center justify-center rounded-full border bg-card text-muted-foreground hover:text-foreground disabled:opacity-40", compact ? "size-12" : "size-12 sm:size-14")}
           >
             <ImagePlus className="size-5" />
           </button>
@@ -293,15 +293,15 @@ export default function RubaiChat({ contextId, variant = "page", attachment = nu
                 }
               }}
               rows={1}
-              placeholder={messages.length ? "Ask a follow-up, or describe another room" : "The room, the light, the feeling and the budget"}
-              className={cn("field-sizing-content block max-h-40 w-full resize-none rounded-[28px] border bg-card px-5 text-[15px] leading-6 outline-none focus-visible:ring-2 focus-visible:ring-ring", compact ? "min-h-12 py-3" : "min-h-14 py-4")}
+              placeholder={messages.length ? "Ask a follow-up" : "A room, a mood, a budget"}
+              className={cn("field-sizing-content block max-h-40 w-full resize-none rounded-[28px] border bg-card px-5 text-[15px] leading-6 outline-none focus-visible:ring-2 focus-visible:ring-ring", compact ? "min-h-12 py-3" : "min-h-12 py-3 sm:min-h-14 sm:py-4")}
             />
           </label>
           <button
             type="submit"
             disabled={!draft.trim() || pending}
             aria-label="Ask Rubai"
-            className={cn("flex shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-40", compact ? "size-12" : "size-14")}
+            className={cn("flex shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-40", compact ? "size-12" : "size-12 sm:size-14")}
           >
             <ArrowUp className="size-5" />
           </button>
