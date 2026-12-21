@@ -3,7 +3,7 @@
 import { CornerUpLeft, Flag, MoreHorizontal, Pencil, SmilePlus, Undo2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef, useSyncExternalStore } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { type Message, type MessagePhoto, type MessageWork, REACTIONS } from "@/lib/messages";
@@ -35,6 +35,19 @@ function Photos({ images }: { images: MessagePhoto[] }) {
 
 export type BubbleActions = { onReply: () => void; onReact: (emoji: string | null) => void; onEdit: () => void; onUnsend: () => void; onReport?: () => void };
 
+// On touch screens the actions stay hidden until a message is tapped, and only one message shows them at a time.
+let openBubble: string | null = null;
+const bubbleListeners = new Set<() => void>();
+const setOpenBubble = (key: string | null) => {
+  openBubble = key;
+  bubbleListeners.forEach((listener) => listener());
+};
+const subscribeBubble = (listener: () => void) => {
+  bubbleListeners.add(listener);
+  return () => bubbleListeners.delete(listener);
+};
+const isTouch = () => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+
 // One message: quote, photos, work, text, reactions, and the small actions that appear on hover or tap.
 export default function MessageBubble({
   message,
@@ -54,10 +67,29 @@ export default function MessageBubble({
   const { mine } = message;
   const reactions = message.reactions ?? [];
   const myReaction = reactions.find((r) => r.mine)?.emoji ?? null;
+  const key = String(message._id ?? message.seq ?? "");
+  const shown = useSyncExternalStore(subscribeBubble, () => openBubble === key, () => false);
+  const rowRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!shown) return;
+    const close = (event: PointerEvent) => {
+      const target = event.target as HTMLElement;
+      if (rowRef.current?.contains(target) || target.closest("[data-radix-popper-content-wrapper]")) return;
+      setOpenBubble(null);
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [shown]);
+
   return (
     <div id={message.seq ? `m-${message.seq}` : undefined} className={cn("group flex flex-col", mine ? "items-end" : "items-start")}>
-      <div className={cn("flex w-full min-w-0 items-center gap-1", mine && "flex-row-reverse")}>
+      <div ref={rowRef} className={cn("flex w-full min-w-0 items-center gap-1", mine && "flex-row-reverse")}>
         <div
+          onClick={(event) => {
+            if (!actions || message.unsent || !isTouch() || (event.target as HTMLElement).closest("a, button")) return;
+            setOpenBubble(shown ? null : key);
+          }}
           className={cn(
             // the bubble gives way to its actions, so a narrow chat window never scrolls sideways
             "min-w-0 max-w-[85%] rounded-2xl px-3.5 py-2 leading-relaxed",
@@ -85,7 +117,7 @@ export default function MessageBubble({
           )}
         </div>
         {actions && !message.unsent && (
-          <div className="flex shrink-0 items-center opacity-100 transition-opacity focus-within:opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
+          <div className={cn("flex shrink-0 items-center transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100", !shown && "pointer-coarse:hidden")}>
             <Popover>
               <PopoverTrigger className="flex size-7 items-center justify-center rounded-full text-muted-foreground hover:bg-soft hover:text-foreground" aria-label="React">
                 <SmilePlus className="size-4" />
