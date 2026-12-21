@@ -82,8 +82,8 @@ export default function LoginForm({ demos = true }: { demos?: boolean }) {
         noValidate
       >
         <FieldGroup>
-          <TextField control={form.control} name="email" label="Email" type="email" placeholder="you@example.com" autoComplete="email" />
-          <TextField control={form.control} name="password" label="Password" type="password" placeholder="Your password" autoComplete="current-password" />
+          <TextField control={form.control} name="email" label="Email" type="email" placeholder="you@example.com" autoComplete="email" required />
+          <TextField control={form.control} name="password" label="Password" type="password" placeholder="Your password" autoComplete="current-password" required />
           <Button type="submit" className="h-12 w-full rounded-full text-base" disabled={form.formState.isSubmitting}>
             {form.formState.isSubmitting ? "Logging in..." : "Log in"}
           </Button>

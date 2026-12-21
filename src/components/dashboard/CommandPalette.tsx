@@ -89,20 +89,33 @@ export default function CommandPalette({ groups, open, onOpenChange, searchIn = 
             }}
             placeholder="Jump to a page or action..."
             aria-label="Search pages"
+            // the input keeps focus and points at the highlighted result, so screen readers announce each one
+            role="combobox"
+            aria-expanded={entries.length > 0}
+            aria-controls="palette-results"
+            aria-activedescendant={entries[active] ? `palette-option-${active}` : undefined}
+            aria-autocomplete="list"
             className="h-14 flex-1 bg-transparent text-[15px] outline-none"
           />
           <kbd className="rounded border px-1.5 py-0.5 text-[11px] text-muted-foreground">Esc</kbd>
         </div>
-        <ul className="max-h-[50vh] overflow-y-auto p-2" role="listbox" aria-label="Pages">
-          {entries.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted-foreground">No page matches &ldquo;{query}&rdquo;.</li>}
+        {entries.length === 0 && (
+          <p role="status" className="px-5 py-8 text-center text-sm text-muted-foreground">
+            No page matches &ldquo;{query}&rdquo;.
+          </p>
+        )}
+        <ul id="palette-results" className="max-h-[50vh] overflow-y-auto p-2" role="listbox" aria-label="Pages">
           {entries.map((entry, index) => (
-            <li key={entry.href} role="option" aria-selected={index === active}>
-              <button
-                type="button"
-                onMouseEnter={() => setActive(index)}
-                onClick={() => go(entry.href)}
-                className={cn("flex w-full items-center justify-between gap-3 rounded-md px-3 py-2.5 text-left", index === active && "bg-primary/12 ring-1 ring-primary/30")}
-              >
+            <li
+              key={entry.href}
+              id={`palette-option-${index}`}
+              role="option"
+              aria-selected={index === active}
+              onMouseEnter={() => setActive(index)}
+              onClick={() => go(entry.href)}
+              className="cursor-pointer"
+            >
+              <div className={cn("flex w-full items-center justify-between gap-3 rounded-md px-3 py-2.5 text-left", index === active && "bg-primary/12 ring-1 ring-primary/30")}>
                 <span className="min-w-0">
                   <span className="block text-sm font-medium">{entry.label}</span>
                   <span className="block truncate text-xs text-muted-foreground">{entry.description}</span>
@@ -111,7 +124,7 @@ export default function CommandPalette({ groups, open, onOpenChange, searchIn = 
                   {entry.section}
                   {index === active && <CornerDownLeft className="size-3.5" aria-hidden />}
                 </span>
-              </button>
+              </div>
             </li>
           ))}
         </ul>

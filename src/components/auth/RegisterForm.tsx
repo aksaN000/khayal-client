@@ -100,8 +100,8 @@ export default function RegisterForm() {
               of work in progress from your dashboard; our team checks them, usually within two days. Running a studio or gallery? Open one from Studios.
             </p>
           )}
-          <TextField control={form.control} name="name" label="Full name" placeholder="e.g. Nusrat Jahan" autoComplete="name" />
-          <TextField control={form.control} name="email" label="Email" type="email" placeholder="you@example.com" autoComplete="email" />
+          <TextField control={form.control} name="name" label="Full name" placeholder="e.g. Nusrat Jahan" autoComplete="name" required />
+          <TextField control={form.control} name="email" label="Email" type="email" placeholder="you@example.com" autoComplete="email" required />
           <ImageField control={form.control} name="photoURL" label="Profile photo (optional)" round description="Add one now, or later from My profile" />
           <TextField
             control={form.control}
@@ -111,6 +111,7 @@ export default function RegisterForm() {
             placeholder="Create a password"
             autoComplete="new-password"
             description="At least 6 characters, with an uppercase and a lowercase letter"
+            required
           />
           <Button type="submit" className="h-12 w-full rounded-full text-base" disabled={form.formState.isSubmitting}>
             {form.formState.isSubmitting ? "Creating your account..." : "Create account"}

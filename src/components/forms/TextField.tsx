@@ -36,6 +36,8 @@ export default function TextField<T extends FieldValues>({
 }: Props<T>) {
   const [visible, setVisible] = useState(false);
   const isPassword = type === "password";
+  // the error, or else the hint, is read with the field, so a screen reader hears what to fix
+  const describedBy = (invalid: boolean) => (invalid ? `${name}-error` : description ? `${name}-hint` : undefined);
 
   return (
     <Controller
@@ -45,7 +47,7 @@ export default function TextField<T extends FieldValues>({
         <Field data-invalid={fieldState.invalid}>
           <FieldLabel htmlFor={name}>{label}</FieldLabel>
           {multiline ? (
-            <Textarea {...field} id={name} rows={5} placeholder={placeholder} aria-invalid={fieldState.invalid} aria-required={required || undefined} className="rounded-xl px-3.5 py-2.5" />
+            <Textarea {...field} id={name} rows={5} placeholder={placeholder} aria-invalid={fieldState.invalid} aria-required={required || undefined} aria-describedby={describedBy(fieldState.invalid)} className="rounded-xl px-3.5 py-2.5" />
           ) : (
             <div className="relative">
               <Input
@@ -62,6 +64,7 @@ export default function TextField<T extends FieldValues>({
                 step={step}
                 aria-invalid={fieldState.invalid}
                 aria-required={required || undefined}
+                aria-describedby={describedBy(fieldState.invalid)}
                 className={isPassword ? "h-10 rounded-xl px-3.5 pr-10" : "h-10 rounded-xl px-3.5"}
               />
               {isPassword && (
@@ -76,8 +79,8 @@ export default function TextField<T extends FieldValues>({
               )}
             </div>
           )}
-          {description && !fieldState.invalid && <FieldDescription>{description}</FieldDescription>}
-          <FieldError errors={[fieldState.error]} />
+          {description && !fieldState.invalid && <FieldDescription id={`${name}-hint`}>{description}</FieldDescription>}
+          <FieldError id={`${name}-error`} errors={[fieldState.error]} />
         </Field>
       )}
     />
