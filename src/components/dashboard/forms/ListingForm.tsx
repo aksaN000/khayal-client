@@ -322,7 +322,7 @@ export default function ListingForm({ categories, listing, defaultLocation }: { 
               min={2}
               description={
                 listing?.kind === "print" && listing.editionSize
-                  ? `${listing.editionSize - listing.stock} already collected. Each buyer gets the next number.`
+                  ? `${listing.editionSize - listing.stock} of the edition already gone, counting prints sold before or outside Khayal. Each buyer gets the next number.`
                   : "Each buyer gets the next number, like 1/25, 2/25."
               }
             />

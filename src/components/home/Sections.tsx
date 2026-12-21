@@ -158,7 +158,7 @@ export function FeaturedArtists({ artists }: { artists: ArtistSummary[] }) {
                 {artist.bio && <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{artist.bio}</p>}
                 <p className="mt-auto flex flex-wrap gap-x-4 gap-y-1 text-sm">
                   <span>{artist.availableCount} works</span>
-                  <span>{artist.collectedCount ?? artist.soldCount} prints collected</span>
+                  <span>{artist.collectedCount ?? artist.soldCount} collected from the shop</span>
                   <span>{artist.rating ? `${artist.rating.toFixed(1)} ★ (${artist.reviewCount})` : "No reviews yet"}</span>
                 </p>
               </Link>

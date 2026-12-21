@@ -179,7 +179,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
                 <b className="text-foreground">{shop.availableCount}</b> {shop.availableCount === 1 ? "work" : "works"} available
               </span>
               <span>
-                <b className="text-foreground">{shop.collectedCount ?? shop.soldCount}</b> works collected
+                <b className="text-foreground">{shop.collectedCount ?? shop.soldCount}</b> collected from the shop
               </span>
               <span>{shop.rating ? `${shop.rating.toFixed(1)} ★ from ${shop.reviewCount} review${shop.reviewCount === 1 ? "" : "s"}` : "No reviews yet"}</span>
             </p>
