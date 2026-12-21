@@ -141,7 +141,7 @@ export default function PostCard({ post: initial, onDeleted, onPinned, expanded 
                 <span className="text-muted-foreground" aria-hidden>
                   ·
                 </span>
-                <FollowButton userId={post.authorId} following={false} variant="text" />
+                <FollowButton userId={post.authorId} following={false} variant="text" name={post.author.businessName ?? post.author.name} />
               </>
             )}
           </span>

@@ -157,7 +157,7 @@ function Card({ person, studio }: { person: PersonCard; studio: boolean }) {
             {person.city ? ` · ${person.city}` : ""}
           </span>
         </Link>
-        {!person.isYou && <FollowButton userId={person._id} following={person.following} size="sm" />}
+        {!person.isYou && <FollowButton userId={person._id} following={person.following} size="sm" name={person.businessName ?? person.name} />}
       </div>
       {person.bio && <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{person.bio}</p>}
       <p className="mt-auto flex items-center gap-4 text-xs text-muted-foreground">

@@ -7,7 +7,8 @@ import { sendJson } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
 import { useLoginGate } from "./useLoginGate";
 
-export default function FollowButton({ userId, following, size = "md", variant = "pill", onChange }: { userId: string; following: boolean; size?: "sm" | "md"; variant?: "pill" | "text"; onChange?: (following: boolean) => void }) {
+// name: who is followed, read by screen readers after the visible word ("Follow Nadia Rahman")
+export default function FollowButton({ userId, following, size = "md", variant = "pill", onChange, name }: { userId: string; following: boolean; size?: "sm" | "md"; variant?: "pill" | "text"; onChange?: (following: boolean) => void; name?: string }) {
   const { requireLogin, userId: me } = useLoginGate();
   const on = useFollowing(userId, following);
   const [busy, setBusy] = useState(false);
@@ -37,6 +38,7 @@ export default function FollowButton({ userId, following, size = "md", variant =
         className={cn("-my-2 shrink-0 py-2 text-sm font-semibold disabled:opacity-60", on ? "text-muted-foreground hover:text-foreground" : "text-primary hover:underline")}
       >
         {on ? "Following" : "Follow"}
+        {name && <span className="sr-only"> {name}</span>}
       </button>
     );
   }
@@ -54,6 +56,7 @@ export default function FollowButton({ userId, following, size = "md", variant =
       )}
     >
       {on ? "Following" : "Follow"}
+        {name && <span className="sr-only"> {name}</span>}
     </button>
   );
 }

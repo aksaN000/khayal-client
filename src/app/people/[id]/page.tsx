@@ -92,7 +92,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
           </div>
           {actions ?? (
             <div className="flex flex-wrap items-center gap-4">
-              {!profile.blockedByYou && <FollowButton userId={profile._id} following={profile.following} />}
+              {!profile.blockedByYou && <FollowButton userId={profile._id} following={profile.following} name={profile.name} />}
               {!profile.blockedByYou && <MessageButton userId={profile._id} />}
               <ReportDialog targetType="user" targetId={profile._id} ownerId={profile._id} />
               <BlockButton userId={profile._id} name={profile.name} blocked={Boolean(profile.blockedByYou)} />
@@ -199,7 +199,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
             )}
           </div>
           <div className="flex flex-wrap items-center gap-4">
-            {actions ?? (!profile.blockedByYou && <FollowButton userId={profile._id} following={profile.following} />)}
+            {actions ?? (!profile.blockedByYou && <FollowButton userId={profile._id} following={profile.following} name={profile.name} />)}
             {!actions && !profile.isYou && !profile.blockedByYou && <MessageButton userId={profile._id} />}
             {!actions && !profile.isYou && !profile.blockedByYou && profile.commissions && <CommissionButton userId={profile._id} name={profile.name} note={profile.commissions.note} />}
             {profile.portfolioUrl && (

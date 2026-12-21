@@ -659,6 +659,7 @@ export default function FeedView({ first = null }: { first?: FeedPage | null }) 
                         userId={person._id}
                         following={false}
                         size="sm"
+                        name={person.businessName ?? person.name}
                       />
                     </div>
                   ))}

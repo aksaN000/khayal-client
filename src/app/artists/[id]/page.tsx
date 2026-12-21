@@ -110,7 +110,7 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
           {artist.team && artist.team.length > 0 && <StudioPeople team={artist.team} studioName={name} />}
           <div className="mt-5 flex flex-wrap items-center gap-4">
             <NotForMembers studioId={artist._id}>
-              <FollowButton userId={artist._id} following={profile?.following ?? false} />
+              <FollowButton userId={artist._id} following={profile?.following ?? false} name={name} />
               {!profile?.blockedByYou && <MessageButton userId={artist._id} />}
               {!profile?.blockedByYou && !profile?.isYou && profile?.commissions && <CommissionButton userId={artist._id} name={name} note={profile.commissions.note} />}
             </NotForMembers>

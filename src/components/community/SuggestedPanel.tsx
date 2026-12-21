@@ -63,7 +63,7 @@ export default function SuggestedPanel({ people }: { people: Suggestion[] }) {
                       <span className="mt-1 line-clamp-2 block text-xs text-muted-foreground">{person.reason}</span>
                     </Link>
                     <div className="mt-auto">
-                      <FollowButton userId={person._id} following={false} size="sm" />
+                      <FollowButton userId={person._id} following={false} size="sm" name={person.businessName ?? person.name} />
                     </div>
                   </article>
                 );

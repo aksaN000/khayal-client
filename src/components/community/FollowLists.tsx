@@ -155,7 +155,7 @@ export function PersonRow({ person, action }: { person: PersonCard; action?: Rea
         </span>
         <span className="block truncate">{[personLabel(person), person.city].filter(Boolean).join(" · ")}</span>
       </Link>
-      {action ?? (!person.isYou && <FollowButton userId={person._id} following={person.following} size="sm" />)}
+      {action ?? (!person.isYou && <FollowButton userId={person._id} following={person.following} size="sm" name={person.businessName ?? person.name} />)}
     </div>
   );
 }
