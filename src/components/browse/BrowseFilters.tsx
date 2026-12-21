@@ -184,10 +184,11 @@ export default function BrowseFilters({ categories, fixedCategory, facets }: { c
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          update({
-            minPrice: minPrice.trim() || null,
-            maxPrice: maxPrice.trim() || null,
-          });
+          // a lower bound typed above the upper one is read the other way round, rather than showing nothing
+          let low = minPrice.trim();
+          let high = maxPrice.trim();
+          if (low && high && Number(low) > Number(high)) [low, high] = [high, low];
+          update({ minPrice: low || null, maxPrice: high || null });
         }}
       >
         <Heading>Price (৳)</Heading>

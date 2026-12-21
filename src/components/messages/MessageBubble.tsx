@@ -104,7 +104,7 @@ export default function MessageBubble({
               {message.replyTo && (
                 <a
                   href={`#m-${message.replyTo.seq}`}
-                  className={cn("mb-1.5 block border-l-2 px-2 py-1 text-xs opacity-80", mine ? "border-primary-foreground/60 bg-primary-foreground/10" : "border-primary/60 bg-background/60")}
+                  className={cn("mb-1.5 block border-l-2 px-2 py-1 text-xs", mine ? "border-primary-foreground/70 bg-black/15" : "border-primary/60 bg-background/60")}
                 >
                   <span className="block font-semibold">{message.replyTo.mine ? "You" : otherName}</span>
                   <span className="line-clamp-2">{message.replyTo.text}</span>

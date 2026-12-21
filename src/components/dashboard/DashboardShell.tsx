@@ -19,6 +19,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MenuLink } from "@/components/ui/menu-parts";
@@ -170,8 +171,18 @@ export default function DashboardShell({
         <div className="w-full max-w-[1320px] px-4 pt-8 pb-28 sm:px-6 md:pb-8 xl:px-10 2xl:max-w-none">{children}</div>
       </SidebarInset>
       <CommandPalette groups={nav.groups} open={paletteOpen} onOpenChange={setPaletteOpen} />
+      <CloseOnNavigate pathname={pathname} />
     </SidebarProvider>
   );
+}
+
+// on a phone the menu is a sheet over the page; once a link or a workspace is chosen it should get out of the way
+function CloseOnNavigate({ pathname }: { pathname: string }) {
+  const { setOpenMobile } = useSidebar();
+  useEffect(() => {
+    setOpenMobile(false);
+  }, [pathname, setOpenMobile]);
+  return null;
 }
 
 const NARROW = "(max-width: 1279px)";
