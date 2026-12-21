@@ -57,7 +57,7 @@ function Composer({ placeholder, onSend, autoFocus, onCancel }: { placeholder: s
         </button>
       )}
       <button type="button" onClick={send} disabled={!text.trim() || busy} className="h-11 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-40">
-        {busy ? "..." : "Send"}
+        {busy ? "Sending..." : "Send"}
       </button>
     </div>
   );
@@ -180,7 +180,9 @@ export default function Comments({
   const send = async (text: string, parentId: string | null) => {
     if (!requireLogin()) return false;
     try {
-      await sendJson("/comments", "POST", { targetType, targetId, text, ...(parentId ? { parentId } : {}) }, voice);
+      const added = await sendJson<Comment>("/comments", "POST", { targetType, targetId, text, ...(parentId ? { parentId } : {}) }, voice);
+      // show it at once, then refresh quietly in case anything around it changed
+      setItems((rows) => (rows && added?._id ? [...rows, added] : rows));
       setReplyTo(null);
       load();
       return true;
