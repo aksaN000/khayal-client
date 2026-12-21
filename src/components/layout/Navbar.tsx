@@ -1,6 +1,7 @@
 "use client";
 
-import { Menu, Search, Sparkles } from "lucide-react";
+import { LayoutDashboard, Menu, MessageCircle, Search, Sparkles } from "lucide-react";
+import { dashboardPath, type Role } from "@/lib/types";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -137,7 +138,8 @@ export default function Navbar() {
             <NavLinks />
           </nav>
 
-          <div className="flex items-center gap-2.5 justify-self-end">
+          {/* on a phone the icons sit together at the right edge, so search does not float in the middle of the bar */}
+          <div className="flex items-center gap-0.5 justify-self-end sm:gap-2.5">
             <ThemePicker className="hidden sm:flex" />
             <Button variant="ghost" size="icon" className="rounded-full" aria-label="Search (press /)" onClick={() => setSearchOpen(true)}>
               <Search className="size-5" />
@@ -184,10 +186,23 @@ export default function Navbar() {
                       setMenuOpen(false);
                       setSearchOpen(true);
                     }}
-                    className="mb-3 flex h-10 items-center gap-2 rounded-full border bg-card px-4 text-sm text-muted-foreground"
+                    className="mb-3 flex h-10 w-full items-center justify-start gap-2 rounded-full border bg-card px-4 text-left text-sm text-muted-foreground"
                   >
-                    <Search className="size-4" aria-hidden /> Search works, artists and shows
+                    <Search className="size-4 shrink-0" aria-hidden /> <span className="truncate">Search art, artists and shows</span>
                   </button>
+                  {/* signed in, the person's own places come first */}
+                  {user && (
+                    <div className="mb-2 flex flex-col gap-1 border-b pb-3">
+                      <Link href={dashboardPath((user.role ?? "user") as Role)} onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-base hover:bg-soft">
+                        <LayoutDashboard className="size-4 text-primary" aria-hidden /> Your dashboard
+                      </Link>
+                      {user.role !== "admin" && (
+                        <Link href="/messages" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-base hover:bg-soft">
+                          <MessageCircle className="size-4 text-primary" aria-hidden /> Messages
+                        </Link>
+                      )}
+                    </div>
+                  )}
                   <NavLinks vertical onNavigate={() => setMenuOpen(false)} />
                   <Link href="/rubai" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-base text-muted-foreground hover:text-foreground">
                     <Sparkles className="size-4" aria-hidden /> Ask Rubai
