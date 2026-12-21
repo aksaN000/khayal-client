@@ -206,7 +206,11 @@ export default function OrderView({ order, side, onChange, compact }: { order: O
       <OrderTracker order={order} />
 
       <div className="flex gap-3 rounded-xl bg-soft p-4 text-[15px]">
-        <Clock className="mt-0.5 size-4.5 shrink-0 text-primary" aria-hidden />
+        {order.status === "delivered" && !(order.problem && !order.problem.decision) ? (
+          <Check className="mt-0.5 size-4.5 shrink-0 text-primary" aria-hidden />
+        ) : (
+          <Clock className="mt-0.5 size-4.5 shrink-0 text-primary" aria-hidden />
+        )}
         <div>
           <p>{nextStep(order, side)}</p>
           {order.status === "pending" && order.holdUntil && side === "buyer" && <HoldTimer until={order.holdUntil} onEnd={onChange} />}

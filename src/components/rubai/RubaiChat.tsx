@@ -203,7 +203,13 @@ export default function RubaiChat({ contextId, variant = "page", attachment = nu
                   ))}
                 </div>
               )}
-              {message.cards && message.cards.length > 0 && <p className="text-xs text-muted-foreground">Prices and availability come straight from Khayal and were checked just now.</p>}
+              {message.cards && message.cards.length > 0 && (
+                <p className="text-xs text-muted-foreground">
+                  {/[\u0980-\u09FF]/.test(message.text)
+                    ? "দাম আর কাজটি এখনও পাওয়া যাচ্ছে কি না, দুটোই খেয়াল থেকে সরাসরি, এইমাত্র মিলিয়ে দেখা।"
+                    : "Prices and availability come straight from Khayal and were checked just now."}
+                </p>
+              )}
               {message === last && message.next && message.next.length > 0 && !pending && (
                 <div className="flex flex-wrap gap-2">
                   {message.next.slice(0, compact ? 2 : 3).map((chip) => (

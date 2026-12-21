@@ -174,7 +174,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
           {shop && (
             <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
               <span>
-                <b className="text-foreground">{shop.availableCount}</b> works available
+                <b className="text-foreground">{shop.availableCount}</b> {shop.availableCount === 1 ? "work" : "works"} available
               </span>
               <span>
                 <b className="text-foreground">{shop.collectedCount ?? shop.soldCount}</b> works collected

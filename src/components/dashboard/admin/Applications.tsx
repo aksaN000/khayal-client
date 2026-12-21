@@ -73,9 +73,9 @@ export default function Applications() {
               setStatus(value);
               setPage(1);
             }}
-            className={cn("rounded-full border px-4 py-1.5 text-sm capitalize", status === value ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}
+            className={cn("rounded-full border px-4 py-1.5 text-sm", status === value ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}
           >
-            {value === "pending" ? "Waiting" : value}
+            {value === "pending" ? "Waiting" : value === "approved" ? "Approved" : "Rejected"}
           </button>
         ))}
         <span className="mx-2 h-6 w-px bg-border" aria-hidden />

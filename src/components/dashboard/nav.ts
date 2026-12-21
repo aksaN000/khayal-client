@@ -164,5 +164,7 @@ export function studioNav(studio: Pick<MyStudio, "_id" | "name" | "permissions">
 
 export function findIn(groups: NavGroup[], pathname: string) {
   const items = groups.flatMap((group) => group.items.map((item) => ({ ...item, group: group.label })));
-  return items.filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`)).sort((a, b) => b.href.length - a.href.length)[0] ?? null;
+  // the overview sits at the root of every dashboard, so it only counts as current on its own page
+  const home = groups[0]?.items[0]?.href;
+  return items.filter((item) => pathname === item.href || (item.href !== home && pathname.startsWith(`${item.href}/`))).sort((a, b) => b.href.length - a.href.length)[0] ?? null;
 }

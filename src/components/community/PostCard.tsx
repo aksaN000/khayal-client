@@ -6,6 +6,16 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import ArtworkInspector, { type Tab as InspectorTab } from "@/components/art/inspector/ArtworkInspector";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ago, authorLabel, type FeedWork, kindLabel, type Post, profileHref } from "@/lib/community";
 import { taka, availabilityLabel, typeLabel } from "@/lib/listing";
@@ -85,6 +95,7 @@ export default function PostCard({ post: initial, onDeleted, onPinned, expanded 
   const [post, setPost] = useState(initial);
   const [viewer, setViewer] = useState<number | null>(null);
   const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [showComments, setShowComments] = useState(expanded);
   const [count, setCount] = useState(post.commentCount);
   const studio = useMyStudios(Boolean(userId))?.find((item) => item._id === post.authorId && canIn(item, "posts"));
@@ -165,7 +176,7 @@ export default function PostCard({ post: initial, onDeleted, onPinned, expanded 
               </DropdownMenuItem>
             )}
             {mine && (
-              <DropdownMenuItem onClick={remove} className="text-destructive">
+              <DropdownMenuItem onClick={() => setDeleting(true)} className="text-destructive">
                 <Trash2 className="size-4" aria-hidden /> Delete post
               </DropdownMenuItem>
             )}
@@ -233,6 +244,22 @@ export default function PostCard({ post: initial, onDeleted, onPinned, expanded 
       )}
       {showComments && <Comments targetType="post" targetId={post._id} onCount={setCount} ownerId={post.authorId} />}
       {viewer !== null && post.images.length > 0 && <PostViewer post={post} open index={viewer} onIndexChange={setViewer} onOpenChange={(open) => !open && setViewer(null)} />}
+      {mine && (
+        <AlertDialog open={deleting} onOpenChange={setDeleting}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete this post?</AlertDialogTitle>
+              <AlertDialogDescription>Its photos, appreciations and comments go with it. This cannot be undone.</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Keep it</AlertDialogCancel>
+              <AlertDialogAction className="bg-destructive text-white hover:bg-destructive/90" onClick={remove}>
+                Delete
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
       {mine && editing && <EditPostDialog post={post} actAs={actAs} open onOpenChange={setEditing} onSaved={(updated) => setPost({ ...post, ...updated })} />}
     </article>
   );

@@ -30,7 +30,7 @@ export default async function PersonalOverview({ name, side, artist = false }: {
   const first = name.split(" ")[0];
   const done = data.journey.filter((step) => step.done).length;
   const percent = Math.round((done / data.journey.length) * 100);
-  const tasteTotal = data.taste.reduce((sum, row) => sum + row.n, 0);
+  const taste = tasteRows(data.taste);
 
   return (
     <div className="flex flex-col gap-8">
@@ -78,15 +78,15 @@ export default async function PersonalOverview({ name, side, artist = false }: {
                 <p className="flex h-[220px] items-center justify-center px-6 text-center text-sm text-muted-foreground">Save a few works and your favourite kinds of art will show here.</p>
               ) : (
                 <div className="flex flex-col gap-4">
-                  <DonutChart data={data.taste.slice(0, 5).map((row) => ({ name: row.name, value: row.n }))} legend={false} compact />
+                  <DonutChart data={taste.map((row) => ({ name: row.name, value: row.n }))} legend={false} compact />
                   <ul className="flex flex-col gap-2 text-sm">
-                    {data.taste.slice(0, 5).map((row, i) => (
+                    {taste.map((row, i) => (
                       <li key={row.name} className="flex items-center justify-between gap-3">
                         <span className="flex min-w-0 items-center gap-2">
                           <span className="size-2.5 shrink-0 rounded-full" style={{ background: PIE_COLORS[i] }} aria-hidden />
                           <span className="truncate">{row.name}</span>
                         </span>
-                        <span className="shrink-0 text-muted-foreground">{Math.round((row.n / tasteTotal) * 100)}%</span>
+                        <span className="shrink-0 text-muted-foreground">{row.percent}%</span>
                       </li>
                     ))}
                   </ul>
@@ -205,4 +205,19 @@ export default async function PersonalOverview({ name, side, artist = false }: {
       </div>
     </div>
   );
+}
+
+// the top four categories and the rest as "Other", with shares rounded so they always add up to 100
+function tasteRows(rows: { name: string; n: number }[]) {
+  const top = rows.length > 5 ? [...rows.slice(0, 4), { name: "Other", n: rows.slice(4).reduce((sum, row) => sum + row.n, 0) }] : rows;
+  const total = top.reduce((sum, row) => sum + row.n, 0) || 1;
+  const exact = top.map((row) => (row.n / total) * 100);
+  const percent = exact.map(Math.floor);
+  let left = 100 - percent.reduce((sum, value) => sum + value, 0);
+  for (const i of exact.map((value, i) => i).sort((a, b) => exact[b] - percent[b] - (exact[a] - percent[a]))) {
+    if (left <= 0) break;
+    percent[i] += 1;
+    left -= 1;
+  }
+  return top.map((row, i) => ({ ...row, percent: percent[i] }));
 }

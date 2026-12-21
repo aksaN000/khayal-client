@@ -64,7 +64,7 @@ function StateMenu({ state }: { state: StateControl }) {
       <DropdownMenuTrigger className="-m-2 flex size-9 items-center justify-center rounded-full p-2 text-muted-foreground hover:bg-soft hover:text-foreground sm:m-0" aria-label="Conversation options">
         <MoreHorizontal className="size-5" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="min-w-60">
         {state.onOffer && (
           <DropdownMenuItem onSelect={state.onOffer}>
             <Brush className="size-4" aria-hidden /> Offer the finished piece

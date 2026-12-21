@@ -50,7 +50,9 @@ export function ConversationRow({ item, active = false, href, onOpen, size = 44 
 }
 
 export default function Inbox({ items, activeId, title = "Messages" }: { items: Conversation[] | null; activeId: string | null; title?: string }) {
-  const base = inboxBase(usePathname());
+  const pathname = usePathname();
+  const base = inboxBase(pathname);
+  const studio = pathname.startsWith("/dashboard/studio");
   const [query, setQuery] = useState("");
   const [archive, setArchive] = useState(false);
   const q = query.trim().toLowerCase();
@@ -93,12 +95,16 @@ export default function Inbox({ items, activeId, title = "Messages" }: { items: 
         ) : items.length === 0 ? (
           <div className="flex flex-col gap-3 p-6 text-sm text-muted-foreground">
             <p>No conversations yet.</p>
-            <p>
-              Write to an artist from their profile, or ask about a work from its page.{" "}
-              <Link href="/artists" className="font-semibold text-primary underline-offset-4 hover:underline">
-                Find artists
-              </Link>
-            </p>
+            {studio ? (
+              <p>When a collector asks about one of the studio&apos;s works or a commission, the conversation shows here for everyone on the team who handles messages.</p>
+            ) : (
+              <p>
+                Write to an artist from their profile, or ask about a work from its page.{" "}
+                <Link href="/artists" className="font-semibold text-primary underline-offset-4 hover:underline">
+                  Find artists
+                </Link>
+              </p>
+            )}
           </div>
         ) : shown.length === 0 ? (
           <p className="p-6 text-sm text-muted-foreground">{q ? "No one by that name." : archive ? "Nothing archived." : "Everything is archived. Open Archived to see it."}</p>
