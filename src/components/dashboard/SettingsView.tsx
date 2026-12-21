@@ -716,7 +716,7 @@ function CloseAccount({ shopOwner }: { shopOwner: boolean }) {
   );
 }
 
-function PasswordForm() {
+export function PasswordForm() {
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [others, setOthers] = useState(true);

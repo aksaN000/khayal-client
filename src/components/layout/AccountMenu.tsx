@@ -7,13 +7,21 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuSeparator, DropdownMenuT
 import { MenuAction, MenuFace, MenuLink, MenuSection } from "@/components/ui/menu-parts";
 import { useIdentity } from "@/lib/identity";
 import { unreadFor, useUnreadCounts } from "@/lib/messages";
-import { canIn, useMyStudios } from "@/lib/studio";
+import { canIn, type MyStudio, useMyStudios } from "@/lib/studio";
 import { dashboardPath, type SessionUser } from "@/lib/types";
 import { cn, initials } from "@/lib/utils";
 import { inboxFor } from "@/lib/workspace";
 import IdentityChoices from "./IdentityChoices";
 
 type User = SessionUser & { makesArt?: boolean | null; artistVerified?: boolean | null };
+
+// Describes only what this member can actually open in the studio, so the menu never promises a page they cannot see.
+function studioSummary(studio: MyStudio) {
+  const parts = [canIn(studio, "works") && "works", canIn(studio, "orders") && "orders", canIn(studio, "team") && "the team"].filter(Boolean) as string[];
+  if (!parts.length) return "What you look after for the studio";
+  const text = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0];
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
 
 export default function AccountMenu({ user, onLogout }: { user: User; onLogout: () => void }) {
   const counts = useUnreadCounts();
@@ -64,14 +72,14 @@ export default function AccountMenu({ user, onLogout }: { user: User; onLogout: 
             <MenuSection title="The studio">
               <MenuLink href={`/artists/${studio._id}`} icon={Store} title="Studio page" text="How others see the studio" />
               {answers && <MenuLink href={inboxFor(studio._id)} icon={MessageCircle} title="Inbox" text="Messages to the studio" badge={unread} />}
-              <MenuLink href={base} icon={LayoutDashboard} title="Studio dashboard" text="Works, orders and the team" />
+              <MenuLink href={base} icon={LayoutDashboard} title="Studio dashboard" text={studioSummary(studio)} />
               {canIn(studio, "team") && <MenuLink href={`${base}/team`} icon={Users} title="Team" text="People and roles" />}
             </MenuSection>
           ) : (
             <MenuSection title="You">
               {!admin && <MenuLink href={`/people/${user.id}`} icon={UserRound} title="My profile" text="How others see you" />}
               {!admin && <MenuLink href="/messages" icon={MessageCircle} title="Messages" text="Conversations with artists and collectors" badge={unread} />}
-              <MenuLink href={home} icon={LayoutDashboard} title="Dashboard" text={admin ? "Run Khayal" : "Your works, orders and settings"} />
+              <MenuLink href={home} icon={LayoutDashboard} title="Dashboard" text={admin ? "Run Khayal" : user.role === "seller" ? "Your works, sales and settings" : "Your purchases, saved works and settings"} />
               {!admin && <MenuLink href="/dashboard/user/orders" icon={Package} title="My purchases" text="Works you collected" />}
             </MenuSection>
           )}
@@ -80,7 +88,7 @@ export default function AccountMenu({ user, onLogout }: { user: User; onLogout: 
         </div>
         <DropdownMenuSeparator />
         <div className="grid grid-cols-2 gap-x-1 py-1">
-          {!admin && <MenuLink href={studio && canIn(studio, "settings") ? `${base}/settings` : `${home}/settings`} icon={Settings} title="Settings" />}
+          <MenuLink href={admin ? "/dashboard/admin/settings" : studio && canIn(studio, "settings") ? `${base}/settings` : `${home}/settings`} icon={Settings} title="Settings" />
           {!admin && <MenuLink href={`${home}/settings#appearance`} icon={Palette} title="Theme" />}
           <MenuLink href="/about" icon={Info} title="About Khayal" />
           <MenuLink href="/contact" icon={Mail} title="Contact" />

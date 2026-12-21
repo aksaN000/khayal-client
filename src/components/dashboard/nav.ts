@@ -103,6 +103,10 @@ export const NAV: Record<Role, { title: string; groups: NavGroup[] }> = {
           { href: "/dashboard/admin/letters", label: "Letters", icon: Mail, description: "Who signed up for Letters from Khayal." },
         ],
       },
+      {
+        label: "Account",
+        items: [{ href: "/dashboard/admin/settings", label: "Settings", icon: Settings, description: "Your password and where you are signed in." }],
+      },
     ],
   },
 };
