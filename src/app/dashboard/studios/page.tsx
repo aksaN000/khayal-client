@@ -62,7 +62,7 @@ export default async function StudiosPage() {
         {studios.length === 0 ? (
           <EmptyState icon={Building2} title="You are not part of a studio yet" text="Open your own below, or accept an invitation from a studio." />
         ) : (
-          <ul className="grid gap-px bg-border sm:grid-cols-2">
+          <ul className="grid gap-px bg-border sm:grid-cols-2 sm:[&>li:last-child:nth-child(odd)]:col-span-2">
             {studios.map((studio) => (
               <li key={studio._id} className="flex items-center gap-4 bg-card p-5">
                 <Logo name={studio.name} image={studio.image} />
