@@ -108,13 +108,16 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
         </ChartCard>
         <ChartCard title="Largest categories" description="Live and sold works per category, with total views">
           <HorizontalBars data={data.topCategories} dataKey="n" nameKey="name" label="Works" />
-          <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-1 border-t pt-3 text-sm">
+          {/* the same order as the bars, with the numbers the bars stand for */}
+          <ul className="mt-4 flex flex-col gap-1 border-t pt-3 text-sm">
             {data.topCategories.map((category) => (
-              <li key={category.slug} className="flex justify-between gap-2">
+              <li key={category.slug} className="flex justify-between gap-3">
                 <Link href={`/categories/${category.slug}`} className="truncate text-muted-foreground hover:text-foreground">
                   {category.name}
                 </Link>
-                <span className="shrink-0">{category.views.toLocaleString("en-IN")} views</span>
+                <span className="shrink-0 tabular-nums">
+                  {category.n} {category.n === 1 ? "work" : "works"} · {category.views.toLocaleString("en-IN")} views
+                </span>
               </li>
             ))}
           </ul>
