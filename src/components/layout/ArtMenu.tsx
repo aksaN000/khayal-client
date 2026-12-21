@@ -36,7 +36,7 @@ export default function ArtMenu() {
     <DropdownMenu onOpenChange={(open) => open && load()}>
       <DropdownMenuTrigger
         onPointerEnter={load}
-        className={cn("flex items-center gap-1 whitespace-nowrap border-b pb-0.5 text-[15px] outline-none transition-colors", active ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
+        className={cn("flex items-center gap-1 whitespace-nowrap rounded-sm border-b pb-0.5 text-[15px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background", active ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
       >
         Art <ChevronDown className="size-3.5" aria-hidden />
       </DropdownMenuTrigger>

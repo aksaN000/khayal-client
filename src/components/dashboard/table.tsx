@@ -74,12 +74,13 @@ export function rowProps(open: () => void) {
 export function DetailSheet({ open, onOpenChange, title, description, children }: { open: boolean; onOpenChange: (open: boolean) => void; title: string; description?: string; children: React.ReactNode }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
+      {/* full width on a phone (the sheet's own default is three quarters, which leaves a blurred strip beside it) */}
+      <SheetContent side="right" className="w-full overflow-y-auto data-[side=right]:w-full sm:max-w-lg">
         <SheetHeader className="border-b">
-          <SheetTitle className="pr-8 font-display text-3xl font-normal leading-tight">{title}</SheetTitle>
+          <SheetTitle className="pr-8 font-display text-3xl font-normal leading-tight break-words">{title}</SheetTitle>
           {description && <SheetDescription>{description}</SheetDescription>}
         </SheetHeader>
-        <div className="flex flex-col gap-6 px-4 pb-8">{children}</div>
+        <div className="flex min-w-0 flex-col gap-6 break-words px-4 pb-8">{children}</div>
       </SheetContent>
     </Sheet>
   );
