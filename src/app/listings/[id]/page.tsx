@@ -238,7 +238,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           <ul className="flex flex-col gap-3 text-sm text-muted-foreground">
             <li className="flex gap-3">
               <Truck className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden />
-              Delivery {taka(listing.deliveryFee)} anywhere in Bangladesh, packed flat or framed with corner guards.
+              Delivery {taka(listing.deliveryFee)} from {listing.location}, the same fee wherever it goes in Bangladesh. Packed flat, or framed with corner guards.
             </li>
             <li className="flex gap-3">
               <ShieldCheck className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden />
