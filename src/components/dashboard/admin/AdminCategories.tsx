@@ -106,8 +106,9 @@ export default function AdminCategories() {
         <EmptyState icon={FolderTree} title="No categories yet" text="Create the first category so artists can file their works." />
       ) : (
         <div className="scroll-shade-x overflow-x-auto border bg-card">
-          <table className="w-full min-w-[720px] text-left text-[15px]">
-            <thead className="border-b text-sm text-muted-foreground">
+          {/* on a phone each row restacks: the category on top, its count and visibility under it, actions on the right */}
+          <table className="w-full text-left text-[15px] md:min-w-[720px]">
+            <thead className="border-b text-sm text-muted-foreground max-md:hidden">
               <tr>
                 <th className="px-4 py-3 font-medium">Category</th>
                 <th className="px-4 py-3 font-medium">Works</th>
@@ -117,8 +118,8 @@ export default function AdminCategories() {
             </thead>
             <tbody className="divide-y">
               {[...data.filter(isSuggestion), ...data.filter((category) => !isSuggestion(category))].map((category) => (
-                <tr key={category._id}>
-                  <td className="px-4 py-3">
+                <tr key={category._id} className="max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:gap-y-2 max-md:p-4">
+                  <td className="px-4 py-3 max-md:col-span-2 max-md:p-0">
                     <div className="flex items-center gap-3">
                       <span className="relative size-12 shrink-0 bg-mat">
                         {category.image && <Image src={category.image} alt="" fill sizes="48px" className="object-contain p-1" />}
@@ -135,17 +136,17 @@ export default function AdminCategories() {
                       </span>
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 text-sm max-md:col-start-1 max-md:p-0 md:text-[15px]">
                     {category.availableCount} live
                     <span className="text-muted-foreground"> / {category.listingCount} total</span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 max-md:col-start-1 max-md:p-0">
                     <div className="flex items-center gap-2">
                       <Switch checked={category.isActive} onCheckedChange={() => toggle(category)} aria-label={`${category.name} visible`} />
                       {isSuggestion(category) ? <StatusBadge tone="info">Suggested by an artist</StatusBadge> : !category.isActive && <StatusBadge tone="muted">Hidden</StatusBadge>}
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 max-md:col-start-2 max-md:row-span-2 max-md:row-start-2 max-md:self-center max-md:p-0">
                     <div className="flex justify-end gap-1">
                       <button type="button" aria-label={`Edit ${category.name}`} onClick={() => setEditing(category)} className="flex size-9 items-center justify-center rounded-full hover:bg-soft">
                         <Pencil className="size-4" />

@@ -110,7 +110,27 @@ export default function Transactions() {
       ) : (
         <>
           <TableToolbar page={data.meta.page} limit={data.meta.limit} total={data.meta.total} noun="transactions" onExport={exportRows} />
-          <div className="scroll-shade-x overflow-x-auto border bg-card">
+          {/* below lg each payment is a card: who paid whom, the amount and the status, the rest in its drawer */}
+          <ul className="flex flex-col divide-y border bg-card lg:hidden">
+            {data.items.map((payment) => (
+              <li key={payment._id}>
+                <button type="button" onClick={() => setOpen(payment)} className="flex w-full flex-col gap-1 p-4 text-left hover:bg-soft">
+                  <span className="flex items-baseline justify-between gap-3">
+                    <span className="font-mono text-sm">{orderCode(payment.orderId)}</span>
+                    <span className="font-semibold">{taka(payment.amount)}</span>
+                  </span>
+                  <span className="truncate text-sm text-muted-foreground">
+                    {payment.order?.buyer.name} to {payment.order?.seller.businessName ?? payment.order?.seller.name} · {METHOD_LABEL[payment.method]}
+                  </span>
+                  <span className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+                    {when(payment.createdAt)}
+                    <StatusBadge tone={STATUS[payment.status].tone}>{STATUS[payment.status].label}</StatusBadge>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="scroll-shade-x hidden overflow-x-auto border bg-card lg:block">
             <table className="w-full min-w-[900px] text-left text-[15px]">
               <thead className="border-b text-sm text-muted-foreground">
                 <tr>
