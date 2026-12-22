@@ -56,7 +56,7 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
   return (
     <div className="mx-auto page-width px-5 pb-10 sm:px-8">
       <section className="relative mt-4 h-36 overflow-hidden bg-mat sm:mt-8 sm:h-72">
-        {cover && <Image src={cover} alt="" fill priority sizes="100vw" className="object-cover opacity-80 blur-[2px] saturate-75" />}
+        {cover && <Image src={cover} alt="" fill priority sizes="100vw" className="object-cover opacity-85 saturate-75" />}
         <div className="absolute inset-0 bg-gradient-to-t from-background/70 to-transparent" />
       </section>
 
@@ -140,7 +140,7 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
         <ProfileExtras id={artist._id} credits={profile?.credits} />
       </div>
 
-      <nav aria-label="Studio sections" className="flex gap-5 overflow-x-auto whitespace-nowrap border-b sm:gap-7">
+      <nav aria-label="Studio sections" className="scroll-shade-x flex gap-5 overflow-x-auto whitespace-nowrap border-b [--shade-base:var(--background)] sm:gap-7">
         {/* Sold out and Reviews only show once there is something in them (or when opened by link). */}
         {TABS.filter((item) => active === item.key || (item.key === "sold" ? artist.soldCount > 0 : item.key === "reviews" ? (artist.reviewCount ?? 0) > 0 : true)).map((item) => (
           <Link

@@ -230,7 +230,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
         <ProfileExtras id={profile._id} credits={profile.credits} />
       </div>
 
-      <nav aria-label="Profile sections" className="flex gap-5 overflow-x-auto whitespace-nowrap border-b sm:gap-7">
+      <nav aria-label="Profile sections" className="scroll-shade-x flex gap-5 overflow-x-auto whitespace-nowrap border-b [--shade-base:var(--background)] sm:gap-7">
         {tabs.map((item) => (
           <Link
             key={item.key}

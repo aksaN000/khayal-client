@@ -248,7 +248,7 @@ export default function RubaiChat({ contextId, variant = "page", attachment = nu
               <span className="block text-xs text-muted-foreground">Asking about</span>
               <span className="block max-w-52 truncate font-medium">{attachment.item.title}</span>
             </span>
-            <button type="button" onClick={() => setRubaiAttached(false)} aria-label="Ask without this work" title="Ask about something else" className="ml-1 rounded p-1.5 text-muted-foreground transition-colors hover:bg-soft hover:text-foreground">
+            <button type="button" onClick={() => setRubaiAttached(false)} aria-label="Ask without this work" title="Ask about something else" className="ml-auto flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-soft hover:text-foreground">
               <X className="size-4" />
             </button>
           </div>
