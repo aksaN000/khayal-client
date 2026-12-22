@@ -10,7 +10,7 @@ export default async function StudioSalesPage({ params }: PageProps<"/dashboard/
   await studioFor((await params).id, "orders");
   return (
     <div className="flex flex-col gap-8">
-      <PageTitle title="Orders" description="Paid orders for the studio's works. Ship within 5 days, then follow each one to delivery." />
+      <PageTitle title="Sales" description="Paid orders for the studio's works. Ship within 5 days, then follow each one to delivery." />
       <Suspense fallback={<div className="h-64 animate-pulse bg-soft" />}>
         <OrdersTable side="seller" />
       </Suspense>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, FolderPlus, Loader2, Lock, Plus } from "lucide-react";
+import { Check, FolderPlus, Loader2, Lock } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -136,10 +136,10 @@ export default function AddToCollection({ listingId, title, className }: { listi
               onChange={(event) => setName(event.target.value)}
               maxLength={60}
               placeholder="A new collection, e.g. For the hallway"
-              className="h-11 min-w-0 flex-1 rounded-full border bg-background px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-11 min-w-0 flex-1 rounded-full border border-foreground/35 bg-background px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             <button type="submit" disabled={busy !== null} className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60">
-              {busy === "new" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Plus className="size-4" aria-hidden />} Add
+              {busy === "new" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <FolderPlus className="size-4" aria-hidden />} Create
             </button>
           </form>
           <Link href="/dashboard/user/saved" className="text-sm font-semibold text-primary underline-offset-4 hover:underline" onClick={() => setOpen(false)}>

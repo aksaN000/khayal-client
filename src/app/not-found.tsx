@@ -19,7 +19,7 @@ export default function NotFound() {
         </p>
         <div className="flex flex-wrap gap-3">
           <Link href="/listings" className="flex h-12 items-center rounded-full bg-primary px-7 font-semibold text-primary-foreground">
-            Browse the collection
+            Explore the collection
           </Link>
           <Link href="/" className="flex h-12 items-center rounded-full border px-6 font-medium hover:bg-soft">
             Back to home

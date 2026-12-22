@@ -141,6 +141,8 @@ export default function Navbar() {
             </Button>
             <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
 
+            {/* a fixed slot for the account side, so the theme and search buttons do not shift when it arrives */}
+            <div className="flex items-center justify-end gap-0.5 sm:gap-2.5 lg:min-w-[12.5rem]">
             {isPending ? (
               <Skeleton className="size-10 rounded-full" />
             ) : user ? (
@@ -164,6 +166,7 @@ export default function Navbar() {
                 </Button>
               </div>
             )}
+            </div>
 
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger asChild>

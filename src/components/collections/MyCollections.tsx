@@ -47,10 +47,10 @@ export default function MyCollections() {
             onChange={(event) => setName(event.target.value)}
             maxLength={60}
             placeholder="Name a new collection"
-            className="h-11 min-w-0 flex-1 rounded-full border bg-card px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-60"
+            className="h-11 min-w-0 flex-1 rounded-full border border-foreground/35 bg-background px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-60"
           />
           <button type="submit" disabled={busy} className="flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold hover:bg-soft disabled:opacity-60">
-            {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <FolderPlus className="size-4" aria-hidden />} Make
+            {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <FolderPlus className="size-4" aria-hidden />} Create
           </button>
         </form>
       </div>

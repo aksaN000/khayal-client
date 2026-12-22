@@ -53,7 +53,7 @@ function Moment({ show }: { show: Show }) {
         <span className="absolute inline-flex size-full animate-ping rounded-full bg-white/70 motion-reduce:hidden" />
         <span className="relative inline-flex size-2 rounded-full bg-white" />
       </span>
-      On view{show.closesAt ? `, closes ${fromNow(show.closesAt)}` : ""}
+      On view{show.closesAt ? ` · closes ${fromNow(show.closesAt)}` : ""}
     </span>
   );
 }

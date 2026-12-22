@@ -45,7 +45,7 @@ export default function WorkActions({ title = "this work", listingId, sellerId, 
           <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
           <span>
             This shop belongs to a shared demo account, and every visitor can see its orders, so only the demo explorer can buy from it.{" "}
-            Sign in as the demo explorer to try it, or collect from{" "}
+            Log in as the demo explorer to try it, or collect from{" "}
             <Link href="/listings" className="font-semibold text-primary underline-offset-4 hover:underline">
               the other studios
             </Link>{" "}

@@ -149,7 +149,7 @@ export function studioNav(studio: Pick<MyStudio, "_id" | "name" | "permissions">
         : [],
     },
     { label: "Shows", items: can("shows") ? [{ href: `${base}/shows`, label: "Shows", icon: GalleryHorizontalEnd, description: "Shows the studio curates, online or at its own space." }] : [] },
-    { label: "Business", items: can("orders") ? [{ href: `${base}/sales`, label: "Orders", icon: WalletCards, description: "Orders for the studio's works: ship them and follow each one." }] : [] },
+    { label: "Business", items: can("orders") ? [{ href: `${base}/sales`, label: "Sales", icon: WalletCards, description: "Orders for the studio's works: ship them and follow each one." }] : [] },
     { label: "People", items: can("messages") ? [{ href: `${base}/inbox`, label: "Inbox", icon: Inbox, description: "Messages to the studio, shared with everyone who answers them." }] : [] },
     {
       label: "Studio",

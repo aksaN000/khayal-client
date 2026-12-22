@@ -238,7 +238,7 @@ export default function PostCard({ post: initial, onDeleted, onPinned, expanded 
         <p className="text-sm leading-relaxed text-muted-foreground">
           <b className="text-foreground">{post.topComment.author}</b> {post.topComment.text.slice(0, 160)}{" "}
           <button type="button" onClick={() => setShowComments(true)} className="text-foreground underline-offset-4 hover:underline">
-            {count > 1 ? `View all ${count} comments` : "Reply"}
+            {count > 1 ? `See all ${count} comments` : "Reply"}
           </button>
         </p>
       )}

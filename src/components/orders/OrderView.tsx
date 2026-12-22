@@ -78,7 +78,7 @@ function Section({ title, children, action }: { title: string; children: React.R
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="font-sans text-sm font-semibold uppercase tracking-wide text-muted-foreground">{title}</h3>
+        <h3 className="eyebrow font-sans text-muted-foreground">{title}</h3>
         {action}
       </div>
       {children}

@@ -26,7 +26,7 @@ export default function AdminSettings({ email }: { email: string }) {
             else toast.success("Signed out on every other device");
           }}
         >
-          <LogOut className="size-4" aria-hidden /> Sign out other devices
+          <LogOut className="size-4" aria-hidden /> Log out other devices
         </Button>
       </div>
     </section>

@@ -58,7 +58,7 @@ export default async function ArtistsDirectory({ searchParams }: { searchParams:
     <div className="mx-auto flex page-width flex-col gap-8 px-5 pb-24 pt-12 sm:px-8">
       <header className="flex flex-col gap-3">
         <p className="eyebrow text-xs font-semibold text-muted-foreground">People of Khayal</p>
-        <h1 className="text-5xl leading-tight">Artists and studios</h1>
+        <h1 className="text-5xl leading-tight sm:text-6xl">Artists and studios</h1>
         <p className="max-w-2xl text-[17px] text-muted-foreground">Painters, printmakers, weekend sketchers and the studios that offer their work. Follow the ones whose work stays with you.</p>
       </header>
 

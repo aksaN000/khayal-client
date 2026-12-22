@@ -9,7 +9,7 @@ import type { NavGroup } from "./nav";
 
 const SITE = [
   { href: "/", label: "Home page", description: "The public home of Khayal." },
-  { href: "/listings", label: "Browse the collection", description: "Search and filter every live work." },
+  { href: "/listings", label: "Explore the collection", description: "Search and filter every live work." },
   { href: "/categories", label: "Categories", description: "All categories with cover works." },
   { href: "/rubai", label: "Ask Rubai", description: "Find art from four lines." },
 ];

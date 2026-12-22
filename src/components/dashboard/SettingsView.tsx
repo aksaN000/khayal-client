@@ -417,7 +417,7 @@ export default function SettingsView({
                 else toast.success("Signed out on every other device");
               }}
             >
-              <LogOut className="size-4" aria-hidden /> Sign out other devices
+              <LogOut className="size-4" aria-hidden /> Log out other devices
             </Button>
             <Button
               variant="outline"
@@ -801,7 +801,7 @@ export function PasswordForm() {
           onChange={(e) => setOthers(e.target.checked)}
           className="size-4 accent-[var(--primary)]"
         />
-        Sign out of other devices too
+        Log out of other devices too
       </label>
       <Button
         type="submit"
