@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Cormorant_Garamond, Courier_Prime, Italiana, Manrope, Noto_Serif_Bengali, Old_Standard_TT } from "next/font/google";
 import DemoTour from "@/components/auth/DemoTour";
@@ -30,6 +30,15 @@ export const metadata: Metadata = {
   title: { default: "Khayal | Where imagination finds a home", template: "%s | Khayal" },
   description:
     "Khayal is a quiet home for Bangladeshi art: discover verified artists, follow their studios, and buy original work and fine-art prints with secure payment.",
+  // installed on an iPhone: its own name under the icon, opened full screen
+  appleWebApp: { title: "Khayal", statusBarStyle: "default" },
+};
+
+// viewportFit "cover" lets the page reach under the phone's rounded corners and home bar; the header, tab bar and
+// floating buttons pad themselves with the safe-area insets. The theme colour is swapped per theme by PwaSetup.
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: "#F5F0E6",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { ThemeProvider } from "next-themes";
+import PwaSetup from "@/components/layout/PwaSetup";
 import ScrollDirection from "@/components/layout/ScrollDirection";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -18,6 +19,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       <TooltipProvider delayDuration={150}>
         {children}
         <ScrollDirection />
+        <PwaSetup />
         {/* Messages come from the top. On wide screens they sit just below the 80px header, clear of the menu.
             On a phone they drop over the header strip, the way phone notifications do, so they cover neither the
             opening lines of the page nor the bottom bar; a swipe sends one away early. */}

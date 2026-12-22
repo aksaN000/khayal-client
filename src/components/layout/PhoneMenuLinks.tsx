@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { dashboardPath, type Role, type SessionUser } from "@/lib/types";
 import { cn, initials } from "@/lib/utils";
+import InstallApp from "./InstallApp";
 import ThemePicker from "./ThemePicker";
 
 const ART = [
@@ -78,6 +79,7 @@ export default function PhoneMenuLinks({ user, onNavigate }: { user?: SessionUse
           <Sparkles className="size-4" aria-hidden /> Ask Rubai
         </Link>
         <ThemePicker inline />
+        <InstallApp />
         <p className="flex flex-wrap gap-x-4 gap-y-1 px-3 pt-2 text-sm text-muted-foreground">
           <Link href="/about" onClick={onNavigate} className="py-1 hover:text-foreground">
             About
