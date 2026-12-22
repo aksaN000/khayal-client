@@ -19,6 +19,7 @@ import type { PublicProfile } from "@/lib/community";
 import type { Listing, Page } from "@/lib/listing";
 import { serverFetch } from "@/lib/server-api";
 import { cn, initials } from "@/lib/utils";
+import ClampText from "@/components/ui/clamp-text";
 
 const getProfile = cache(async (id: string) => {
   try {
@@ -189,7 +190,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
         <div className="flex flex-col gap-5 self-end max-lg:contents lg:mt-20 lg:pb-2">
           <div className="max-lg:order-2 max-lg:mt-2">
             <h2 className="eyebrow font-sans text-xs font-semibold text-muted-foreground">About the artist</h2>
-            <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">{profile.bio ?? (profile.isYou ? "Add a few lines about your work in Edit profile." : `${profile.name} has not written about their work yet.`)}</p>
+            <ClampText className="mt-3 text-[17px] leading-relaxed text-muted-foreground">{profile.bio ?? (profile.isYou ? "Add a few lines about your work in Edit profile." : `${profile.name} has not written about their work yet.`)}</ClampText>
             {profile.commissions && (
               <p className="mt-3 flex items-start gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
                 <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" aria-hidden />

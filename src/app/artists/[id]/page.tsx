@@ -21,6 +21,7 @@ import { apiFetch } from "@/lib/api";
 import type { PublicProfile } from "@/lib/community";
 import { serverFetch } from "@/lib/server-api";
 import { cn, initials } from "@/lib/utils";
+import ClampText from "@/components/ui/clamp-text";
 
 type Artist = ArtistSummary & { coverImage?: string | null; businessDescription?: string | null; portfolioUrl?: string | null; createdAt: string; noIndex?: boolean };
 
@@ -108,7 +109,7 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
         <div className="self-end max-lg:contents lg:mt-20 lg:pb-2">
           <div className="max-lg:order-2 max-lg:mt-2">
             <h2 className="eyebrow font-sans text-xs font-semibold text-muted-foreground">About the studio</h2>
-            <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">{artist.businessDescription ?? artist.bio ?? "This studio has not written about itself yet."}</p>
+            <ClampText className="mt-3 text-[17px] leading-relaxed text-muted-foreground">{artist.businessDescription ?? artist.bio ?? "This studio has not written about itself yet."}</ClampText>
           </div>
           {artist.team && artist.team.length > 0 && (
             <div className="max-lg:order-3">
