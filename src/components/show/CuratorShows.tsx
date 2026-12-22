@@ -151,7 +151,7 @@ export default function CuratorShows({ curator }: { curator: string }) {
                     type="button"
                     onClick={() => window.confirm(`Delete "${show.title}"?`) && run(sendJson(`/shows/mine/${show._id}`, "DELETE"), "The show was deleted")}
                     aria-label={`Delete ${show.title}`}
-                    className="ml-auto rounded-full p-2 text-muted-foreground hover:bg-soft hover:text-destructive"
+                    className="ml-auto rounded-full p-2 text-destructive hover:bg-destructive/10"
                   >
                     <Trash2 className="size-4" />
                   </button>

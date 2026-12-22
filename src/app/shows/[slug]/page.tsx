@@ -1,4 +1,4 @@
-import { Archive, MapPin, Monitor } from "lucide-react";
+import { Archive, ArrowLeft, ArrowRight, MapPin, Monitor } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -99,7 +99,7 @@ function Hanging({ show }: { show: Show }) {
             <div className="mt-3 flex flex-wrap items-center gap-4">
               <span className="font-semibold">{work.status === "sold" ? availabilityLabel(work) : taka(work.price)}</span>
               <Link href={`/listings/${work._id}`} className="text-sm font-semibold text-primary hover:underline">
-                View work and look closer →
+                View work and look closer <ArrowRight className="inline size-3.5" aria-hidden />
               </Link>
             </div>
           </div>
@@ -116,7 +116,7 @@ function FirstLook({ show }: { show: Show }) {
   return (
     <section aria-label="A first look" className="mx-auto flex page-width flex-col gap-6 px-5 sm:px-8">
       <div className="flex flex-col gap-1">
-        <h2 className="font-sans text-lg font-semibold">A first look</h2>
+        <h2 className="text-2xl sm:text-3xl">A first look</h2>
         <p className="text-sm text-muted-foreground">
           {rest > 0 ? `${shown.length} of the ${show.works.length} works. The rest are hung on ${longDate(show.opensAt)}.` : `The works go up on ${longDate(show.opensAt)}.`}
         </p>
@@ -143,7 +143,7 @@ function TheArchive({ show }: { show: Show }) {
   return (
     <section aria-label="The room as it was hung" className="mx-auto flex page-width flex-col gap-6 px-5 sm:px-8">
       <div className="flex flex-col gap-1">
-        <h2 className="font-sans text-lg font-semibold">The room as it was hung</h2>
+        <h2 className="text-2xl sm:text-3xl">The room as it was hung</h2>
         <p className="text-sm text-muted-foreground">The show has closed. Most works are still with their studios, and each one can be opened from here.</p>
       </div>
       <ol className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 3xl:grid-cols-5">
@@ -181,8 +181,8 @@ export default async function ShowPage({ params }: { params: Promise<{ slug: str
         {cover && <Image src={cover} alt="" fill priority sizes="100vw" className={cn("object-cover", show.state === "past" ? "opacity-40 grayscale" : show.state === "upcoming" ? "opacity-45 blur-[2px]" : "opacity-55")} />}
         <div className="absolute inset-0 bg-gradient-to-t from-[#14110f] via-[#14110f]/40 to-transparent" />
         <div className="relative mx-auto flex w-full page-width flex-col gap-3 px-5 pb-12 pt-24 sm:px-8">
-          <Link href="/shows" className="w-fit text-sm text-white/70 hover:text-white">
-            ← All shows
+          <Link href="/shows" className="inline-flex w-fit items-center gap-2 text-sm text-white/70 hover:text-white">
+            <ArrowLeft className="size-4" aria-hidden /> All shows
           </Link>
           <p className="eyebrow flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-white/80">
             <Moment show={show} />

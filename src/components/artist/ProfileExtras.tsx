@@ -21,13 +21,13 @@ export default async function ProfileExtras({ id, credits = [] }: { id: string; 
     <div className="grid gap-10 lg:grid-cols-2">
       {collections.length > 0 && (
         <section aria-label="Collections" className="flex flex-col gap-4 lg:col-span-2">
-          <h2 className="font-sans text-lg font-semibold">Collections</h2>
+          <h2 className="text-2xl sm:text-3xl">Collections</h2>
           <CollectionGrid collections={collections} className="lg:grid-cols-5" />
         </section>
       )}
       {credits.length > 0 && (
         <section aria-label="Made at studios" className="flex flex-col gap-4">
-          <h2 className="font-sans text-lg font-semibold">Made at studios</h2>
+          <h2 className="text-2xl sm:text-3xl">Made at studios</h2>
           <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             {credits.map((work) => (
               <li key={work._id}>
@@ -46,7 +46,7 @@ export default async function ProfileExtras({ id, credits = [] }: { id: string; 
       )}
       {shows.length > 0 && (
         <section aria-label="Shows" className="flex flex-col gap-4">
-          <h2 className="font-sans text-lg font-semibold">Shows</h2>
+          <h2 className="text-2xl sm:text-3xl">Shows</h2>
           <div className="border-t">
             {shows.map((show) => (
               <PastShow key={show._id} show={show} />

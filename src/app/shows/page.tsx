@@ -22,7 +22,7 @@ function Section({ title, text, children }: { title: string; text: string; child
   return (
     <section aria-label={title} className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h2 className="font-sans text-lg font-semibold">{title}</h2>
+        <h2 className="text-2xl sm:text-3xl">{title}</h2>
         <p className="text-sm text-muted-foreground">{text}</p>
       </div>
       {children}

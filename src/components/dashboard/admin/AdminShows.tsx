@@ -216,7 +216,7 @@ export default function AdminShows() {
                   <Link href={`/shows/${show.slug}`} target="_blank" className="flex items-center gap-1 rounded-full px-2 text-sm text-muted-foreground hover:text-foreground">
                     <ExternalLink className="size-3.5" aria-hidden /> View
                   </Link>
-                  <button type="button" onClick={() => setAsking({ show, kind: "delete" })} aria-label={`Delete ${show.title}`} className="ml-auto rounded-full p-2 text-muted-foreground hover:bg-soft hover:text-destructive">
+                  <button type="button" onClick={() => setAsking({ show, kind: "delete" })} aria-label={`Delete ${show.title}`} className="ml-auto rounded-full p-2 text-destructive hover:bg-destructive/10">
                     <Trash2 className="size-4" />
                   </button>
                 </ShowTile>

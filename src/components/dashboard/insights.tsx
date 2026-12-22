@@ -14,6 +14,7 @@ import {
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { InfoTip, RangeTabs, Sparkline } from "./insights-client";
+import { ago } from "@/lib/community";
 
 export { InfoTip, RangeTabs };
 
@@ -134,14 +135,6 @@ const EVENT_ICON: Record<string, LucideIcon> = {
   message: MessageSquare,
 };
 
-function ago(value: string) {
-  const minutes = Math.round((Date.now() - new Date(value).getTime()) / 60000);
-  if (minutes < 60) return `${Math.max(1, minutes)} min ago`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours} h ago`;
-  const days = Math.round(hours / 24);
-  return days < 30 ? `${days} d ago` : new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", day: "numeric", month: "short" }).format(new Date(value));
-}
 
 export type ActivityEvent = { type: string; at: string; text: string; by: string | null; href: string };
 

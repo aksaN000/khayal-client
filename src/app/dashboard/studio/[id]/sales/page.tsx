@@ -4,7 +4,7 @@ import { PageTitle } from "@/components/dashboard/ui";
 import OrdersTable from "@/components/orders/OrdersTable";
 import { studioFor } from "../studio";
 
-export const metadata: Metadata = { title: "Studio orders" };
+export const metadata: Metadata = { title: "Studio sales" };
 
 export default async function StudioSalesPage({ params }: PageProps<"/dashboard/studio/[id]/sales">) {
   await studioFor((await params).id, "orders");

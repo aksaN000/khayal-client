@@ -227,7 +227,7 @@ export default function TeamView({ studioId }: { studioId: string }) {
                           })
                         }
                       >
-                        <Trash2 className="size-4" />
+                        <Trash2 className="size-4 text-destructive" />
                       </Button>
                     )}
                     {me && !member.owner && (
@@ -607,7 +607,7 @@ function RolesPanel({
                           })
                         }
                       >
-                        <Trash2 className="size-4" />
+                        <Trash2 className="size-4 text-destructive" />
                       </Button>
                     )}
                   </div>

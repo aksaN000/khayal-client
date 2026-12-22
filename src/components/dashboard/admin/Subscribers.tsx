@@ -85,7 +85,7 @@ export default function Subscribers() {
                   onClick={() => remove(subscriber)}
                   disabled={busy === subscriber._id}
                   aria-label={`Remove ${subscriber.email}`}
-                  className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-soft hover:text-foreground disabled:opacity-40"
+                  className="flex size-9 shrink-0 items-center justify-center rounded-full text-destructive hover:bg-destructive/10 disabled:opacity-40"
                 >
                   <Trash2 className="size-4" aria-hidden />
                 </button>

@@ -36,7 +36,7 @@ export default function NotificationsList() {
   return (
     <div className="mt-8">
       {data.unread > 0 && (
-        <button type="button" onClick={() => sendJson("/notifications/read-all", "PATCH").then(load).catch(() => null)} className="mb-3 text-sm font-semibold text-primary hover:underline">
+        <button type="button" onClick={() => sendJson("/notifications/read-all", "PATCH").then(load).catch(() => null)} className="mb-3 inline-flex h-8 items-center rounded-full border px-3.5 text-[13px] font-medium hover:bg-soft">
           Mark all as read
         </button>
       )}

@@ -123,7 +123,8 @@ export default function Navbar() {
         </Suspense>
       )}
       <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur print:hidden">
-        <div className="mx-auto flex h-16 bar-width items-center sm:h-20 justify-between gap-6 px-5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+        {/* the bar lines up with the page below it: the content column on public pages, the wider frame in the workspace */}
+        <div className={cn("mx-auto flex h-16 items-center justify-between gap-6 px-5 sm:h-20 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr]", /^\/(dashboard|messages)(\/|$)/.test(pathname) ? "bar-width" : "page-width")}>
           <Logo className="justify-self-start" />
 
           <nav aria-label="Main" className="hidden items-center gap-5 md:flex lg:gap-7">
