@@ -1,11 +1,11 @@
 "use client";
 
-import { ArrowRight, BadgeCheck, GalleryHorizontalEnd, Search, Sparkles } from "lucide-react";
+import { ArrowRight, BadgeCheck, GalleryHorizontalEnd, Search, Sparkles, X } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Face } from "@/components/community/PostCard";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { apiFetch } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
 import { loadCatalog } from "@/lib/catalog";
@@ -137,7 +137,7 @@ export default function SearchDialog({ open, onOpenChange }: { open: boolean; on
             value={query}
             onChange={(event) => setQuery(event.target.value.slice(0, 80))}
             onKeyDown={onKeyDown}
-            placeholder="Search works, artists, studios and shows"
+            placeholder="Search art, artists and shows"
             aria-label="Search Khayal"
             role="combobox"
             aria-expanded
@@ -146,6 +146,10 @@ export default function SearchDialog({ open, onOpenChange }: { open: boolean; on
             className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground/70"
           />
           <kbd className="hidden rounded border px-1.5 text-[11px] text-muted-foreground sm:block">Esc</kbd>
+          {/* a phone has no Escape key, so it gets a close button instead */}
+          <DialogClose className="-mr-2 flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-soft sm:hidden" aria-label="Close search">
+            <X className="size-5" aria-hidden />
+          </DialogClose>
         </div>
         <ul ref={listRef} id="search-results" role="listbox" className="max-h-[calc(76vh-3.5rem)] overflow-y-auto p-2">
           {searching && results.q !== q && found.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted-foreground">Searching...</li>}

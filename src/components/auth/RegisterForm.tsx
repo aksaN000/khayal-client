@@ -89,11 +89,6 @@ export default function RegisterForm() {
               </Field>
             )}
           />
-          {accountType === "user" && (
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Do you make art too? Switch on &ldquo;I make art&rdquo; in your profile any time to start sharing your work.
-            </p>
-          )}
           {accountType === "seller" && (
             <p className="bg-soft p-4 text-sm leading-relaxed text-muted-foreground">
               You can share your work and process as soon as you join. For the verified tick, or to sell under your own name, send an ID and a few photos

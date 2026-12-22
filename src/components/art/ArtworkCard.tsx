@@ -35,7 +35,7 @@ export default function ArtworkCard({ listing, priority = false }: { listing: Li
       <div className="flex flex-1 flex-col gap-1 pt-2.5 text-[13px] text-muted-foreground sm:pt-4 sm:text-sm">
         <div className="flex items-baseline justify-between gap-2 text-foreground sm:gap-3">
           <span className="truncate font-semibold">{bylineOf(listing)}</span>
-          <span className={cn("shrink-0", sold && "text-muted-foreground line-through")}>{taka(listing.price)}</span>
+          <span className={cn("shrink-0 max-sm:hidden", sold && "text-muted-foreground line-through")}>{taka(listing.price)}</span>
         </div>
         <Link
           href={`/listings/${listing._id}`}
@@ -44,7 +44,14 @@ export default function ArtworkCard({ listing, priority = false }: { listing: Li
         >
           {listing.title}
         </Link>
-        <p className="text-xs sm:text-[13px]">{listing.kind === "print" ? availabilityLabel(listing) : listing.medium}</p>
+        {/* on a phone the price joins this line, so the name above gets the card's full width */}
+        <p className="text-xs sm:text-[13px]">
+          <span className={cn("font-semibold text-foreground sm:hidden", sold && "font-normal text-muted-foreground line-through")}>{taka(listing.price)}</span>
+          <span className="sm:hidden" aria-hidden>
+            {" · "}
+          </span>
+          {listing.kind === "print" ? availabilityLabel(listing) : listing.medium}
+        </p>
       </div>
     </article>
   );

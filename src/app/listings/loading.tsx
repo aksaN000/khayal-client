@@ -9,7 +9,7 @@ export default function Loading() {
       </div>
       <div className="grid gap-12 pb-12 pt-6 lg:grid-cols-[240px_minmax(0,1fr)]">
         <div className="hidden h-96 animate-pulse bg-soft lg:block" />
-        <div className="grid grid-cols-2 gap-x-3 sm:gap-x-8 gap-y-8 sm:gap-y-12 sm:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-3 sm:gap-x-8 gap-y-8 sm:gap-y-12 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4">
           {Array.from({ length: 6 }, (_, index) => (
             <ArtworkCardSkeleton key={index} />
           ))}

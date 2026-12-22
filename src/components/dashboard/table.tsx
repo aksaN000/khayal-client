@@ -45,7 +45,7 @@ export function TableToolbar({ page, limit, total, noun, onExport, children, hin
         )}
         {children}
         {onExport && (
-          <button type="button" onClick={onExport} className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-foreground hover:bg-soft">
+          <button type="button" onClick={onExport} className="inline-flex h-9 items-center gap-1.5 rounded-full border px-4 text-foreground hover:bg-soft">
             <Download className="size-3.5" aria-hidden /> Export CSV
           </button>
         )}

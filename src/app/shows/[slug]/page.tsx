@@ -186,7 +186,7 @@ export default async function ShowPage({ params }: { params: Promise<{ slug: str
           </Link>
           <p className="eyebrow flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-white/80">
             <Moment show={show} />
-            <span aria-hidden>·</span>
+            <span aria-hidden className="max-sm:hidden">·</span>
             <span className="flex items-center gap-1.5">
               <FormatIcon className="size-3.5" aria-hidden /> {formatLabel(show)}
             </span>
@@ -222,7 +222,8 @@ export default async function ShowPage({ params }: { params: Promise<{ slug: str
             <div className="flex flex-col gap-3">
               <p className="eyebrow text-xs font-semibold text-muted-foreground">Walk through</p>
               <WalkThrough works={show.works} title={show.title} />
-              <p className="text-sm text-muted-foreground">{show.works.length} works · use the arrow keys or swipe to move between them.</p>
+              <p className="text-sm text-muted-foreground">{show.works.length} works · <span className="sm:hidden">swipe to move between them.</span>
+                <span className="max-sm:hidden">use the arrow keys or swipe to move between them.</span></p>
             </div>
           )}
           {show.format === "online" && show.state !== "on-view" && (

@@ -103,8 +103,8 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
         </div>
       )}
 
-      <div className="grid gap-8 sm:gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
-        <div className="lg:sticky lg:top-8 lg:self-start">
+      <div className="grid gap-8 sm:gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
+        <div className="md:sticky md:top-24 md:self-start">
           <ArtworkViewer
             images={listing.images}
             work={{ title: listing.title, artist: artistOf(listing), widthCm: listing.widthCm, heightCm: listing.heightCm, framed: listing.framed, medium: listing.medium, colours: listing.colours }}
@@ -297,7 +297,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
               {kind === "studio" ? "Visit the studio" : `Visit ${studio}'s page`}
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-x-3 sm:gap-x-8 gap-y-8 sm:gap-y-12 sm:grid-cols-2 lg:grid-cols-4 3xl:grid-cols-5">
+          <div className="grid grid-cols-2 gap-x-3 sm:gap-x-8 gap-y-8 sm:gap-y-12 md:grid-cols-3 lg:grid-cols-4 3xl:grid-cols-5">
             {fromStudio.items.map((item, index) => (
               <div key={item._id} className={rowItem(index)}>
                 <ArtworkCard listing={item} />
@@ -321,7 +321,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
               All of {listing.category.name}
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-x-3 sm:gap-x-8 gap-y-8 sm:gap-y-12 sm:grid-cols-2 lg:grid-cols-4 3xl:grid-cols-5">
+          <div className="grid grid-cols-2 gap-x-3 sm:gap-x-8 gap-y-8 sm:gap-y-12 md:grid-cols-3 lg:grid-cols-4 3xl:grid-cols-5">
             {alikeItems.map((item, index) => (
               <div key={item._id} className={rowItem(index)}>
                 <ArtworkCard listing={item} />

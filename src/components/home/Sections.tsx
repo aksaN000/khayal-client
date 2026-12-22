@@ -43,7 +43,7 @@ export function WorksGrid({ title, text, href, linkLabel, works, empty }: { titl
       {works.length === 0 ? (
         <p className="bg-mat p-10 text-center text-muted-foreground">{empty}</p>
       ) : (
-        <Stagger className="grid grid-cols-2 gap-x-3 sm:gap-x-8 gap-y-8 sm:gap-y-14 sm:grid-cols-2 lg:grid-cols-4 3xl:grid-cols-5">
+        <Stagger className="grid grid-cols-2 gap-x-3 sm:gap-x-8 gap-y-8 sm:gap-y-14 md:grid-cols-3 lg:grid-cols-4 3xl:grid-cols-5">
           {works.slice(0, 5).map((work, index) => (
             // a fifth work fills the fifth column on very wide screens and stays out of the four-column rows below that
             <StaggerItem key={work._id} className={index === 4 ? "hidden h-full 3xl:block" : "h-full"}>
@@ -67,7 +67,7 @@ export function HowItWorks() {
   return (
     <section className="border-t py-14 sm:py-24">
       <SectionHeading title="How Khayal works" text="Four quiet steps from first look to a work on your wall." />
-      <Stagger className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+      <Stagger className="grid gap-10 md:grid-cols-3 lg:grid-cols-4">
         {STEPS.map((step, index) => (
           <StaggerItem key={step.title} className="flex flex-col gap-3 border-t-2 border-foreground pt-5">
             <span className="font-display text-4xl text-muted-foreground">{index + 1}</span>
@@ -114,7 +114,7 @@ export function ColourStrip({ available }: { available: string[] | null }) {
   return (
     <section className="pb-20">
       <SectionHeading title="Browse by colour" text="Find a work by the colour you want to live with." href="/colours" linkLabel="See the colour field" />
-      <Stagger className="flex flex-wrap justify-between gap-x-4 gap-y-8">
+      <Stagger className="grid grid-cols-4 justify-items-center gap-x-4 gap-y-8 sm:grid-cols-8">
         {COLOURS.filter((colour) => !available || available.includes(colour.value)).map((colour) => (
           <StaggerItem key={colour.value}>
             <Link href={`/listings?colour=${colour.value}`} className="group flex w-20 flex-col items-center gap-3 text-center sm:w-24">
@@ -137,7 +137,7 @@ export function FeaturedArtists({ artists }: { artists: ArtistSummary[] }) {
   return (
     <section className="border-t py-14 sm:py-24">
       <SectionHeading title="Artists and studios to know" text="Verified artists who offer their own work, and studios with their teams, with what collectors say." />
-      <Stagger className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+      <Stagger className="grid gap-8 md:grid-cols-3 lg:grid-cols-4">
         {artists.map((artist) => {
           const name = artist.businessName ?? artist.name;
           const studio = artist.kind === "studio";

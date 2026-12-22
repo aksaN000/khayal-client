@@ -85,7 +85,7 @@ export default async function ArtistsDirectory({ searchParams }: { searchParams:
               key={value}
               href={href({ type: value, page: "1" })}
               aria-current={type === value ? "page" : undefined}
-              className={cn("rounded-full border px-4 py-1.5 text-sm", type === value ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}
+              className={cn("flex h-9 shrink-0 items-center rounded-full border px-4 text-sm", type === value ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}
             >
               {label}
             </Link>
@@ -94,7 +94,7 @@ export default async function ArtistsDirectory({ searchParams }: { searchParams:
           <Link
             href={href({ verified: verified ? "" : "1", page: "1" })}
             aria-current={verified ? "true" : undefined}
-            className={cn("flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm", verified ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}
+            className={cn("flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm", verified ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40")}
           >
             <BadgeCheck className="size-4" aria-hidden /> Verified only
           </Link>

@@ -56,7 +56,7 @@ export default async function ShowsPage({ searchParams }: { searchParams: Promis
               key={item.label}
               href={item.value ? `/shows?format=${item.value}` : "/shows"}
               aria-current={item.value === format ? "page" : undefined}
-              className={cn("rounded-full border px-4 py-1.5 text-sm transition-colors", item.value === format ? "border-foreground bg-foreground text-background" : "hover:bg-soft")}
+              className={cn("flex h-9 shrink-0 items-center rounded-full border px-4 text-sm transition-colors", item.value === format ? "border-foreground bg-foreground text-background" : "hover:bg-soft")}
             >
               {item.label}
             </Link>

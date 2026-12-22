@@ -63,7 +63,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ id:
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-x-3 sm:gap-x-8 gap-y-8 sm:gap-y-12 pt-12 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-3 sm:gap-x-8 gap-y-8 sm:gap-y-12 pt-12 md:grid-cols-3 lg:grid-cols-3 2xl:grid-cols-4">
           {collection.works.map((work) => (
             <div key={work._id} className="relative">
               <ArtworkCard listing={work} />

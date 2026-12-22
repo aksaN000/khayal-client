@@ -15,7 +15,8 @@ type TourState = { open: boolean; hidden: boolean; done: string[]; at?: string }
 
 const KEY = "khayal-tour";
 // open on a computer, folded on a phone where it would cover the page
-const start = (): TourState => ({ open: window.matchMedia("(min-width: 768px)").matches, hidden: false, done: [] });
+// starts folded to its pill ("Things to try, 0 of 5") on every screen, so it never opens over the page someone came to see
+const start = (): TourState => ({ open: false, hidden: false, done: [] });
 const HIDDEN_ON = [/^\/login/, /^\/register/, /^\/checkout/, /^\/receipt/];
 const listeners = new Set<() => void>();
 const cache = new Map<string, TourState>();
@@ -144,7 +145,7 @@ export default function DemoTour() {
           <p className="font-semibold">Things to try as {first}</p>
           <p className="text-xs text-muted-foreground">A shared demo account. Everything goes back to how it was each night.</p>
         </div>
-        <button type="button" onClick={() => write(email, { open: false })} aria-expanded className="-m-1 flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-soft hover:text-foreground" aria-label="Fold the tour away">
+        <button type="button" onClick={() => write(email, { open: false })} aria-expanded className="-m-1.5 flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-soft hover:text-foreground" aria-label="Fold the tour away">
           <ChevronDown className="size-4" />
         </button>
       </div>

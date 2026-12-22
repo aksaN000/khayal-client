@@ -159,18 +159,18 @@ export default function DashboardShell({
               <>
                 {current.group !== current.label && (
                   <>
-                    <ChevronRight className="size-3.5 shrink-0" aria-hidden />
-                    <span className="shrink-0">{current.group}</span>
+                    <ChevronRight className="size-3.5 shrink-0 max-sm:hidden" aria-hidden />
+                    <span className="shrink-0 max-sm:hidden">{current.group}</span>
                   </>
                 )}
-                {/* the page's own title says where you are, so a phone keeps just the trail above it */}
+                {/* the page's own title says where you are, so a phone keeps just the dashboard's name */}
                 <ChevronRight className="size-3.5 shrink-0 max-sm:hidden" aria-hidden />
                 <span className="truncate text-foreground max-sm:hidden">{current.label}</span>
               </>
             )}
           </nav>
         </div>
-        <div data-skip-target tabIndex={-1} className="w-full max-w-[1320px] px-4 pt-8 pb-28 outline-none sm:px-6 md:pb-8 xl:px-10 2xl:max-w-none">
+        <div data-skip-target tabIndex={-1} className="w-full max-w-[1320px] px-4 pt-6 pb-8 outline-none sm:px-6 sm:pt-8 xl:px-10 2xl:max-w-none">
           {children}
         </div>
       </SidebarInset>

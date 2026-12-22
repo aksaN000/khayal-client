@@ -106,7 +106,7 @@ function Row({
           {comment.isHidden && <span className="ml-2 rounded-full bg-destructive/10 px-2 py-0.5 text-[11px] font-semibold text-destructive">Hidden</span>}
         </p>
         <p className="mt-0.5 whitespace-pre-line text-[15px] leading-relaxed">{comment.text}</p>
-        <div className="mt-1 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+        <div className="touch-hits mt-1 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
           {!nested && (
             <button type="button" onClick={onReply} className="flex items-center gap-1 hover:text-foreground">
               <CornerDownRight className="size-3.5" aria-hidden /> Reply

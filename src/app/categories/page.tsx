@@ -23,7 +23,7 @@ export default async function CategoriesPage() {
       {categories.length === 0 ? (
         <p className="bg-mat p-10 text-center text-muted-foreground">Categories will appear here as soon as works are added.</p>
       ) : (
-        <div className="grid grid-cols-2 gap-x-3 sm:gap-x-8 gap-y-8 sm:gap-y-14 sm:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-3 sm:gap-x-8 gap-y-8 sm:gap-y-14 md:grid-cols-3 lg:grid-cols-3 3xl:grid-cols-4">
           {categories.map((category, index) => (
             <Link key={category._id} href={`/categories/${category.slug}`} className="group block">
               <div className="relative mb-2.5 aspect-[4/3] w-full bg-mat sm:mb-4">
