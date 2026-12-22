@@ -165,7 +165,7 @@ export default function MyWorks() {
                   </td>
                   <td className="px-4 py-3">{taka(work.price)}</td>
                   <td className="px-4 py-3">{work.views}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{day(work.createdAt)}</td>
+                  <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">{day(work.createdAt)}</td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-1">
                       <Link href={`/listings/${work._id}`} aria-label={`View ${work.title}`} className="flex size-9 items-center justify-center rounded-full hover:bg-soft">

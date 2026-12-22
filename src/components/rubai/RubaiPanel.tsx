@@ -13,7 +13,7 @@ import RubaiChat from "./RubaiChat";
 
 const TIP_KEY = "khayal-rubai-sees-tip";
 
-const HIDDEN = [/^\/rubai/, /^\/messages/, /^\/checkout/, /^\/receipt/, /^\/login/, /^\/register/, /\/listings\/create$/, /\/listings\/[^/]+\/edit$/];
+const HIDDEN = [/^\/rubai/, /^\/messages/, /\/inbox$/, /^\/checkout/, /^\/receipt/, /^\/login/, /^\/register/, /\/listings\/create$/, /\/listings\/[^/]+\/edit$/];
 
 export default function RubaiPanel() {
   const pathname = usePathname();

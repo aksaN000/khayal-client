@@ -11,7 +11,8 @@ export { PIE_COLORS };
 const AXIS_TEXT = "var(--muted-foreground)";
 
 const monthLabel = (month: string) => new Date(`${month}-01T00:00:00Z`).toLocaleString("en-GB", { month: "short", timeZone: "UTC" });
-const compact = (value: number) => (value >= 100000 ? `${Math.round(value / 1000)}k` : value >= 1000 ? `${(value / 1000).toFixed(1)}k` : String(value));
+// money axes: the taka sign as on every total, with k for thousands to keep the labels short ("৳20k", "৳7.5k")
+const compact = (value: number) => (value >= 100000 ? `৳${Math.round(value / 1000)}k` : value >= 1000 ? `৳${Number((value / 1000).toFixed(1))}k` : `৳${value}`);
 
 export function ChartCard({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
@@ -36,7 +37,7 @@ export function MoneyAreaChart({ data, dataKey, label }: { data: Record<string, 
         </defs>
         <CartesianGrid vertical={false} />
         <XAxis dataKey="month" tickFormatter={monthLabel} tick={{ fill: AXIS_TEXT }} tickLine={false} axisLine={false} tickMargin={8} />
-        <YAxis tickFormatter={compact} tick={{ fill: AXIS_TEXT }} tickLine={false} axisLine={false} width={44} />
+        <YAxis tickFormatter={compact} tick={{ fill: AXIS_TEXT }} tickLine={false} axisLine={false} width={52} />
         <ChartTooltip content={<ChartTooltipContent labelFormatter={(value) => monthLabel(String(value))} formatter={(value) => taka(Number(value))} />} />
         <Area type="monotone" dataKey={dataKey} stroke={`var(--color-${dataKey})`} strokeWidth={2} fill={`url(#fill-${dataKey})`} />
       </AreaChart>
@@ -119,7 +120,7 @@ export function TrendChart({ data, unit, label, money = false, bars = false }: {
     <>
       <CartesianGrid vertical={false} />
       <XAxis dataKey="t" tickFormatter={(value: string) => pointLabel(value, unit)} tickLine={false} axisLine={false} tickMargin={8} minTickGap={24} />
-      <YAxis tickFormatter={money ? compact : undefined} allowDecimals={false} tick={{ fill: AXIS_TEXT }} tickLine={false} axisLine={false} width={money ? 44 : 32} />
+      <YAxis tickFormatter={money ? compact : undefined} allowDecimals={false} tick={{ fill: AXIS_TEXT }} tickLine={false} axisLine={false} width={money ? 52 : 32} />
     </>
   );
   // a flat line on an empty axis reads like a broken chart; say plainly that nothing happened yet

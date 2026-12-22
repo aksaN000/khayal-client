@@ -44,7 +44,7 @@ export default function ContactForm() {
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel htmlFor="topic">Topic</FieldLabel>
-              <select id="topic" {...field} aria-required className="h-11 rounded-full border border-foreground/35 bg-background px-4 outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <select id="topic" {...field} aria-required className="h-11 rounded-full border border-foreground/35 bg-background px-4 text-base outline-none md:text-sm focus-visible:ring-2 focus-visible:ring-ring">
                 {TOPICS.map((topic) => (
                   <option key={topic}>{topic}</option>
                 ))}

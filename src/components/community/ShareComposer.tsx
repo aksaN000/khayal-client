@@ -309,7 +309,7 @@ export default function ShareComposer({ open, onOpenChange, isArtist, verified, 
               {isArtist && works.length > 0 && (
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="linked">Link one of your works (optional)</Label>
-                  <select id="linked" value={linked} onChange={(event) => setLinked(event.target.value)} className="h-11 rounded-full border border-foreground/35 bg-background px-4 outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <select id="linked" value={linked} onChange={(event) => setLinked(event.target.value)} className="h-11 rounded-full border border-foreground/35 bg-background px-4 text-base outline-none md:text-sm focus-visible:ring-2 focus-visible:ring-ring">
                     <option value="">No linked work</option>
                     {works.map((work) => (
                       <option key={work._id} value={work._id}>
