@@ -41,7 +41,7 @@ export default function MessagesView({ conversationId, personId, workId, embedde
   }, [loadInbox]);
 
   return (
-    <div className={embedded ? "w-full" : "mx-auto w-full max-w-6xl md:px-8 md:py-8 2xl:max-w-[88rem]"}>
+    <div className={embedded ? "w-full" : "mx-auto w-full page-width md:px-8 md:py-8"}>
       {note && (
         <p className="border-b bg-primary/5 px-4 py-2.5 text-sm md:border md:border-b-0">
           These are your own messages, and replies here go out under your name.{" "}

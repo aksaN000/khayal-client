@@ -110,11 +110,11 @@ export default async function ArtistsDirectory({ searchParams }: { searchParams:
       {!data ? (
         <p className="bg-mat p-10 text-center text-muted-foreground">People could not be loaded. Please try again.</p>
       ) : data.items.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 bg-mat p-12 text-center">
-          <p className="font-display text-2xl">No one found</p>
+        <div role="status" className="flex flex-col items-center gap-2 bg-mat p-10 text-center">
+          <h2 className="text-3xl">No one found</h2>
           <p className="text-sm text-muted-foreground">{q ? `Nobody matches “${q}”. Try another name or city.` : "Try another filter."}</p>
           {(q || verified || type !== "artists") && (
-            <Link href="/artists" className="rounded-full border px-5 py-2 text-sm font-semibold hover:bg-soft">
+            <Link href="/artists" className="mt-3 inline-flex h-11 items-center rounded-full bg-primary px-6 font-semibold text-primary-foreground">
               Clear search
             </Link>
           )}

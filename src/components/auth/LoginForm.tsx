@@ -108,7 +108,7 @@ export default function LoginForm({ demos = true }: { demos?: boolean }) {
                 type="button"
                 disabled={demoLoading !== null}
                 onClick={() => loginAsDemo(key)}
-                className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3 text-left transition-colors hover:border-foreground/40 disabled:opacity-60"
+                className="flex items-center gap-3 border bg-card px-4 py-3 text-left transition-colors hover:border-foreground/40 disabled:opacity-60"
               >
                 <Icon className="size-5 shrink-0 text-primary" aria-hidden />
                 <span className="min-w-0">

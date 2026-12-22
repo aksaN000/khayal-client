@@ -193,7 +193,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
             <h2 className="eyebrow font-sans text-xs font-semibold text-muted-foreground">About the artist</h2>
             <ClampText className="mt-3 text-[17px] leading-relaxed text-muted-foreground">{profile.bio ?? (profile.isYou ? "Add a few lines about your work in Edit profile." : `${profile.name} has not written about their work yet.`)}</ClampText>
             {profile.commissions && (
-              <p className="mt-3 flex items-start gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
+              <p className="mt-3 flex items-start gap-2 border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
                 <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" aria-hidden />
                 <span>
                   <span className="font-semibold">Open for custom pieces.</span> {profile.commissions.note}

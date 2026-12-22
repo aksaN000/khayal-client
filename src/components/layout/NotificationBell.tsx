@@ -66,16 +66,17 @@ export default function NotificationBell() {
         )}
       </PopoverTrigger>
       <PopoverContent aria-label="Notifications" align="end" collisionPadding={12} className="w-[min(22rem,calc(100vw-1.5rem))] p-0">
-        <div className="flex items-center justify-between border-b px-4 py-3">
-          <p className="text-sm font-semibold">Notifications</p>
+        {/* the same header as the Messages panel: a serif title and the action on the right */}
+        <div className="flex items-baseline justify-between border-b px-4 pb-2.5 pt-3">
+          <p className="font-display text-xl">Notifications</p>
           {unread > 0 && (
-            <button type="button" onClick={readAll} className="text-xs text-primary hover:underline">
+            <button type="button" onClick={readAll} className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
               Mark all as read
             </button>
           )}
         </div>
         {!data ? (
-          <div className="m-4 h-24 animate-pulse rounded bg-soft" />
+          <div className="m-4 h-24 animate-pulse bg-soft" />
         ) : data.items.length === 0 ? (
           <p className="px-4 py-8 text-center text-sm text-muted-foreground">Nothing yet. Follows, comments, orders and reviews will show up here.</p>
         ) : (
