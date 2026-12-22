@@ -7,6 +7,7 @@ import { Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
 import type { Category, Listing } from "@/lib/listing";
 import { initials } from "@/lib/utils";
 import SectionHeading from "./SectionHeading";
+import { ratingText } from "@/lib/listing";
 
 export type ArtistSummary = {
   _id: string;
@@ -159,7 +160,7 @@ export function FeaturedArtists({ artists }: { artists: ArtistSummary[] }) {
                 <p className="mt-auto flex flex-wrap gap-x-4 gap-y-1 text-sm">
                   <span>{artist.availableCount} works</span>
                   <span>{artist.collectedCount ?? artist.soldCount} collected from the shop</span>
-                  <span>{artist.rating ? `${artist.rating.toFixed(1)} ★ (${artist.reviewCount})` : "No reviews yet"}</span>
+                  <span>{ratingText(artist.rating, artist.reviewCount)}</span>
                 </p>
               </Link>
             </StaggerItem>

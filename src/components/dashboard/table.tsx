@@ -102,6 +102,7 @@ export function DetailList({ rows }: { rows: [string, React.ReactNode][] }) {
 export function downloadCsv(filename: string, header: string[], rows: (string | number | null | undefined)[][]) {
   const escape = (value: string | number | null | undefined) => {
     const text = value === null || value === undefined ? "" : String(value);
+    // CSV quoting needs plain straight quotes
     return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
   };
   const csv = [header, ...rows].map((row) => row.map(escape).join(",")).join("\n");

@@ -186,7 +186,7 @@ export default function AdminShows() {
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {waiting.map((show) => (
                   <ShowTile key={show._id} show={show}>
-                    <Button size="sm" className="rounded-full" onClick={() => change(show, { status: "published" }, `"${show.title}" is published`)}>
+                    <Button size="sm" className="rounded-full" onClick={() => change(show, { status: "published" }, `“${show.title}” is published`)}>
                       <Check className="size-3.5" aria-hidden /> Publish
                     </Button>
                     <Button size="sm" variant="outline" className="rounded-full" onClick={() => setReturning(show)}>
@@ -229,7 +229,7 @@ export default function AdminShows() {
       <SendBack key={returning?._id ?? "none"} show={returning} onClose={() => setReturning(null)} onDone={reload} />
       <ConfirmDialog
         open={Boolean(asking)}
-        title={asking?.kind === "delete" ? `Delete "${asking.show.title}"?` : `Take "${asking?.show.title}" off the site?`}
+        title={asking?.kind === "delete" ? `Delete “${asking.show.title}”?` : `Take “${asking?.show.title}” off the site?`}
         description={
           asking?.kind === "delete"
             ? "The show and its statement are removed for good. The works stay in the collection."

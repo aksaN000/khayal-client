@@ -155,7 +155,7 @@ export default function OrderActionDialog({ order, kind, onClose, onDone }: { or
         open
         onClose={close}
         title="Did the work arrive?"
-        description={`Confirm only once "${order.listing.title}" is in your hands. You will still have 48 hours to report a problem, and you can then review the ${party}.`}
+        description={`Confirm only once “${order.listing.title}” is in your hands. You will still have 48 hours to report a problem, and you can then review the ${party}.`}
         confirm="Yes, it arrived"
         busy={busy}
         valid

@@ -39,7 +39,7 @@ export default function CollectionOwnerBar({ collection }: { collection: Pick<Co
   };
 
   const remove = async () => {
-    if (!window.confirm(`Remove "${collection.name}"? The works stay in your saved works.`)) return;
+    if (!window.confirm(`Remove “${collection.name}”? The works stay in your saved works.`)) return;
     try {
       await sendJson(`/collections/${collection._id}`, "DELETE");
       toast.success("Removed");
@@ -95,14 +95,14 @@ export function RemoveFromCollection({ collectionId, work }: { collectionId: str
   const remove = async () => {
     try {
       await sendJson(`/collections/${collectionId}/works/${work._id}`, "DELETE");
-      toast.success(`Took out "${work.title}"`);
+      toast.success(`Took out “${work.title}”`);
       router.refresh();
     } catch (error) {
       toast.error((error as Error).message);
     }
   };
   return (
-    <button type="button" onClick={remove} className="absolute right-2 top-2 z-10 flex size-9 items-center justify-center rounded-full border bg-card/90 text-muted-foreground shadow-sm hover:text-foreground" aria-label={`Take "${work.title}" out of this collection`}>
+    <button type="button" onClick={remove} className="absolute right-2 top-2 z-10 flex size-9 items-center justify-center rounded-full border bg-card/90 text-muted-foreground shadow-sm hover:text-foreground" aria-label={`Take “${work.title}” out of this collection`}>
       <X className="size-4" />
     </button>
   );

@@ -20,7 +20,7 @@ export default function Wishlist() {
     try {
       await toggleSaved(work._id, true);
       recordSaved(work._id, false);
-      toast.success(`Removed "${work.title}" from your saved works`);
+      toast.success(`Removed “${work.title}” from your saved works`);
       reload();
     } catch (e) {
       toast.error((e as Error).message);

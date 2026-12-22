@@ -149,7 +149,7 @@ export default function CuratorShows({ curator }: { curator: string }) {
                   </Link>
                   <button
                     type="button"
-                    onClick={() => window.confirm(`Delete "${show.title}"?`) && run(sendJson(`/shows/mine/${show._id}`, "DELETE"), "The show was deleted")}
+                    onClick={() => window.confirm(`Delete “${show.title}”?`) && run(sendJson(`/shows/mine/${show._id}`, "DELETE"), "The show was deleted")}
                     aria-label={`Delete ${show.title}`}
                     className="ml-auto rounded-full p-2 text-destructive hover:bg-destructive/10"
                   >

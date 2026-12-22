@@ -111,7 +111,7 @@ export default function SearchDialog({ open, onOpenChange }: { open: boolean; on
       event.preventDefault();
       const next = (active + (event.key === "ArrowDown" ? 1 : -1) + items.length) % Math.max(items.length, 1);
       setActive(next);
-      listRef.current?.querySelector(`[data-index="${next}"]`)?.scrollIntoView({ block: "nearest" });
+      listRef.current?.querySelector(`[data-index=“${next}”]`)?.scrollIntoView({ block: "nearest" });
     } else if (event.key === "Enter") {
       event.preventDefault();
       const item = items[active] ?? actions[0];

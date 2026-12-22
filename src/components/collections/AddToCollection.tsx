@@ -44,7 +44,7 @@ export default function AddToCollection({ listingId, title, className }: { listi
     try {
       await sendJson(`/collections/${collection._id}/works/${listingId}`, collection.hasWork ? "DELETE" : "PUT");
       if (!collection.hasWork) recordSaved(listingId, true);
-      toast.success(collection.hasWork ? `Taken out of "${collection.name}"` : `Added to "${collection.name}"`);
+      toast.success(collection.hasWork ? `Taken out of “${collection.name}”` : `Added to “${collection.name}”`);
       await load();
     } catch (error) {
       toast.error((error as Error).message);
@@ -61,7 +61,7 @@ export default function AddToCollection({ listingId, title, className }: { listi
       const made = await sendJson<CollectionCard>("/collections", "POST", { name: name.trim() });
       await sendJson(`/collections/${made._id}/works/${listingId}`, "PUT");
       recordSaved(listingId, true);
-      toast.success(`Added to "${made.name}"`);
+      toast.success(`Added to “${made.name}”`);
       setName("");
       await load();
     } catch (error) {

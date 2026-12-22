@@ -371,7 +371,7 @@ export default function AdminWorks() {
 
       <ConfirmDialog
         open={Boolean(approving)}
-        title={`Approve "${approving?.title ?? ""}"?`}
+        title={`Approve “${approving?.title ?? ""}”?`}
         description="It goes on public view straight away and the artist is told. Open the work first if you have not looked at it yet."
         confirmLabel="Approve"
         onClose={() => setApproving(null)}
@@ -379,7 +379,7 @@ export default function AdminWorks() {
       />
       <ReasonDialog
         open={Boolean(rejecting)}
-        title={rejecting?.status === "approved" ? `Take down "${rejecting.title}"?` : `Reject "${rejecting?.title ?? ""}"?`}
+        title={rejecting?.status === "approved" ? `Take down “${rejecting.title}”?` : `Reject “${rejecting?.title ?? ""}”?`}
         description={
           rejecting?.status === "approved"
             ? "It leaves Khayal at once. The artist sees your reason, can fix the work and send it again; orders already placed are kept."

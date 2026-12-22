@@ -127,3 +127,9 @@ export function availabilityLabel(work: EditionInfo) {
 }
 
 export const sellerKind = (seller: { businessName?: string | null }) => (seller.businessName ? "studio" : "artist");
+
+// One way to say a rating everywhere it reads as a sentence: "4.6 ★ from 5 reviews", or "No reviews yet".
+export function ratingText(rating: number | null | undefined, count: number | null | undefined) {
+  if (!rating || !count) return "No reviews yet";
+  return `${rating.toFixed(1)} ★ from ${count} review${count === 1 ? "" : "s"}`;
+}

@@ -41,7 +41,7 @@ export default function CommandPalette({ groups, open, onOpenChange, searchIn = 
       .filter((item) => item.rank < 3)
       .sort((a, b) => a.rank - b.rank || a.index - b.index)
       .map((item) => item.entry);
-    const searches = query.trim().length >= 2 ? searchIn.map((s) => ({ href: s.href(query.trim()), label: `${s.label} for "${query.trim()}"`, description: "Open the list with these words already searched", section: s.section })) : [];
+    const searches = query.trim().length >= 2 ? searchIn.map((s) => ({ href: s.href(query.trim()), label: `${s.label} for “${query.trim()}”`, description: "Open the list with these words already searched", section: s.section })) : [];
     return [...pages, ...searches];
   }, [groups, query, searchIn]);
 

@@ -21,7 +21,7 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
   return (
     <div className="flex flex-col gap-8">
       <PageTitle
-        title={`Edit "${listing.title}"`}
+        title={`Edit “${listing.title}”`}
         description={
           listing.status === "sold"
             ? "This work is sold, so it can no longer be changed."

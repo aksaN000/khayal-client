@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { ChartCard, TrendChart } from "@/components/dashboard/charts/charts";
 import { type ActivityEvent, ActivityFeed, AttentionList, InfoTip, KpiCard, type Metric, RANGE_LABEL, RangeTabs } from "@/components/dashboard/insights";
 import { PageTitle } from "@/components/dashboard/ui";
-import { type ListingImage, taka, thumbOf } from "@/lib/listing";
+import { type ListingImage, taka, thumbOf, ratingText } from "@/lib/listing";
 import { serverFetch } from "@/lib/server-api";
 import type { StudioPermission } from "@/lib/studio";
 import { actAsHeader, sellerHref } from "@/lib/workspace";
@@ -154,7 +154,7 @@ export default async function SellerOverviewBody({ range, base, title, studioId,
               Reviews
               <span className="flex items-center gap-1 text-sm font-normal">
                 <Star className="size-4 fill-primary text-primary" aria-hidden />
-                {data.ratings.average ? `${data.ratings.average.toFixed(1)} from ${data.ratings.count}` : "No reviews yet"}
+                {ratingText(data.ratings.average, data.ratings.count)}
               </span>
             </h2>
             <ul className="mt-4 flex flex-col gap-1.5 text-sm">

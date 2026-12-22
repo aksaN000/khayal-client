@@ -112,7 +112,7 @@ export default async function ArtistsDirectory({ searchParams }: { searchParams:
       ) : data.items.length === 0 ? (
         <div className="flex flex-col items-center gap-3 bg-mat p-12 text-center">
           <p className="font-display text-2xl">No one found</p>
-          <p className="text-sm text-muted-foreground">{q ? `Nobody matches "${q}". Try another name or city.` : "Try another filter."}</p>
+          <p className="text-sm text-muted-foreground">{q ? `Nobody matches “${q}”. Try another name or city.` : "Try another filter."}</p>
           {(q || verified || type !== "artists") && (
             <Link href="/artists" className="rounded-full border px-5 py-2 text-sm font-semibold hover:bg-soft">
               Clear search
@@ -123,7 +123,7 @@ export default async function ArtistsDirectory({ searchParams }: { searchParams:
         <>
           <p className="text-sm text-muted-foreground">
             {data.meta.total} {data.meta.total === 1 ? "person" : "people"}
-            {q ? ` matching "${q}"` : ""}
+            {q ? ` matching “${q}”` : ""}
           </p>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4">
             {data.items.map((person) => (

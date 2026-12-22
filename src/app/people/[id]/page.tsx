@@ -20,6 +20,7 @@ import type { Listing, Page } from "@/lib/listing";
 import { serverFetch } from "@/lib/server-api";
 import { cn, initials } from "@/lib/utils";
 import ClampText from "@/components/ui/clamp-text";
+import { ratingText } from "@/lib/listing";
 
 const getProfile = cache(async (id: string) => {
   try {
@@ -183,7 +184,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
               <span>
                 <b className="text-foreground">{shop.collectedCount ?? shop.soldCount}</b> collected from the shop
               </span>
-              <span>{shop.rating ? `${shop.rating.toFixed(1)} ★ from ${shop.reviewCount} review${shop.reviewCount === 1 ? "" : "s"}` : "No reviews yet"}</span>
+              <span>{ratingText(shop.rating, shop.reviewCount)}</span>
             </p>
           )}
         </div>

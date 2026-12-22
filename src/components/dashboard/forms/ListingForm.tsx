@@ -167,7 +167,7 @@ export default function ListingForm({ categories, listing, defaultLocation }: { 
         await sendJson("/listings", "POST", all);
         toast.success(
           chosen === NEW_CATEGORY && !match
-            ? `Your work was sent for review. "${suggested}" becomes a public category once it is approved.`
+            ? `Your work was sent for review. “${suggested}” becomes a public category once it is approved.`
             : "Your work was sent for review. We usually check new works within two days.",
         );
       }

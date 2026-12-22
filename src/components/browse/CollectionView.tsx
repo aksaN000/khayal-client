@@ -106,7 +106,7 @@ export default async function CollectionView({ params, fixedCategory, basePath }
               <h2 className="sr-only">Works</h2>
               <p className="text-sm text-muted-foreground" aria-live="polite">
                 {result.meta.total} {result.meta.total === 1 ? "work" : "works"}
-                {params.search ? ` for "${params.search}"` : ""}
+                {params.search ? ` for “${params.search}”` : ""}
               </p>
               <div className="grid grid-cols-2 gap-x-3 sm:gap-x-8 gap-y-8 sm:gap-y-12 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4">
                 {result.items.map((listing, index) => (
