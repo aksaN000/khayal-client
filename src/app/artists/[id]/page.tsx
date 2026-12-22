@@ -79,7 +79,7 @@ export default async function ArtistPage({ params, searchParams }: { params: Pro
 
             </p>
           </div>
-          <div className="flex flex-wrap gap-x-6 gap-y-3 sm:gap-x-10 sm:gap-y-4 max-sm:[&_.font-display]:text-2xl">
+          <div className="grid grid-cols-3 gap-x-4 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-10 sm:gap-y-4 max-sm:[&_.font-display]:text-2xl">
             <div>
               <span className="block text-sm text-muted-foreground">Works</span>
               <span className="block font-display text-3xl">{artist.availableCount}</span>

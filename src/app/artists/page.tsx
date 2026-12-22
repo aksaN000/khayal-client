@@ -157,17 +157,22 @@ function Card({ person, studio }: { person: PersonCard; studio: boolean }) {
             {person.city ? ` · ${person.city}` : ""}
           </span>
         </Link>
-        {!person.isYou && <FollowButton userId={person._id} following={person.following} size="sm" name={person.businessName ?? person.name} />}
       </div>
       {person.bio && <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{person.bio}</p>}
-      <p className="mt-auto flex items-center gap-4 text-xs text-muted-foreground">
+      {/* Follow sits with the counts at the foot, so the name above gets the card's full width */}
+      <div className="mt-auto flex items-center gap-4 text-xs text-muted-foreground">
         <FollowerCount userId={person._id} count={person.followerCount} />
         {person.hasShop && person.works > 0 && (
           <Link href={`/artists/${person._id}`} className="flex items-center gap-1 hover:text-foreground">
             <Store className="size-3.5" aria-hidden /> {person.works} {person.works === 1 ? "work" : "works"} available
           </Link>
         )}
-      </p>
+        {!person.isYou && (
+          <span className="ml-auto">
+            <FollowButton userId={person._id} following={person.following} size="sm" name={person.businessName ?? person.name} />
+          </span>
+        )}
+      </div>
     </article>
   );
 }

@@ -83,7 +83,7 @@ export default function DashboardShell({
   const [chosen, setChosen] = useState<boolean | null>(null);
 
   return (
-    <SidebarProvider open={chosen ?? !narrow} onOpenChange={setChosen} className="min-h-[calc(100svh-5rem)] [--sidebar-width:15.5rem]!">
+    <SidebarProvider open={chosen ?? !narrow} onOpenChange={setChosen} className="min-h-[calc(100svh-4rem-var(--tabbar,0px))] sm:min-h-[calc(100svh-5rem-var(--tabbar,0px))] [--sidebar-width:15.5rem]!">
       <Sidebar collapsible="icon" className="top-20 !h-[calc(100svh-5rem)]">
         <SidebarContent className="gap-0 pt-2">
           {studios && (studios.length > 0 || studioId) && <WorkspaceSwitcher studios={studios} current={studio ?? null} personal={{ name: user.name, image: user.image ?? null, home: dashboardPath(role), label: personal }} />}

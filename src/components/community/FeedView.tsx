@@ -226,7 +226,7 @@ export default function FeedView({ first = null }: { first?: FeedPage | null }) 
             <button
               type="button"
               onClick={() => requireLogin() && setComposer(true)}
-              className="h-12 min-w-0 flex-1 truncate rounded-full border bg-card px-5 text-left text-[15px] text-muted-foreground transition-colors hover:border-foreground/30"
+              className="h-11 min-w-0 flex-1 truncate rounded-full border border-foreground/35 bg-background px-4 text-left text-[15px] text-muted-foreground transition-colors hover:border-foreground/60 sm:px-5"
             >
               <span className="sm:hidden">Share something</span>
               <span className="hidden sm:inline">
@@ -236,7 +236,7 @@ export default function FeedView({ first = null }: { first?: FeedPage | null }) 
             <button
               type="button"
               onClick={() => requireLogin() && setComposer(true)}
-              className="h-12 rounded-full bg-primary px-6 font-semibold text-primary-foreground"
+              className="h-11 rounded-full bg-primary px-4 font-semibold text-primary-foreground sm:px-6"
             >
               Share
             </button>

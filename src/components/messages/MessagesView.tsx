@@ -51,11 +51,12 @@ export default function MessagesView({ conversationId, personId, workId, embedde
         </p>
       )}
       <div
-        data-full-height={embedded ? undefined : ""}
+        data-full-height=""
         className={cn(
           "grid grid-cols-1 border bg-card md:grid-cols-[340px_1fr]",
           embedded
-            ? "h-[calc(100dvh-14rem)] min-h-[28rem]"
+            ? // in a dashboard on a phone the inbox fills the space under the header and the breadcrumb bar, edge to edge
+              "h-[calc(100dvh-7rem-var(--tabbar,0px))] max-sm:-mx-4 max-sm:-mt-6 sm:max-md:-mx-6 sm:max-md:-mt-8 max-md:-mb-8 max-md:border-x-0 sm:h-[calc(100dvh-8rem-var(--tabbar,0px))] md:h-[calc(100dvh-14rem)] md:min-h-[28rem]"
             : note
               ? "h-[calc(100dvh-6.75rem-var(--tabbar,0px))] border-x-0 sm:h-[calc(100dvh-7.75rem)] md:h-[calc(100dvh-11.75rem)] md:border-x"
               : "h-[calc(100dvh-4rem-var(--tabbar,0px))] border-x-0 sm:h-[calc(100dvh-5rem)] md:h-[calc(100dvh-9rem)] md:border-x",
