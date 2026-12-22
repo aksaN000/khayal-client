@@ -100,7 +100,7 @@ export default async function ArtistsDirectory({ searchParams }: { searchParams:
           </Link>
           <span className="mx-1 h-6 w-px bg-border" aria-hidden />
           {SORTS.map(([value, label]) => (
-            <Link key={value} href={href({ sort: value, page: "1" })} className={cn("px-1.5 text-sm", sort === value ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground")}>
+            <Link key={value} href={href({ sort: value, page: "1" })} className={cn("flex h-9 shrink-0 items-center px-1.5 text-sm", sort === value ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground")}>
               {label}
             </Link>
           ))}
@@ -163,7 +163,7 @@ function Card({ person, studio }: { person: PersonCard; studio: boolean }) {
       <div className="mt-auto flex items-center gap-4 text-xs text-muted-foreground">
         <FollowerCount userId={person._id} count={person.followerCount} />
         {person.hasShop && person.works > 0 && (
-          <Link href={`/artists/${person._id}`} className="flex items-center gap-1 hover:text-foreground">
+          <Link href={`/artists/${person._id}`} className="touch-hit flex items-center gap-1 hover:text-foreground">
             <Store className="size-3.5" aria-hidden /> {person.works} {person.works === 1 ? "work" : "works"} available
           </Link>
         )}

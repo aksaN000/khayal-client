@@ -294,6 +294,8 @@
   }
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
+    /* lining figures: the serif's old-style 1 reads as an I and 7 and 9 drop below the line in stats */
+    font-variant-numeric: lining-nums;
   }
   :lang(bn) {
     font-family: var(--font-bengali), serif;
@@ -502,6 +504,10 @@
   .text-\[26px\] {
     font-size: 22px;
   }
+  /* Pages end with desktop-sized bottom padding; on a phone that and the footer's margin left about 200px of blank page. */
+  main > :is(.pb-16, .pb-20, .pb-24) {
+    padding-bottom: 2.5rem;
+  }
   /* Cards and empty states are padded for desktop; inside a phone's 16 to 20px page margin that padding
      left fields at 79% of the screen. One step down here keeps every card and form in step. */
   .border.bg-card:is(.p-5, .p-6, .p-7, .p-8) {
@@ -524,7 +530,7 @@
   .touch-hits :is(a, button):not([role="menuitem"])::after {
     content: "";
     position: absolute;
-    inset: -10px -6px;
+    inset: -12px -8px;
   }
 }
 

@@ -16,6 +16,7 @@ export type ArtistSummary = {
   businessName: string | null;
   city: string | null;
   bio: string | null;
+  businessDescription?: string | null;
   availableCount: number;
   soldCount: number;
   collectedCount?: number;
@@ -113,7 +114,7 @@ export function CategoryStrip({ categories: all }: { categories: Category[] }) {
 // available: the colours some work has (null when unknown); a swatch that leads to an empty page is left out
 export function ColourStrip({ available }: { available: string[] | null }) {
   return (
-    <section className="pb-20">
+    <section className="pb-12 sm:pb-20">
       <SectionHeading title="Browse by colour" text="Find a work by the colour you want to live with." href="/colours" linkLabel="See the colour field" />
       <Stagger className="grid grid-cols-4 justify-items-center gap-x-4 gap-y-8 sm:grid-cols-8">
         {COLOURS.filter((colour) => !available || available.includes(colour.value)).map((colour) => (
@@ -156,7 +157,8 @@ export function FeaturedArtists({ artists }: { artists: ArtistSummary[] }) {
                     </span>
                   </span>
                 </div>
-                {artist.bio && <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{artist.bio}</p>}
+                {/* a studio writes about itself in its shop description */}
+                {(artist.bio || artist.businessDescription) && <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{artist.bio || artist.businessDescription}</p>}
                 <p className="mt-auto flex flex-wrap gap-x-4 gap-y-1 text-sm">
                   <span>{artist.availableCount} works</span>
                   <span>{artist.collectedCount ?? artist.soldCount} collected from the shop</span>

@@ -11,7 +11,7 @@ export default function AdminSettings({ email }: { email: string }) {
   return (
     <section className="flex max-w-xl flex-col gap-6 rounded-2xl border bg-card p-6">
       <div>
-        <h2 className="font-display text-2xl">Password</h2>
+        <h2 className="text-2xl">Password</h2>
         <p className="mt-1 text-sm text-muted-foreground">Signed in as {email}. If this password was ever shared, change it here.</p>
       </div>
       <PasswordForm />

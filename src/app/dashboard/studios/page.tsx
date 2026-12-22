@@ -75,7 +75,7 @@ export default async function StudiosPage() {
                     {studio.roleName}
                     {studio.suspended && <span className="text-destructive"> · Paused by the Khayal team</span>}
                   </p>
-                  <div className="mt-2 flex gap-4 text-sm font-semibold">
+                  <div className="touch-hits mt-2 flex gap-4 text-sm font-semibold">
                     <Link href={studio.suspended ? `/dashboard/studio/${studio._id}/team` : `/dashboard/studio/${studio._id}`} className="text-primary underline-offset-4 hover:underline">
                       {studio.suspended ? "See the team or leave" : "Open dashboard"}
                     </Link>

@@ -50,7 +50,7 @@ export default function ImageField<T extends FieldValues>({ control, name, label
               {allowLink && (
                 <button
                   type="button"
-                  className="flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                  className="touch-hit flex items-center gap-1 text-xs font-medium text-primary hover:underline"
                   onClick={() => setMode((m) => (m === "upload" ? "link" : "upload"))}
                 >
                   {mode === "upload" ? <Link2 className="size-3.5" /> : <ImageUp className="size-3.5" />}

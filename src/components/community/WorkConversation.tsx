@@ -32,7 +32,7 @@ export default function WorkConversation({ listingId, sellerId, appreciationCoun
             ? `Public questions about this work, answered by the ${sellerKind} for everyone to see. Answers from the ${sellerKind} are marked.`
             : `${count} message${count === 1 ? "" : "s"} so far. Answers from the ${sellerKind} are marked.`}
         </p>
-        <div className="flex items-center gap-6">
+        <div className="touch-hits flex items-center gap-6">
           <AppreciateButton key={String(mine)} targetType="listing" targetId={listingId} count={appreciationCount} appreciated={Boolean(mine)} />
           <ReportDialog targetType="listing" targetId={listingId} ownerId={sellerId} label="Report this work" />
         </div>

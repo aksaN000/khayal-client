@@ -25,7 +25,7 @@ export default function StudioMemberHome({ studio }: Props) {
     <div className="flex flex-col gap-8">
       <PageTitle title={studio.name} description={`You are part of the studio as ${studio.me.roleName}. Sales and earnings stay with the roles that handle orders.`} />
       <section className="flex flex-col gap-3">
-        <h2 className="font-semibold">What your role covers</h2>
+        <h2 className="text-2xl">What your role covers</h2>
         {studio.me.permissions.length ? (
           <ul className="flex flex-wrap gap-2">
             {studio.me.permissions.map((permission) => (

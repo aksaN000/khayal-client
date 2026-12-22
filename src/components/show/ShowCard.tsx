@@ -55,7 +55,7 @@ export default function ShowCard({ show, featured = false }: { show: ShowSummary
             ))}
           </div>
         )}
-        <span className="mt-auto pt-2 text-sm font-semibold text-primary">{show.format === "in-person" ? "Visit, or walk through online" : "Enter the show"} →</span>
+        <span className={cn("pt-2 text-sm font-semibold text-primary", featured ? "mt-2" : "mt-auto")}>{show.format === "in-person" ? "Visit, or walk through online" : "Enter the show"} →</span>
       </div>
     </Link>
   );

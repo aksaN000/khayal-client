@@ -103,7 +103,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
         </div>
       )}
 
-      <div className="grid gap-8 sm:gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
+      <div className="grid gap-8 pb-12 sm:gap-12 sm:pb-16 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
         <div className="md:sticky md:top-24 md:self-start">
           <ArtworkViewer
             images={listing.images}

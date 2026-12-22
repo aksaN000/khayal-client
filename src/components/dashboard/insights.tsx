@@ -145,7 +145,7 @@ export function ActivityFeed({ events }: { events: ActivityEvent[] }) {
       {events.length === 0 ? (
         <p className="px-5 py-6 text-[15px] text-muted-foreground">Activity will appear here as things happen.</p>
       ) : (
-        <ol className="relative max-h-[28rem] overflow-y-auto px-5 py-3" tabIndex={0} aria-label="Recent activity, newest first">
+        <ol className="relative max-h-[28rem] overflow-y-auto px-5 pb-5 pt-3" tabIndex={0} aria-label="Recent activity, newest first">
           {events.map((event, index) => {
             const Icon = EVENT_ICON[event.type] ?? Palette;
             return (

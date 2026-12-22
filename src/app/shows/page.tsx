@@ -81,7 +81,7 @@ export default async function ShowsPage({ searchParams }: { searchParams: Promis
 
       {upcoming.length > 0 && (
         <Section title="Coming soon" text="Being hung now. Open one for a first look, and ask to be reminded on opening day.">
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-4 lg:grid-cols-2 lg:[&>*:last-child:nth-child(odd)]:col-span-2">
             {upcoming.map((show) => (
               <UpcomingShow key={show._id} show={show} />
             ))}

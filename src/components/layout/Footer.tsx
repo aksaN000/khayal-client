@@ -35,7 +35,7 @@ const SOCIALS: { href: string; label: string; Icon: React.ComponentType<{ classN
 export default async function Footer() {
   const { mode, testPayments } = await getSite();
   return (
-    <footer className="mt-24 border-t print:hidden">
+    <footer className="mt-12 border-t sm:mt-16 lg:mt-20 print:hidden">
       <div className="mx-auto grid page-width grid-cols-2 gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
         <div className="col-span-2 flex max-w-sm flex-col gap-3 lg:col-span-1">
           <Logo />

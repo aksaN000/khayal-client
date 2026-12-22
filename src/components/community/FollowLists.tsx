@@ -44,7 +44,7 @@ export default function FollowLists({ userId, name, followers, following, follow
         </span>
       </button>
     ) : (
-      <button key={kind} type="button" onClick={() => setOpen(kind)} className="flex items-center gap-1 hover:text-foreground hover:underline underline-offset-4">
+      <button key={kind} type="button" onClick={() => setOpen(kind)} className="touch-hit flex items-center gap-1 hover:text-foreground hover:underline underline-offset-4">
         <b className="font-semibold text-foreground">{counts[kind]}</b> {label}
         {hidden(kind) && <Lock className="size-3 text-muted-foreground" aria-label="Private list" />}
       </button>
