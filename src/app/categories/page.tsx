@@ -14,7 +14,7 @@ export default async function CategoriesPage() {
 
   return (
     <div className="mx-auto page-width px-5 pb-10 sm:px-8">
-      <section className="max-w-2xl pb-12 pt-14">
+      <section className="max-w-2xl pb-12 pt-8 sm:pt-14">
         <h1 className="text-5xl leading-none sm:text-6xl">Ways into the collection</h1>
         <p className="mt-4 text-muted-foreground">
           {categories.length} categories, from Mughal miniatures and nakshi kantha to Japanese woodblocks and early modern painting.

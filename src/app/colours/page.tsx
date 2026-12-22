@@ -12,7 +12,7 @@ export default async function ColoursPage() {
 
   return (
     <div className="mx-auto page-width px-5 pb-16 sm:px-8">
-      <section className="max-w-2xl pb-10 pt-14">
+      <section className="max-w-2xl pb-10 pt-8 sm:pt-14">
         <h1 className="text-5xl leading-none sm:text-6xl">The colour field</h1>
         <p className="mt-4 text-muted-foreground">
           All {works.length} works on Khayal, each tile woven from the colours of its photo. Arrange them around the colour wheel or from dark to light, and open any tile to visit the work.

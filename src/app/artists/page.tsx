@@ -55,7 +55,7 @@ export default async function ArtistsDirectory({ searchParams }: { searchParams:
   };
 
   return (
-    <div className="mx-auto flex page-width flex-col gap-8 px-5 pb-24 pt-12 sm:px-8">
+    <div className="mx-auto flex page-width flex-col gap-8 px-5 pb-24 pt-8 sm:px-8 sm:pt-14">
       <header className="flex flex-col gap-3">
         <p className="eyebrow text-xs font-semibold text-muted-foreground">People of Khayal</p>
         <h1 className="text-5xl leading-tight sm:text-6xl">Artists and studios</h1>
