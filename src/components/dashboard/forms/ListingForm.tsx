@@ -83,7 +83,7 @@ function SelectField({ id, label, children, error, description }: { id: string; 
   );
 }
 
-const selectClass = "h-11 w-full rounded-xl border bg-background px-3.5 outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const selectClass = "h-11 w-full rounded-full border border-foreground/35 bg-background px-4 outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export default function ListingForm({ categories, listing, defaultLocation }: { categories: Category[]; listing?: Listing; defaultLocation?: string }) {
   const router = useRouter();

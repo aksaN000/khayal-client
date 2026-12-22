@@ -18,7 +18,7 @@ import { uploadImageFull } from "@/lib/upload";
 import { sendJson } from "@/lib/use-api";
 
 const MAX_PHOTOS = 6;
-const selectClass = "h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const selectClass = "h-11 w-full rounded-full border border-foreground/35 bg-background px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 function Row({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
   return (

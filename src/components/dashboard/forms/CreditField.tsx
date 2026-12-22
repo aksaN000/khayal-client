@@ -8,7 +8,7 @@ import { authedFetch } from "@/lib/use-api";
 export type Credit = { userId: string | null; name: string } | null;
 type Team = { members: { person: { _id: string; name: string }; roleName: string }[] };
 
-const selectClass = "h-11 w-full rounded-xl border bg-background px-3.5 outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const selectClass = "h-11 w-full rounded-full border border-foreground/35 bg-background px-4 outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 // Who made a studio's work: the studio itself, one of its people, or an artist who is not on Khayal.
 export default function CreditField({ studioId, value, onChange }: { studioId: string; value: Credit; onChange: (credit: Credit) => void }) {

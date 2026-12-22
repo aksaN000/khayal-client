@@ -47,7 +47,7 @@ export default function TextField<T extends FieldValues>({
         <Field data-invalid={fieldState.invalid}>
           <FieldLabel htmlFor={name}>{label}</FieldLabel>
           {multiline ? (
-            <Textarea {...field} id={name} rows={5} placeholder={placeholder} aria-invalid={fieldState.invalid} aria-required={required || undefined} aria-describedby={describedBy(fieldState.invalid)} className="rounded-xl px-3.5 py-2.5" />
+            <Textarea {...field} id={name} rows={5} placeholder={placeholder} aria-invalid={fieldState.invalid} aria-required={required || undefined} aria-describedby={describedBy(fieldState.invalid)} />
           ) : (
             <div className="relative">
               <Input
@@ -65,14 +65,14 @@ export default function TextField<T extends FieldValues>({
                 aria-invalid={fieldState.invalid}
                 aria-required={required || undefined}
                 aria-describedby={describedBy(fieldState.invalid)}
-                className={isPassword ? "h-10 rounded-xl px-3.5 pr-10" : "h-10 rounded-xl px-3.5"}
+                className={isPassword ? "pr-12" : undefined}
               />
               {isPassword && (
                 <button
                   type="button"
                   onClick={() => setVisible((v) => !v)}
                   aria-label={visible ? "Hide password" : "Show password"}
-                  className="absolute inset-y-0 right-3 flex items-center text-muted-foreground hover:text-foreground"
+                  className="absolute inset-y-0 right-1 flex w-10 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
                 >
                   {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                 </button>
