@@ -35,10 +35,10 @@ export const metadata: Metadata = {
 };
 
 // viewportFit "cover" lets the page reach under the phone's rounded corners and home bar; the header, tab bar and
-// floating buttons pad themselves with the safe-area insets. The theme colour is swapped per theme by PwaSetup.
+// floating buttons pad themselves with the safe-area insets. The status bar colour (theme-color) is not set here:
+// PwaSetup owns that one tag and keeps it on the chosen theme's page colour, which a tag from here would reset.
 export const viewport: Viewport = {
   viewportFit: "cover",
-  themeColor: "#F5F0E6",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
