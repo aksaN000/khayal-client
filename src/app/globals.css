@@ -418,8 +418,8 @@
   background:
     linear-gradient(to right, var(--shade-base, var(--card)) 30%, transparent) left center / 3rem 100% no-repeat local,
     linear-gradient(to left, var(--shade-base, var(--card)) 30%, transparent) right center / 3rem 100% no-repeat local,
-    radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.16), transparent) left center / 0.9rem 100% no-repeat scroll,
-    radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.16), transparent) right center / 0.9rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.22), transparent) left center / 1.25rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.22), transparent) right center / 1.25rem 100% no-repeat scroll,
     var(--shade-base, var(--card));
 }
 

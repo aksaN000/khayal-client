@@ -93,8 +93,9 @@ export const messagesPath = (to: { conversation?: string; person?: string; work?
 
 export const personHref = (person: Pick<MessagePerson, "_id" | "hasShop" | "businessName">) => (person.hasShop && person.businessName ? `/artists/${person._id}` : `/people/${person._id}`);
 
-const time = new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "2-digit" });
-const day = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
+// one clock across Khayal: 24 hours, two digits, Dhaka time, on the server and in the browser alike
+const time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Dhaka" });
+const day = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Dhaka" });
 
 export const messageTime = (value: string) => time.format(new Date(value));
 

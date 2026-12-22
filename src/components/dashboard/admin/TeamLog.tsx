@@ -52,7 +52,7 @@ const AREAS = [
   ["site", "Site"],
 ] as const;
 
-const when = (value: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(value));
+const when = (value: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(value));
 // field names as words: "isHidden" reads "Hidden", "featuredDays" reads "Featured days"
 const words = (key: string) => {
   const plain = key.replace(/^is(?=[A-Z])/, "").replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();

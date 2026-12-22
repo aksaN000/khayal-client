@@ -24,7 +24,7 @@ export const RANGE_LABEL: Record<string, string> = { "7d": "last 7 days", "30d":
 
 function Delta({ current, previous, range }: { current: number; previous: number; range: string }) {
   if (previous === 0 && current === 0) return <span className="text-xs text-muted-foreground">No change</span>;
-  if (previous === 0) return <span className="text-xs text-muted-foreground">New: none in the {RANGE_LABEL[range]?.replace("last", "previous") ?? "previous period"}</span>;
+  if (previous === 0) return <span className="text-xs text-muted-foreground">Up from none in the {RANGE_LABEL[range]?.replace("last", "previous") ?? "previous period"}</span>;
   const pct = Math.round(((current - previous) / previous) * 100);
   if (pct === 0) return <span className="text-xs text-muted-foreground">Same as the previous {RANGE_LABEL[range]?.replace("last ", "")}</span>;
   const up = pct > 0;

@@ -411,6 +411,7 @@ export default function ThreadView({
           conversationId={conversationId}
           personName={thread.person.name}
           actAs={actAs}
+          messages={thread.messages}
           onOffered={(message) => {
             stickToBottom.current = true;
             update(message);

@@ -62,7 +62,7 @@ export default function ApplicationForm({ type, verified, studioOnly = false }: 
     <form onSubmit={form.handleSubmit(onSubmit, () => toast.error("Please fix the highlighted fields"))} noValidate className="max-w-2xl border bg-card p-6 sm:p-8">
       <FieldGroup>
         {type === "shop" && sellAs === "studio" && (
-          <TextField control={form.control} name="businessName" label="Studio name" placeholder="e.g. Nodi Print Studio" />
+          <TextField control={form.control} name="businessName" label="Studio name" placeholder="e.g. Bakul Print Room" />
         )}
         <TextField
           control={form.control}

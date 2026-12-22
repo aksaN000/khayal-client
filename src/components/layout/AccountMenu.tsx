@@ -108,7 +108,7 @@ export default function AccountMenu({ user, onLogout, tab = false }: { user: Use
         <DropdownMenuSeparator />
         <div className="py-1">
           {/* always your own settings; the studio's are listed with the studio above */}
-          <MenuLink href={admin ? "/dashboard/admin/settings" : `${home}/settings`} icon={Settings} title="Settings" text="Account, privacy, notifications and theme" />
+          <MenuLink href={admin ? "/dashboard/admin/settings" : `${home}/settings`} icon={Settings} title="Settings" text={admin ? "Your password and signed-in devices" : "Account, privacy, notifications and theme"} />
         </div>
         <DropdownMenuSeparator />
         <MenuAction onSelect={onLogout} icon={LogOut} title="Log out" className="mt-1" />

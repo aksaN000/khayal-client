@@ -2,6 +2,7 @@ import { Mail, MapPin } from "lucide-react";
 import Link from "next/link";
 import Logo from "./Logo";
 import { getSite } from "@/lib/site";
+import InstallApp from "./InstallApp";
 import ThemePicker from "./ThemePicker";
 import NewsletterForm from "./NewsletterForm";
 
@@ -91,8 +92,11 @@ export default async function Footer() {
             © {new Date().getFullYear()} Khayal.{mode === "demo" ? " Sample studios and prints for demonstration." : ""}
             {testPayments ? " Payments run in test mode; no real money moves." : ""}
           </p>
-          <div className="flex items-center gap-2">
-            Theme <ThemePicker />
+          <div className="flex items-center gap-4">
+            <InstallApp variant="footer" />
+            <span className="flex items-center gap-2">
+              Theme <ThemePicker />
+            </span>
           </div>
         </div>
       </div>

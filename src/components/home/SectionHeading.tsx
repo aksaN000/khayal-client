@@ -9,8 +9,8 @@ export default function SectionHeading({ title, text, href, linkLabel }: { title
         {text && <p className="mt-3 text-muted-foreground">{text}</p>}
       </div>
       {href && linkLabel && (
-        <Link href={href} title={linkLabel} className="touch-hit text-sm font-semibold text-primary underline-offset-4 hover:underline">
-          See all<span className="sr-only">: {linkLabel}</span>
+        <Link href={href} title={linkLabel} aria-label={`See all: ${linkLabel}`} className="touch-hit text-sm font-semibold text-primary underline-offset-4 hover:underline">
+          See all
         </Link>
       )}
     </div>

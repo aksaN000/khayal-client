@@ -1,3 +1,5 @@
+// The "Preparing the gallery" screen while a page that fetches data loads. It sits in each such route's loading.tsx,
+// not at the root, so fixed pages (privacy, terms, about, credits, contact) arrive as plain HTML with no placeholder.
 export default function Loading() {
   return (
     <div className="flex min-h-[50svh] flex-col items-center justify-center gap-4" role="status" aria-live="polite">

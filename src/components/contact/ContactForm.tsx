@@ -36,6 +36,7 @@ export default function ContactForm() {
   return (
     <form onSubmit={form.handleSubmit(onSubmit, () => toast.error("Please fix the highlighted fields"))} noValidate className="self-start bg-card p-5 sm:p-9">
       <FieldGroup>
+        <p className="text-sm text-muted-foreground">All four fields are needed. We reply to your email, usually within a day.</p>
         <TextField control={form.control} name="name" label="Your name" placeholder="Nusrat Jahan" autoComplete="name" required />
         <TextField control={form.control} name="email" label="Email" type="email" placeholder="you@example.com" autoComplete="email" required />
         <Controller

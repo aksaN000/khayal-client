@@ -6,7 +6,7 @@ import { AttentionList, InfoTip, KpiCard, type Metric } from "@/components/dashb
 import { PageTitle, Panel, StatCard } from "@/components/dashboard/ui";
 import { bylineOf, type Listing, taka, thumbOf } from "@/lib/listing";
 import { ORDER_STATUS, type OrderStatus } from "@/lib/order";
-import { serverFetch } from "@/lib/server-api";
+import { getServerSession, serverFetch } from "@/lib/server-api";
 
 export type Overview = {
   orders: { total: number; inProgress: number; toConfirm: number; delivered: number };
@@ -24,9 +24,10 @@ const day = (value: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asi
 
 // What you collect, save and review: the same for explorers and for artists, who collect too.
 export default async function PersonalOverview({ name, side, artist = false }: { name: string; side: (data: Overview) => React.ReactNode; artist?: boolean }) {
-  const [data, saved] = await Promise.all([
+  const [data, saved, session] = await Promise.all([
     serverFetch<Overview>("/analytics/me"),
     serverFetch<Listing[]>("/wishlist").catch(() => [] as Listing[]),
+    getServerSession().catch(() => null),
   ]);
   const first = name.split(" ")[0];
   const done = data.journey.filter((step) => step.done).length;
@@ -47,7 +48,7 @@ export default async function PersonalOverview({ name, side, artist = false }: {
           <h2 className="font-sans text-base font-semibold">Your art</h2>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <StatCard icon={Users} label="Followers" value={String(data.art.followers)} hint="People who follow your work" />
-            <StatCard icon={Newspaper} label="Posts" value={String(data.art.posts)} hint="Share a sketch or a work in progress" href="/feed" />
+            <StatCard icon={Newspaper} label="Posts" value={String(data.art.posts)} hint="Share a sketch or a work in progress" href={session ? `/people/${session.user.id}` : "/feed"} />
             <StatCard icon={Sparkles} label="Appreciations" value={String(data.art.appreciations)} hint="On everything you posted" />
             <StatCard icon={MessageCircle} label="Comments" value={String(data.art.comments)} hint="Conversations under your posts" />
           </div>

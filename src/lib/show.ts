@@ -48,10 +48,11 @@ const TZ = "Asia/Dhaka";
 const dayMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: TZ });
 const full = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: TZ });
 const parts = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: TZ });
-const clock = new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: TZ });
+// one clock across Khayal: 24 hours, two digits, Dhaka time (16:00, 04:21)
+const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: TZ });
 
 export const longDate = (value: string) => full.format(new Date(value));
-export const timeOf = (value: string) => clock.format(new Date(value)).replace(" ", "");
+export const timeOf = (value: string) => clock.format(new Date(value));
 export const dateParts = (value: string) => {
   const found = Object.fromEntries(parts.formatToParts(new Date(value)).map((part) => [part.type, part.value]));
   return { day: found.day, month: found.month, year: found.year };

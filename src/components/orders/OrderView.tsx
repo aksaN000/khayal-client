@@ -160,7 +160,7 @@ function CancelCheckout({ id, onDone }: { id: string; onDone: () => void }) {
         onClick={async () => {
           setBusy(true);
           try {
-            await sendJson(`/orders/${id}/abandon`, "POST");
+            await sendJson(`/orders/${id}/abandon`, "POST", { reason: "cancelled" });
             toast.success("The order is cancelled and the work released");
             onDone();
           } catch (error) {

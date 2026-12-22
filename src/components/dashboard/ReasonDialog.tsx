@@ -22,6 +22,9 @@ export default function ReasonDialog({
 }) {
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
+  // the words stay as they were while the dialog fades out, after the caller has cleared what it was about
+  const [kept, setKept] = useState({ title, description });
+  if (open && (kept.title !== title || kept.description !== description)) setKept({ title, description });
   const valid = reason.trim().length >= 5;
 
   return (
@@ -36,8 +39,8 @@ export default function ReasonDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogTitle>{open ? title : kept.title}</DialogTitle>
+          <DialogDescription>{open ? description : kept.description}</DialogDescription>
         </DialogHeader>
         <label htmlFor="reason" className="text-sm font-medium">
           Reason the person will see

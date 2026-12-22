@@ -159,7 +159,10 @@ export default function SettingsView({
   useEffect(() => {
     const read = () => {
       const id = window.location.hash.slice(1);
-      if (SECTIONS.some(([key]) => key === id)) setActive(id);
+      if (!SECTIONS.some(([key]) => key === id)) return;
+      setActive(id);
+      // the page is drawn after the browser looked for the anchor, so go to it once it exists
+      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start" }));
     };
     read();
     window.addEventListener("hashchange", read);

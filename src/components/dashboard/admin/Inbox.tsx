@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 type Message = { _id: string; name: string; email: string; topic: string; message: string; status: "new" | "read"; createdAt: string };
 
-const when = (value: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(value));
+const when = (value: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(value));
 
 export default function Inbox() {
   const [filter, setFilter] = useState<"new" | "all">("new");

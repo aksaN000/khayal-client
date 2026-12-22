@@ -37,6 +37,7 @@ export default function OfferDialog({
   personName,
   actAs,
   onOffered,
+  messages = [],
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -44,6 +45,8 @@ export default function OfferDialog({
   personName: string;
   actAs?: string;
   onOffered: (message: Message) => void;
+  // the conversation so far: the brief's budget fills in the price, and an earlier offer is pointed out
+  messages?: Message[];
 }) {
   const first = personName.split(" ")[0];
   const [categories, setCategories] = useState<Category[]>([]);
@@ -51,6 +54,14 @@ export default function OfferDialog({
   const [uploading, setUploading] = useState(0);
   const [busy, setBusy] = useState(false);
   const [piece, setPiece] = useState({ title: "", price: "", deliveryFee: "150", medium: "", widthCm: "", heightCm: "", framed: false, categoryId: "", description: "" });
+  // the latest "Budget: 8,000 taka" from a custom-piece brief, as a starting price the artist can change
+  const budget = [...messages].reverse().map((m) => m.text?.match(/Budget:\s*৳?\s*([\d,]+)\s*taka/i)?.[1]).find(Boolean)?.replace(/,/g, "");
+  const earlier = [...messages].reverse().find((m) => m.mine && m.work && /^I made this for you/.test(m.text ?? ""));
+  const [filled, setFilled] = useState(false);
+  if (open && !filled && budget && !piece.price) {
+    setFilled(true);
+    setPiece((p) => ({ ...p, price: budget }));
+  }
   const picker = useRef<HTMLInputElement>(null);
   const [link, setLink] = useState("");
   // a pasted link is copied to the image host like an upload, so the offer never depends on someone else's page
@@ -134,6 +145,11 @@ export default function OfferDialog({
             For a piece you made for {first}, at the price you agreed. It is not listed anywhere: only {first} can see it and collect it through checkout, with the usual protections, and it ships within 5 days of payment.
           </DialogDescription>
         </DialogHeader>
+        {earlier?.work && (
+          <p className="rounded-xl bg-soft px-4 py-3 text-sm">
+            You already offered “{earlier.work.title}” in this conversation. Offering again adds a second piece; to replace the first, unsend its message.
+          </p>
+        )}
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap gap-2">
             {photos.map((photo) => (
@@ -179,7 +195,7 @@ export default function OfferDialog({
             <Input id="offer-title" value={piece.title} onChange={set("title")} maxLength={100} />
           </Row>
           <div className="grid grid-cols-2 gap-4">
-            <Row id="offer-price" label="Agreed price (৳)">
+            <Row id="offer-price" label={budget && piece.price === budget ? "Agreed price (৳), from the brief's budget" : "Agreed price (৳)"}>
               <Input id="offer-price" inputMode="numeric" value={piece.price} onChange={set("price")} />
             </Row>
             <Row id="offer-delivery" label="Delivery (৳)">

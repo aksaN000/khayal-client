@@ -33,6 +33,21 @@ import { type ArtistState, findIn, navFor, personalLabel, studioNav } from "./na
 import { sellerHref, studioIdFrom, workspaceBase } from "@/lib/workspace";
 
 
+// what each sidebar count is counting, said in words for screen readers and on hover
+const BADGE_WORDS: [RegExp, string][] = [
+  [/\/user\/orders$/, "on the way: confirm when it arrives"],
+  [/\/admin\/listings$/, "works to review"],
+  [/\/listings$/, "works sent back to fix"],
+  [/\/sales$/, "to ship or answer"],
+  [/\/admin\/orders$/, "orders that need a look"],
+  [/\/sellers$/, "applications to review"],
+  [/\/messages$/, "unread notes"],
+  [/\/reports$/, "open reports"],
+  [/\/categories$/, "suggested categories"],
+  [/\/shows$/, "shows to review"],
+];
+const badgeWords = (href: string, count: number) => `${count} ${BADGE_WORDS.find(([pattern]) => pattern.test(href))?.[1] ?? "waiting"}`;
+
 function useBadges(pathname: string) {
   const [badges, setBadges] = useState<Record<string, number>>({});
   useEffect(() => {
@@ -114,7 +129,7 @@ export default function DashboardShell({
                       </SidebarMenuButton>
                       {badges[href] ? (
                         <>
-                          <SidebarMenuBadge className="rounded-full bg-primary px-1.5 text-[11px] text-primary-foreground! peer-hover/menu-button:text-primary-foreground! peer-data-[active=true]/menu-button:text-primary-foreground!" aria-label={`${badges[href]} waiting`}>
+                          <SidebarMenuBadge className="rounded-full bg-primary px-1.5 text-[11px] text-primary-foreground! peer-hover/menu-button:text-primary-foreground! peer-data-[active=true]/menu-button:text-primary-foreground!" aria-label={badgeWords(href, badges[href])} title={badgeWords(href, badges[href])}>
                             {badges[href]}
                           </SidebarMenuBadge>
                           {/* folded to icons, the count has no room; a dot still says something is waiting */}
@@ -153,7 +168,8 @@ export default function DashboardShell({
           <MenuToggle />
           <nav aria-label="Breadcrumb" className="touch-hits flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
             <Link href={nav.groups[0].items[0].href} className="shrink-0 hover:text-foreground">
-              {studioId ? nav.title : `${nav.title} dashboard`}
+              {/* until the studio's name arrives, a quiet placeholder rather than a stand-in name that then changes */}
+              {studioId ? studio ? nav.title : <span className="inline-block h-3.5 w-24 animate-pulse bg-soft align-middle" aria-label="Loading the studio" /> : `${nav.title} dashboard`}
             </Link>
             {current && current.href !== nav.groups[0].items[0].href && (
               <>
@@ -170,7 +186,7 @@ export default function DashboardShell({
             )}
           </nav>
         </div>
-        <div data-skip-target tabIndex={-1} className="w-full max-w-[1320px] px-4 pt-6 pb-8 outline-none sm:px-6 sm:pt-8 xl:px-10 2xl:max-w-none">
+        <div data-skip-target tabIndex={-1} className="w-full max-w-[1320px] px-4 pt-6 pb-8 outline-none sm:px-6 sm:pt-8 md:pb-24 xl:px-10 2xl:max-w-none">
           {children}
         </div>
       </SidebarInset>

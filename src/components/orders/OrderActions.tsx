@@ -1,6 +1,6 @@
 "use client";
 
-import { Star } from "lucide-react";
+import { Check, Star } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import ArtworkImagesField from "@/components/forms/ArtworkImagesField";
@@ -287,7 +287,7 @@ export default function OrderActionDialog({ order, kind, onClose, onDone }: { or
         open
         onClose={close}
         title="Decide on the problem"
-        description={`Read the buyer's report, the photos and the ${party}'s reply. Your note is shown to both sides.`}
+        description={`Read the buyer's report${order.problem?.photos?.length ? ", the photos" : " (no photos were attached)"} and the ${party}'s reply. Your note is shown to both sides.`}
         confirm="Save decision"
         busy={busy}
         valid={textOk(10) && (outcome !== "partial" || amountOk)}
@@ -296,8 +296,8 @@ export default function OrderActionDialog({ order, kind, onClose, onDone }: { or
         }
       >
         <div className="flex flex-col gap-2">
-          <Label>Outcome</Label>
-          <div className="grid gap-2 sm:grid-cols-3">
+          <Label id="outcome-label">Outcome</Label>
+          <div role="group" aria-labelledby="outcome-label" className="grid gap-2 sm:grid-cols-3">
             {(
               [
                 ["full", `Full refund, ${taka(remaining)}`],
@@ -309,8 +309,11 @@ export default function OrderActionDialog({ order, kind, onClose, onDone }: { or
                 key={value}
                 type="button"
                 onClick={() => setOutcome(value)}
-                className={cn("rounded-xl border px-3 py-2.5 text-sm", outcome === value ? "border-primary bg-primary/5 font-semibold" : "hover:border-foreground/40")}
+                aria-pressed={outcome === value}
+                className={cn("flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm", outcome === value ? "border-primary bg-primary/5 font-semibold" : "hover:bg-soft")}
               >
+                {/* the chosen outcome carries a tick, so a hover or focus ring never looks like the choice */}
+                {outcome === value && <Check className="size-4 text-primary" aria-hidden />}
                 {label}
               </button>
             ))}
