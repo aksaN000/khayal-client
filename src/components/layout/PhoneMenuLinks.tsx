@@ -16,6 +16,13 @@ const ART = [
   { href: "/colours", label: "Colour field" },
 ];
 
+const SMALL = [
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
+];
+
 const MAIN = [
   { href: "/feed", label: "Feed" },
   { href: "/artists", label: "Artists" },
@@ -74,24 +81,21 @@ export default function PhoneMenuLinks({ user, onNavigate }: { user?: SessionUse
       ))}
 
       <div className="min-h-6 flex-1" aria-hidden />
-      <div className="flex flex-col gap-1 border-t pt-3 text-[15px]">
-        <Link href="/rubai" onClick={onNavigate} className="flex items-center gap-2 rounded-lg px-3 py-2.5 font-semibold text-primary hover:bg-soft">
-          <Sparkles className="size-4" aria-hidden /> Ask Rubai
+      {/* the foot of the menu: three tools as rows of one height and style, then the small pages spread evenly on one line */}
+      <div className="flex flex-col border-t pt-2 text-[15px]">
+        <Link href="/rubai" onClick={onNavigate} className="flex h-11 items-center gap-3 rounded-lg px-3 font-medium hover:bg-soft">
+          <Sparkles className="size-4 text-primary" aria-hidden /> Ask Rubai
         </Link>
         <ThemePicker inline />
         <InstallApp />
-        <p className="flex flex-wrap gap-x-4 gap-y-1 px-3 pt-2 text-sm text-muted-foreground">
-          <Link href="/about" onClick={onNavigate} className="py-1 hover:text-foreground">
-            About
-          </Link>
-          <Link href="/contact" onClick={onNavigate} className="py-1 hover:text-foreground">
-            Contact
-          </Link>
-          <Link href="/privacy" onClick={onNavigate} className="py-1 hover:text-foreground">
-            Privacy
-          </Link>
-        </p>
       </div>
+      <nav aria-label="About Khayal" className="mt-2 flex justify-between border-t px-3 pt-2 text-sm text-muted-foreground">
+        {SMALL.map((item) => (
+          <Link key={item.href} href={item.href} onClick={onNavigate} className="flex h-10 items-center hover:text-foreground">
+            {item.label}
+          </Link>
+        ))}
+      </nav>
     </div>
   );
 }

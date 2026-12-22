@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Palette } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useState, useSyncExternalStore } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -66,9 +66,11 @@ export default function ThemePicker({ className, inline = false }: { className?:
           type="button"
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
-          className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-base text-muted-foreground hover:text-foreground"
+          className="flex h-11 w-full items-center justify-between rounded-lg px-3 text-[15px] font-medium hover:bg-soft"
         >
-          Theme
+          <span className="flex items-center gap-3">
+            <Palette className="size-4 text-primary" aria-hidden /> Theme
+          </span>
           <span className="flex items-center gap-2 text-sm">
             {mounted ? current.name : ""}
             <span className="flex size-7 items-center justify-center rounded-full bg-mat shadow-[inset_0_0_0_1px_rgb(128_128_128/0.35)]">

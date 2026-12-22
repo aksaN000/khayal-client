@@ -18,13 +18,9 @@ export default function InstallApp() {
       <button
         type="button"
         onClick={() => (state === "prompt" ? promptInstall() : setSteps(true))}
-        className="flex items-center gap-3 rounded-lg bg-soft px-3 py-2.5 text-left hover:bg-soft/70"
+        className="flex h-11 items-center gap-3 rounded-lg px-3 text-left font-medium hover:bg-soft"
       >
-        <Download className="size-4 shrink-0 text-primary" aria-hidden />
-        <span className="flex flex-col">
-          <span className="font-semibold">Install the app</span>
-          <span className="text-[13px] text-muted-foreground">Opens full screen from your home screen</span>
-        </span>
+        <Download className="size-4 shrink-0 text-primary" aria-hidden /> Install the app
       </button>
       <Sheet open={steps} onOpenChange={setSteps}>
         <SheetContent side="bottom" className="gap-5 rounded-t-3xl px-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-6">
