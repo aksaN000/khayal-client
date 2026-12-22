@@ -28,7 +28,8 @@ export function PageTitle({ title, description, children, stack = false }: { tit
 }
 
 const TONES = {
-  info: "bg-primary/12 text-primary",
+  // the text is the brand colour pulled a little toward the page text, so it stays above 4.5:1 on its tint in every theme
+  info: "bg-primary/12 text-[color-mix(in_oklch,var(--primary),var(--foreground)_25%)]",
   success: "bg-success/15 text-success",
   warning: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
   danger: "bg-destructive/12 text-destructive",

@@ -462,17 +462,6 @@
   html body:has([data-full-height]) {
     padding-bottom: var(--tabbar, 0px);
   }
-  /* the floating buttons step aside while you scroll down (ScrollDirection marks it) */
-  .float-away {
-    transition:
-      translate 0.3s ease,
-      opacity 0.3s ease;
-  }
-  html[data-scroll="down"] .float-away {
-    translate: 0 calc(100% + 2rem);
-    opacity: 0;
-    pointer-events: none;
-  }
   html[data-tabbar] .with-tabbar-hidden {
     display: none;
   }
@@ -537,4 +526,17 @@
     position: absolute;
     inset: -10px -6px;
   }
+}
+
+/* The floating buttons (Ask Rubai, the walk-through pill) step aside while you scroll down, on every screen,
+   and come back when you scroll up or stop (ScrollDirection marks it). */
+.float-away {
+  transition:
+    translate 0.3s ease,
+    opacity 0.3s ease;
+}
+html[data-scroll="down"] .float-away {
+  translate: 0 calc(100% + 2rem);
+  opacity: 0;
+  pointer-events: none;
 }
