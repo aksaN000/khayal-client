@@ -27,6 +27,7 @@ import {
   type StudioPermission,
 } from "@/lib/studio";
 import { authedFetch, sendJson } from "@/lib/use-api";
+import { cn } from "@/lib/utils";
 
 type Role = {
   _id: string;
@@ -149,7 +150,8 @@ export default function TeamView({ studioId }: { studioId: string }) {
                       image={member.person.image}
                       size={44}
                     />
-                    <div className="min-w-0 flex-1">
+                    {/* on a phone the name takes the row and the role controls move under it */}
+                    <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-3.5rem)]">
                       <p className="flex flex-wrap items-center gap-x-1.5 font-semibold sm:flex-nowrap">
                         <span className="break-words sm:truncate">{member.person.name}</span>
                         {me && (
@@ -173,13 +175,13 @@ export default function TeamView({ studioId }: { studioId: string }) {
                       </p>
                     </div>
                     {!reach.manages(member) ? (
-                      <span className="text-sm text-muted-foreground">
+                      <span className="text-sm text-muted-foreground max-sm:ml-14">
                         {member.roleName}
                       </span>
                     ) : (
                       <select
                         aria-label={`Role for ${member.person.name}`}
-                        className={selectClass}
+                        className={cn(selectClass, "max-sm:ml-14")}
                         value={member.roleId ?? ""}
                         onChange={(event) =>
                           run(
@@ -558,7 +560,7 @@ function RolesPanel({
             {team.roles.map((role) => {
               const editable = reachOf(team).edits(role);
               return (
-                <div key={role._id} className="border p-4">
+                <div key={role._id} className="border p-4 max-sm:border-x-0 max-sm:px-0">
                   <div className="flex items-center gap-2">
                     {editable ? (
                       <Input

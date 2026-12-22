@@ -83,7 +83,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="mx-auto page-width px-5 pb-10 sm:px-8">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap gap-2 pb-8 pt-10 text-sm text-muted-foreground">
+      <nav aria-label="Breadcrumb" className="touch-hits flex flex-wrap gap-2 pb-4 pt-6 text-sm text-muted-foreground sm:pb-8 sm:pt-10">
         <Link href="/listings" className="hover:text-foreground">
           The collection
         </Link>
@@ -91,8 +91,8 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
         <Link href={`/listings?category=${listing.category.slug}`} className="hover:text-foreground">
           {listing.category.name}
         </Link>
-        <span aria-hidden>·</span>
-        <span className="text-foreground">{listing.title}</span>
+        <span aria-hidden className="max-sm:hidden">·</span>
+        <span className="text-foreground max-sm:hidden">{listing.title}</span>
       </nav>
 
       {/* a reserved custom piece has its own note further down, so this box is for works waiting or turned down */}
@@ -103,7 +103,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
         </div>
       )}
 
-      <div className="grid gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
+      <div className="grid gap-8 sm:gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
         <div className="lg:sticky lg:top-8 lg:self-start">
           <ArtworkViewer
             images={listing.images}
@@ -111,7 +111,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           />
         </div>
 
-        <div className="flex flex-col gap-7">
+        <div className="flex flex-col gap-5 sm:gap-7">
           {listing.madeFor && (
             <p className="rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm">
               {listing.madeFor.you ? (
