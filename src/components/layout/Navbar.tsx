@@ -177,11 +177,8 @@ export default function Navbar() {
               </SheetTrigger>
               <SheetContent side="right" className="w-80 overflow-y-auto">
                 <SheetHeader>
-                  <SheetTitle asChild>
-                    <div>
-                      <Logo />
-                    </div>
-                  </SheetTitle>
+                  <SheetTitle className="sr-only">Site menu</SheetTitle>
+                  <Logo />
                 </SheetHeader>
                 <div className="flex flex-1 flex-col gap-1 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
                   <PhoneMenuLinks user={user} onNavigate={() => setMenuOpen(false)} />

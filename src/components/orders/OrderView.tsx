@@ -43,7 +43,10 @@ export function OrderTracker({ order }: { order: Order }) {
               </span>
               <span className={cn("h-0.5 flex-1", index === STEPS.length - 1 ? "invisible" : reached[index + 1] ? "bg-success" : "bg-border")} />
             </div>
-            <span className={cn("text-xs sm:text-sm", done ? "font-semibold" : "text-muted-foreground")}>{step.label}</span>
+            <span className={cn("text-xs sm:text-sm", done ? "font-semibold" : "text-muted-foreground")}>
+              {step.label}
+              <span className="sr-only">{done ? ", done" : ", not yet"}</span>
+            </span>
           </li>
         );
       })}

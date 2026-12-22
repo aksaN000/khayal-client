@@ -74,8 +74,12 @@ export default function WalkThrough({ works, title }: { works: ShowWork[]; title
         >
           <div className="flex items-center justify-between gap-4 px-5 py-4 text-sm text-white/70">
             <span className="truncate">{title}</span>
-            <span className="tabular-nums">
+            <span className="tabular-nums" aria-hidden>
               {index + 1} / {works.length}
+            </span>
+            {/* says each new work out loud, since moving on only changes the picture */}
+            <span className="sr-only" aria-live="polite">
+              {`Work ${index + 1} of ${works.length}: ${work.title}`}
             </span>
             <button type="button" onClick={() => setIndex(null)} aria-label="Leave the walk-through" className="flex size-10 items-center justify-center rounded-full hover:bg-white/10">
               <X className="size-5" />

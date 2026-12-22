@@ -39,7 +39,7 @@ export default function Inbox() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-2" role="tablist" aria-label="Filter messages">
+        <div className="flex gap-2" role="group" aria-label="Filter messages">
           {(
             [
               ["new", `Unread${data ? ` (${unread})` : ""}`],
@@ -49,8 +49,7 @@ export default function Inbox() {
             <button
               key={value}
               type="button"
-              role="tab"
-              aria-selected={filter === value}
+              aria-pressed={filter === value}
               onClick={() => {
                 setFilter(value);
                 setPage(1);

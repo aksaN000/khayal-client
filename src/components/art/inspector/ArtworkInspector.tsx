@@ -124,14 +124,13 @@ export default function ArtworkInspector({
               </DialogDescription>
             </div>
 
-            <div className="order-3 flex w-full justify-center sm:order-none sm:w-auto" role="tablist" aria-label="Ways to look">
+            <div className="order-3 flex w-full justify-center sm:order-none sm:w-auto" role="group" aria-label="Ways to look">
               <div className="flex rounded-full bg-soft p-1">
                 {TABS.map((item) => (
                   <button
                     key={item.key}
                     type="button"
-                    role="tab"
-                    aria-selected={tab === item.key}
+                    aria-pressed={tab === item.key}
                     onClick={() => setTab(item.key)}
                     className={cn("rounded-full px-4 py-1.5 text-sm transition-colors", tab === item.key ? "bg-background font-semibold shadow-sm" : "text-muted-foreground hover:text-foreground")}
                   >

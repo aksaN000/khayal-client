@@ -65,7 +65,7 @@ export default function NotificationBell() {
           <span className="absolute right-1 top-1 flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-4 text-primary-foreground">{unread > 9 ? "9+" : unread}</span>
         )}
       </PopoverTrigger>
-      <PopoverContent align="end" collisionPadding={12} className="w-[min(22rem,calc(100vw-1.5rem))] p-0">
+      <PopoverContent aria-label="Notifications" align="end" collisionPadding={12} className="w-[min(22rem,calc(100vw-1.5rem))] p-0">
         <div className="flex items-center justify-between border-b px-4 py-3">
           <p className="text-sm font-semibold">Notifications</p>
           {unread > 0 && (
@@ -84,6 +84,7 @@ export default function NotificationBell() {
               <li key={note._id}>
                 <Link href={note.link} onClick={() => readOne(note)} className={cn("flex gap-3 px-4 py-3 text-sm hover:bg-soft", !note.read && "bg-primary/5")}>
                   <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", note.read ? "bg-transparent" : "bg-primary")} aria-hidden />
+                {!note.read && <span className="sr-only">Unread: </span>}
                   <span className="min-w-0">
                     {studioOf(note) && <span className="mb-0.5 block text-xs font-semibold text-primary">For {studioOf(note)}</span>}
                     <span className="block leading-snug">{note.message}</span>

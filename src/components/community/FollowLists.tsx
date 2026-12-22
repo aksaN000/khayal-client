@@ -70,13 +70,12 @@ export default function FollowLists({ userId, name, followers, following, follow
             <DialogTitle>{name}</DialogTitle>
             <DialogDescription className="sr-only">People connected to {name}</DialogDescription>
           </DialogHeader>
-          <div className="flex gap-6 border-b text-[15px]" role="tablist">
+          <div className="flex gap-6 border-b text-[15px]" role="group">
             {(["followers", "following"] as const).map((kind) => (
               <button
                 key={kind}
                 type="button"
-                role="tab"
-                aria-selected={open === kind}
+                aria-pressed={open === kind}
                 onClick={() => setOpen(kind)}
                 className={cn("-mb-px border-b-2 pb-2 capitalize", open === kind ? "border-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
               >

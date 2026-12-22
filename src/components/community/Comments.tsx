@@ -100,7 +100,7 @@ function Row({
             {comment.author.name}
           </Link>
           {comment.author.isArtist && <BadgeCheck className="ml-1 inline size-3.5 text-primary" aria-label={comment.author.asStudio ? "Verified studio" : "Verified artist"} />}
-          {ownerLabel && <span className="ml-2 rounded-full bg-primary/12 px-2 py-0.5 text-[11px] font-semibold text-primary">{ownerLabel}</span>}
+          {ownerLabel && <span className="ml-2 rounded-full bg-primary/8 px-2 py-0.5 text-xs font-semibold text-primary">{ownerLabel}</span>}
           <span className="ml-2 text-xs text-muted-foreground">{ago(comment.createdAt)}</span>
           {/* only the team sees hidden comments, so they are marked */}
           {comment.isHidden && <span className="ml-2 rounded-full bg-destructive/10 px-2 py-0.5 text-[11px] font-semibold text-destructive">Hidden</span>}

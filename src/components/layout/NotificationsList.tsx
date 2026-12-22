@@ -52,6 +52,7 @@ export default function NotificationsList() {
                 className={cn("flex gap-3 px-5 py-4 hover:bg-soft", !note.read && "bg-primary/5")}
               >
                 <span className={cn("mt-2 size-2 shrink-0 rounded-full", note.read ? "bg-transparent" : "bg-primary")} aria-hidden />
+                {!note.read && <span className="sr-only">Unread: </span>}
                 <span className="min-w-0">
                   {studioOf(note) && <span className="mb-0.5 block text-xs font-semibold text-primary">For {studioOf(note)}</span>}
                   <span className="block leading-snug">{note.message}</span>

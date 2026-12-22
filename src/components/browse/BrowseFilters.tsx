@@ -155,6 +155,7 @@ export default function BrowseFilters({ categories, fixedCategory, facets }: { c
             <button
               type="button"
               onClick={() => update({ category: null })}
+              aria-pressed={!active}
               className={cn("flex justify-between text-left", !active ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground")}
             >
               <span>All categories</span>

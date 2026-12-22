@@ -103,6 +103,7 @@ export default async function CollectionView({ params, fixedCategory, basePath }
             </div>
           ) : (
             <>
+              <h2 className="sr-only">Works</h2>
               <p className="text-sm text-muted-foreground" aria-live="polite">
                 {result.meta.total} {result.meta.total === 1 ? "work" : "works"}
                 {params.search ? ` for "${params.search}"` : ""}

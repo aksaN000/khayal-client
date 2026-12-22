@@ -48,7 +48,7 @@ export default function PostViewer({ post, open, index, onIndexChange, onOpenCha
             <DialogDescription className="truncate text-xs text-muted-foreground">{post.caption.slice(0, 120)}</DialogDescription>
           </div>
           {(
-            <div className="flex rounded-full bg-soft p-1" role="tablist" aria-label="View">
+            <div className="flex rounded-full bg-soft p-1" role="group" aria-label="View">
               {(
                 [
                   ["photo", count > 1 ? "Photos" : "Photo", ImageIcon],
@@ -59,8 +59,7 @@ export default function PostViewer({ post, open, index, onIndexChange, onOpenCha
                 <button
                   key={value}
                   type="button"
-                  role="tab"
-                  aria-selected={mode === value}
+                  aria-pressed={mode === value}
                   onClick={() => setMode(value)}
                   className={cn("flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm", mode === value ? "bg-background font-semibold shadow-sm" : "text-muted-foreground")}
                 >

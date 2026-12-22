@@ -44,7 +44,7 @@ export default function ShowCard({ show, featured = false }: { show: ShowSummary
             {show.count} works · curated by {show.curator}
           </span>
         </div>
-        <h2 className={cn("leading-tight", featured ? "text-4xl sm:text-5xl" : "text-3xl")}>{show.title}</h2>
+        <h3 className={cn("leading-tight", featured ? "text-3xl sm:text-5xl" : "text-3xl")}>{show.title}</h3>
         {show.subtitle && <p className="text-muted-foreground">{show.subtitle}</p>}
         {featured && show.preview.length > 1 && (
           <div className="mt-3 flex gap-2" aria-hidden>

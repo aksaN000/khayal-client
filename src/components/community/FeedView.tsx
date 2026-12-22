@@ -247,15 +247,14 @@ export default function FeedView({ first = null }: { first?: FeedPage | null }) 
           <div className="flex items-end justify-between gap-3 border-b">
             <div
               className="flex gap-7 text-[15px]"
-              role="tablist"
+              role="group"
               aria-label="Feed"
             >
               {(["following", "discover"] as const).map((value) => (
                 <button
                   key={value}
                   type="button"
-                  role="tab"
-                  aria-selected={activeTab === value}
+                  aria-pressed={activeTab === value}
                   onClick={() => switchTab(value)}
                   className={cn(
                     "-mb-px border-b-2 py-2.5",
@@ -592,7 +591,7 @@ export default function FeedView({ first = null }: { first?: FeedPage | null }) 
                 type="button"
                 onClick={() => setRailHidden(true)}
                 className="flex items-center gap-1.5 self-end rounded-full px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-soft hover:text-foreground"
-                aria-label="Hide the side panel"
+                aria-label="Hide panel"
               >
                 <PanelRightClose className="size-3.5" aria-hidden /> Hide panel
               </button>

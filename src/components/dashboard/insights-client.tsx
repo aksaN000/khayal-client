@@ -39,13 +39,12 @@ export function RangeTabs() {
   const pathname = usePathname();
   const range = params.get("range") ?? "30d";
   return (
-    <div className="flex rounded-full border bg-card p-1" role="tablist" aria-label="Time range">
+    <div className="flex rounded-full border bg-card p-1" role="group" aria-label="Time range">
       {RANGES.map((value) => (
         <button
           key={value}
           type="button"
-          role="tab"
-          aria-selected={range === value}
+          aria-pressed={range === value}
           onClick={() => router.push(`${pathname}?range=${value}`, { scroll: false })}
           className={cn("rounded-full px-3.5 py-1.5 text-sm transition-colors", range === value ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}
         >
