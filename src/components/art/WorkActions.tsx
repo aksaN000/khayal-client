@@ -12,7 +12,7 @@ import { canIn, useMyStudios } from "@/lib/studio";
 
 type Props = { title?: string; listingId: string; sellerId: string; kind: "print" | "original"; live: boolean; sold: boolean; sampleOnly: boolean; askLabel: string; saveable?: boolean };
 
-const primary = "flex h-12 flex-1 items-center justify-center whitespace-nowrap rounded-full bg-primary px-6 sm:px-8 font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:flex-none";
+const primary = "flex h-12 flex-1 items-center max-sm:basis-full justify-center whitespace-nowrap rounded-full bg-primary px-6 sm:px-8 font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:flex-none";
 
 export default function WorkActions({ title = "this work", listingId, sellerId, kind, live, sold, sampleOnly: demoShop, askLabel, saveable = true }: Props) {
   const { userId } = useLoginGate();

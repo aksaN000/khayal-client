@@ -73,7 +73,7 @@ export default async function ArtistsDirectory({ searchParams }: { searchParams:
             defaultValue={q}
             placeholder="Search by name, studio or city"
             aria-label="Search artists and studios"
-            className="h-12 w-full rounded-full border bg-card pl-11 pr-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-11 w-full rounded-full border border-foreground/35 bg-background pl-11 pr-4 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           {type !== "artists" && <input type="hidden" name="type" value={type} />}
           {sort !== "followers" && <input type="hidden" name="sort" value={sort} />}

@@ -32,6 +32,8 @@ export default function ConfirmDialog({
   onConfirm: () => Promise<unknown> | void | null;
 }) {
   const [busy, setBusy] = useState(false);
+  // anything that deletes, removes, bans or cancels is red, whether or not the caller said so
+  const destructive = danger || /^(delete|remove|ban|cancel|close|unpublish|take down)/i.test(confirmLabel);
   return (
     <AlertDialog open={open} onOpenChange={(next) => !next && !busy && onClose()}>
       <AlertDialogContent>
@@ -43,7 +45,7 @@ export default function ConfirmDialog({
           <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
           <AlertDialogAction
             disabled={busy}
-            className={cn(danger && "bg-destructive text-white hover:bg-destructive/90")}
+            className={cn(destructive && "bg-destructive text-white hover:bg-destructive/90")}
             onClick={async (event) => {
               event.preventDefault();
               setBusy(true);

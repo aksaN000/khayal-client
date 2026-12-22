@@ -50,7 +50,7 @@ export default function FollowButton({ userId, following, size = "md", variant =
       disabled={busy}
       aria-pressed={on}
       className={cn(
-        "shrink-0 rounded-full font-medium transition-colors disabled:opacity-60",
+        "shrink-0 rounded-full font-semibold transition-colors disabled:opacity-60",
         size === "sm" ? "h-9 px-4 text-[13px]" : "h-11 px-6",
         on ? "border bg-background text-foreground hover:bg-soft" : "bg-primary text-primary-foreground hover:opacity-90",
       )}

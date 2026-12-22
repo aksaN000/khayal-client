@@ -74,6 +74,8 @@ export type Review = {
   // null for a custom piece, which public lists name without showing
   listingId: string | null;
   listing: { title: string; image: string };
+  // only on your own reviews: the studio or artist it was for
+  sellerName?: string | null;
   rating: number;
   comment: string;
   isHidden: boolean;

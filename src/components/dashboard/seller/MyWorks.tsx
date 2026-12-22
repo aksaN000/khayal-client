@@ -149,7 +149,7 @@ export default function MyWorks() {
                         <Image src={thumbOf(work.images[0])} alt="" fill sizes="56px" className="object-contain p-1" />
                       </span>
                       <span className="min-w-0">
-                        <span className="block max-w-[18rem] truncate font-display text-lg italic xl:max-w-[26rem]" title={work.title}>{work.title}</span>
+                        <span className="block max-w-[18rem] truncate font-display text-lg italic 2xl:max-w-[26rem]" title={work.title}>{work.title}</span>
                         <span className="block truncate text-xs text-muted-foreground">
                           {work.category.name}
                           {work.kind === "print" ? ` · ${availabilityLabel(work)}` : ""}

@@ -48,7 +48,7 @@ export function MobileFilters({ categories, fixedCategory, facets }: { categorie
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <button type="button" className="flex h-12 items-center gap-2 rounded-full border bg-card px-5 text-[15px] lg:hidden">
+        <button type="button" className="flex h-11 items-center gap-2 rounded-full border border-foreground/35 bg-background px-5 text-[15px] lg:hidden">
           <SlidersHorizontal className="size-4" aria-hidden /> Filters
           {count ? ` (${count})` : ""}
         </button>
@@ -201,7 +201,7 @@ export default function BrowseFilters({ categories, fixedCategory, facets }: { c
               value={minPrice}
               onChange={(event) => setMinPrice(event.target.value.replace(/\D/g, ""))}
               placeholder="Min"
-              className="h-11 w-full rounded-xl border bg-card px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-11 w-full rounded-full border border-foreground/35 bg-background px-4 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </label>
           <label className="flex-1">
@@ -211,11 +211,11 @@ export default function BrowseFilters({ categories, fixedCategory, facets }: { c
               value={maxPrice}
               onChange={(event) => setMaxPrice(event.target.value.replace(/\D/g, ""))}
               placeholder="Max"
-              className="h-11 w-full rounded-xl border bg-card px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-11 w-full rounded-full border border-foreground/35 bg-background px-4 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </label>
         </div>
-        <button type="submit" className="mt-2.5 h-10 w-full rounded-full border text-sm font-medium transition-colors hover:bg-soft">
+        <button type="submit" className="mt-2.5 h-10 w-full rounded-full border text-sm font-semibold transition-colors hover:bg-soft">
           Apply price
         </button>
       </form>

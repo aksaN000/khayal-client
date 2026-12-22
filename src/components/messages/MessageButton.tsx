@@ -25,7 +25,7 @@ export default function MessageButton({ userId, workId, label = "Message", class
         if (chatWindowsFit()) openChat({ person: userId, work: workId }, as);
         else router.push(messagesPath({ person: userId, work: workId }, inboxFor(as)));
       }}
-      className={cn("flex h-11 shrink-0 items-center justify-center gap-2 rounded-full border bg-background px-5 font-medium transition-colors hover:bg-soft", className)}
+      className={cn("flex h-11 shrink-0 items-center justify-center gap-2 rounded-full border bg-background px-5 font-semibold transition-colors hover:bg-soft", className)}
     >
       <MessageCircle className="size-4" aria-hidden /> {label}
     </button>

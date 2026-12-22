@@ -57,7 +57,7 @@ export default function CommissionButton({ userId, name, note }: { userId: strin
 
   return (
     <>
-      <Button type="button" className="h-11 rounded-full px-5" onClick={() => requireLogin() && setOpen(true)}>
+      <Button type="button" variant="outline" className="h-11 rounded-full px-5 text-base" onClick={() => requireLogin() && setOpen(true)}>
         <Brush className="size-4" aria-hidden /> Ask for a custom piece
       </Button>
       <Dialog open={open} onOpenChange={(next) => !busy && setOpen(next)}>

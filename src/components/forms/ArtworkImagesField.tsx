@@ -120,7 +120,7 @@ export default function ArtworkImagesField({ value, onChange, max = 8, hint, cov
       </div>
       <div className="flex gap-2">
         <span className="relative flex-1">
-          <Link2 className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Link2 className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <input
             type="url"
             value={link}
@@ -133,10 +133,10 @@ export default function ArtworkImagesField({ value, onChange, max = 8, hint, cov
             }}
             placeholder="Or paste an image link"
             aria-label="Image link"
-            className="h-10 w-full rounded-xl border bg-background pl-9 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-11 w-full rounded-full border border-foreground/35 bg-background pl-10 pr-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </span>
-        <button type="button" onClick={addLink} className="h-10 rounded-xl border px-4 text-sm font-medium hover:bg-soft">
+        <button type="button" onClick={addLink} className="h-11 rounded-full border px-5 text-sm font-semibold hover:bg-soft">
           Add link
         </button>
       </div>

@@ -77,7 +77,7 @@ export function DetailSheet({ open, onOpenChange, title, description, children }
       {/* full width on a phone (the sheet's own default is three quarters, which leaves a blurred strip beside it) */}
       <SheetContent side="right" className="w-full overflow-y-auto data-[side=right]:w-full sm:max-w-lg">
         <SheetHeader className="border-b">
-          <SheetTitle className="line-clamp-2 pr-8 font-display text-2xl font-normal leading-tight break-words sm:text-3xl">{title}</SheetTitle>
+          <SheetTitle className="line-clamp-2 pr-8 font-display text-2xl font-normal leading-tight break-words">{title}</SheetTitle>
           {description && <SheetDescription>{description}</SheetDescription>}
         </SheetHeader>
         <div className="flex min-w-0 flex-col gap-6 break-words px-4 pb-8">{children}</div>

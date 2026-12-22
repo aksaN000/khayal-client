@@ -34,7 +34,10 @@ export default function ReviewCard({ review, showWork = true, footer }: { review
         (review.listingId ? (
           <Link href={`/listings/${review.listingId}`} className="flex min-w-0 items-center gap-3 border-t pt-3 text-sm text-muted-foreground hover:text-foreground">
             <span className="relative size-10 shrink-0 bg-mat">{review.listing.image && <Image src={review.listing.image} alt="" fill sizes="40px" className="object-contain p-0.5" />}</span>
-            <span className="truncate font-display text-base italic">{review.listing.title}</span>
+            <span className="min-w-0">
+              <span className="block truncate font-display text-base italic">{review.listing.title}</span>
+              {review.sellerName && <span className="block truncate text-xs">For {review.sellerName}</span>}
+            </span>
           </Link>
         ) : (
           // a custom piece stays private, so the review names it without showing it

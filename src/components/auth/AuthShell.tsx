@@ -84,7 +84,7 @@ export default function AuthShell({
 
       <section className="flex justify-center px-5 py-12 sm:px-8 lg:py-16">
         <div className="w-full max-w-md">
-          <h1 className="text-5xl font-medium leading-tight">{title}</h1>
+          <h1 className="text-5xl leading-tight">{title}</h1>
           <p className="mt-3 text-muted-foreground">{subtitle}</p>
           <div className="mt-9">{children}</div>
         </div>

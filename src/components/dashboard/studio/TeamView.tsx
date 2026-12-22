@@ -86,7 +86,7 @@ function reachOf(team: Team) {
 }
 
 const selectClass =
-  "h-10 rounded-full border border-foreground/35 bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "h-11 rounded-full border border-foreground/35 bg-background px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const joined = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Dhaka",
   month: "short",
@@ -566,7 +566,7 @@ function RolesPanel({
                       <Input
                         defaultValue={role.name}
                         aria-label="Role name"
-                        className="h-10 font-semibold"
+                        className="font-semibold"
                         onBlur={(event) => {
                           const value = event.target.value.trim();
                           if (value && value !== role.name)

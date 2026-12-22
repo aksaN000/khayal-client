@@ -1,17 +1,14 @@
 "use client";
 
-import { Expand, Sparkles, X } from "lucide-react";
+import { Expand, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { askRubai, setRubaiAttached, useRubaiSeeing } from "@/lib/rubai";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useDockOpen } from "@/components/messages/ChatDock";
-import { setStoredFlag, useStoredFlag } from "@/lib/stored-flag";
 import { cn } from "@/lib/utils";
 import RubaiChat from "./RubaiChat";
-
-const TIP_KEY = "khayal-rubai-sees-tip";
 
 const HIDDEN = [/^\/rubai/, /^\/messages/, /\/inbox$/, /^\/checkout/, /^\/receipt/, /^\/login/, /^\/register/, /\/listings\/create$/, /\/listings\/[^/]+\/edit$/];
 
@@ -23,8 +20,6 @@ export default function RubaiPanel() {
   const { item, attached } = useRubaiSeeing();
   const seeing = item && item.id === contextId ? item : null;
   const askingAbout = seeing && attached ? contextId : null;
-  const tipSeen = useStoredFlag(TIP_KEY, "seen");
-  const dismissTip = () => setStoredFlag(TIP_KEY, true, "seen", "unseen");
 
   useEffect(() => {
     const onOpen = (event: Event) => {
@@ -37,19 +32,7 @@ export default function RubaiPanel() {
     return () => window.removeEventListener("rubai:open", onOpen);
   }, [contextId]);
 
-  // the tip is a passing hint: it leaves by itself so it never sits over the work's buttons
-  const tipShown = Boolean(seeing) && !tipSeen && !open;
-  useEffect(() => {
-    if (!tipShown) return;
-    const timer = setTimeout(dismissTip, 9000);
-    // someone using the keyboard needs the buttons under it, so any key sends it away (Escape included)
-    const onKey = () => dismissTip();
-    document.addEventListener("keydown", onKey);
-    return () => {
-      clearTimeout(timer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [tipShown]);
+  // A work's page says "Curious about this work? Ask Rubai" in the page itself, so there is no floating hint over its buttons.
 
   if (HIDDEN.some((pattern) => pattern.test(pathname))) return null;
 
@@ -59,22 +42,10 @@ export default function RubaiPanel() {
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        if (next) dismissTip();
-        // opened on a work's page, Rubai starts with that work attached, as the tip promises
+        // opened on a work's page, Rubai starts with that work attached
         if (next && seeing) setRubaiAttached(true);
       }}
     >
-      {tipShown && (
-        <div role="status" className="fixed right-5 bottom-[calc(max(1.25rem,env(safe-area-inset-bottom))+4.25rem+var(--tabbar,0px))] z-40 w-72 border bg-card p-4 text-sm shadow-lg max-sm:hidden motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 print:hidden">
-          <button type="button" onClick={dismissTip} aria-label="Dismiss tip" className="absolute top-2 right-2 rounded p-1 text-muted-foreground hover:text-foreground">
-            <X className="size-3.5" />
-          </button>
-          <p className="flex items-center gap-1.5 font-semibold">
-            <Sparkles className="size-4 text-primary" aria-hidden /> Rubai can see this work
-          </p>
-          <p className="mt-1 pr-3 text-muted-foreground">Ask what it is, where it would sit well, or for others like it. Rubai knows which work you mean.</p>
-        </div>
-      )}
       <SheetTrigger
         aria-label="Ask Rubai"
         className={cn(

@@ -136,7 +136,7 @@ export function FeaturedArtists({ artists }: { artists: ArtistSummary[] }) {
   if (artists.length === 0) return null;
   return (
     <section className="border-t py-14 sm:py-24">
-      <SectionHeading title="Artists and studios to know" text="Verified artists who offer their own work, and studios with their teams, with what collectors say." />
+      <SectionHeading title="Artists and studios to know" text="Verified artists who offer their own work, and studios with their teams, with what collectors say." href="/artists" linkLabel="All artists and studios" />
       <Stagger className="grid gap-8 md:grid-cols-3 lg:grid-cols-4">
         {artists.map((artist) => {
           const name = artist.businessName ?? artist.name;

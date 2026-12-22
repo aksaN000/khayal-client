@@ -35,7 +35,7 @@ export default function BrowseToolbar() {
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Search titles, artists, mediums"
           aria-label="Search the collection"
-          className="h-12 w-full rounded-full border bg-card pl-11 pr-5 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-80"
+          className="h-11 w-full rounded-full border border-foreground/35 bg-background pl-11 pr-5 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-80"
         />
       </form>
       <label>
@@ -43,7 +43,7 @@ export default function BrowseToolbar() {
         <select
           value={params.get("sort") ?? "newest"}
           onChange={(event) => update({ sort: event.target.value === "newest" ? null : event.target.value })}
-          className="h-12 rounded-full border bg-card px-5 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-11 rounded-full border border-foreground/35 bg-background px-5 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {SORT_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
