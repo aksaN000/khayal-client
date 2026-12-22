@@ -52,7 +52,7 @@ export default function ReasonDialog({
             Cancel
           </Button>
           <Button
-            variant="destructive"
+            className="bg-destructive text-white hover:bg-destructive/90"
             disabled={!valid || busy}
             onClick={async () => {
               setBusy(true);
