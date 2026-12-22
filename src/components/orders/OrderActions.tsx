@@ -328,7 +328,7 @@ export default function OrderActionDialog({ order, kind, onClose, onDone }: { or
         )}
         <div className="flex flex-col gap-2">
           <Label htmlFor="decision">Note to both sides</Label>
-          <Textarea id="decision" rows={3} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} placeholder="The photos show the glass cracked in transit; the print itself is fine." />
+          <Textarea id="decision" rows={3} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} placeholder="The glass cracked in transit; the print itself is fine, so a partial refund covers new glass." />
           <Hint error={text.length > 0 && !textOk(10)}>At least 10 characters.</Hint>
         </div>
       </Shell>
