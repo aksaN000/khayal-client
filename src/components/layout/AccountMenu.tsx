@@ -100,10 +100,10 @@ export default function AccountMenu({ user, onLogout, tab = false }: { user: Use
               {!admin && <MenuLink href={`/people/${user.id}`} icon={UserRound} title="My profile" text="How others see you" />}
               <MenuLink href={home} icon={LayoutDashboard} title="Dashboard" text={admin ? "Run Khayal" : user.role === "seller" ? "Your works, sales and settings" : "Your purchases, saved works and settings"} />
               {!admin && <MenuLink href="/dashboard/user/orders" icon={Package} title="My purchases" text="Works you collected" />}
+              {studios && studios.length === 0 && !admin && <MenuLink href="/dashboard/studios" icon={Building2} title="Studios" text="Open a studio or answer an invitation" />}
             </MenuSection>
           )}
           {studios && studios.length > 0 && <IdentityChoices personal={personal} studios={studios} current={studio} />}
-          {studios && studios.length === 0 && !admin && <MenuLink href="/dashboard/studios" icon={Building2} title="Studios" text="Open a studio or answer an invitation" />}
         </div>
         <DropdownMenuSeparator />
         <div className="py-1">
