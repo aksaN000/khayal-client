@@ -50,7 +50,7 @@ export default function SaveButton({ listingId, className }: { listingId: string
       onClick={onClick}
       disabled={busy}
       aria-pressed={saved}
-      className={cn("flex h-12 items-center justify-center gap-2 rounded-full border px-6 font-semibold transition-colors hover:bg-soft", className)}
+      className={cn("flex h-12 items-center justify-center gap-2 rounded-full border px-6 font-semibold transition-colors hover:bg-soft max-sm:flex-1", className)}
     >
       <Heart className={cn("size-4 transition-colors", saved && "fill-primary text-primary")} aria-hidden />
       {saved ? "Saved" : "Save"}

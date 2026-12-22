@@ -38,7 +38,8 @@ export default function WorkActions({ title = "this work", listingId, sellerId, 
         ) : null}
         {!inside && saveable && (live || sold) && <SaveButton listingId={listingId} />}
         {!inside && saveable && (live || sold) && <AddToCollection listingId={listingId} title={title} />}
-        {!inside && <MessageButton userId={sellerId} workId={listingId} label={askLabel} className="h-12" />}
+        {/* on a phone: Collect, then Save with the collection button, then asking the studio, each a full row */}
+        {!inside && <MessageButton userId={sellerId} workId={listingId} label={askLabel} className="h-12 max-sm:basis-full" />}
       </div>
       {live && sampleOnly && !inside && (
         <p className="flex max-w-md gap-2 text-sm text-muted-foreground">
