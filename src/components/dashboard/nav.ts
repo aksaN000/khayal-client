@@ -9,7 +9,7 @@ export type NavGroup = { label: string; items: NavItem[] };
 const COLLECTING: NavGroup = {
   label: "Collecting",
   items: [
-    { href: "/dashboard/user/orders", label: "My purchases", icon: ReceiptText, description: "Every work you collected, from payment to your wall." },
+    { href: "/dashboard/user/orders", label: "My purchases", icon: ReceiptText, description: "Your orders: every work you collected, from payment to your wall." },
     { href: "/dashboard/user/saved", label: "Saved", icon: Heart, description: "Your collections and saved works, and which are still available." },
     { href: "/dashboard/user/reviews", label: "My reviews", icon: Star, description: "Reviews you wrote for studios after delivery." },
   ],

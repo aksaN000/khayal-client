@@ -32,7 +32,7 @@ export default function GoogleButton({ callbackURL = "/" }: { callbackURL?: stri
   };
 
   return (
-    <Button type="button" variant="outline" className="h-11 w-full rounded-full" disabled={loading} onClick={handleClick}>
+    <Button type="button" variant="outline" className="h-12 w-full rounded-full text-base" disabled={loading} onClick={handleClick}>
       <GoogleIcon /> Continue with Google
     </Button>
   );

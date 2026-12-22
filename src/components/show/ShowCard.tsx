@@ -100,7 +100,7 @@ export function PastShow({ show }: { show: ShowSummary }) {
           {show.count} works · curated by {show.curator}
         </span>
       </span>
-      <span className="hidden text-sm font-semibold text-primary sm:block">{show.state === "past" ? "Archive" : show.state === "upcoming" ? "Preview" : "Enter"} →</span>
+      <span className="hidden text-sm font-semibold text-primary sm:block">{show.state === "past" ? "Revisit the show" : show.state === "upcoming" ? "Preview" : "Enter the show"} →</span>
     </Link>
   );
 }

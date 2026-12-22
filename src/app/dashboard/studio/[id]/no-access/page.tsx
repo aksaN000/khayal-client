@@ -28,7 +28,7 @@ export default async function NoAccess({ params, searchParams }: { params: Promi
         <Link href={`/dashboard/studio/${id}`} className="flex h-11 items-center rounded-full bg-primary px-5 font-semibold text-primary-foreground">
           Back to {studio.name}
         </Link>
-        <Link href={`/dashboard/studio/${id}/team`} className="flex h-11 items-center rounded-full border px-5 font-medium hover:bg-soft">
+        <Link href={`/dashboard/studio/${id}/team`} className="flex h-11 items-center rounded-full border px-5 font-semibold hover:bg-soft">
           See the team
         </Link>
       </div>

@@ -15,7 +15,7 @@ export default function UnauthorizedPage() {
         <Link href="/dashboard" className="flex h-12 items-center rounded-full bg-primary px-7 font-semibold text-primary-foreground">
           Go to my dashboard
         </Link>
-        <Link href="/contact" className="flex h-12 items-center rounded-full border px-6 font-medium hover:bg-soft">
+        <Link href="/contact" className="flex h-12 items-center rounded-full border px-6 font-semibold hover:bg-soft">
           Contact us
         </Link>
       </div>

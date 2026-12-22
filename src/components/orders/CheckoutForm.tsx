@@ -136,7 +136,7 @@ export default function CheckoutForm({
       </section>
 
       <div className="flex flex-col gap-3">
-        <Button type="submit" disabled={busy} className="h-13 rounded-full text-base">
+        <Button type="submit" disabled={busy} className="h-12 rounded-full text-base">
           <Lock className="size-4" aria-hidden /> {busy ? "Opening the secure payment page..." : "Continue to secure payment"}
         </Button>
         <p className="text-center text-sm text-muted-foreground">

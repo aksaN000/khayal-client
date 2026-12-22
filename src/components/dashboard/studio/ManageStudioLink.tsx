@@ -10,7 +10,7 @@ export default function ManageStudioLink({ studioId }: { studioId: string }) {
   const studios = useMyStudios(Boolean(session));
   if (!studios?.some((studio) => studio._id === studioId)) return null;
   return (
-    <Link href={`/dashboard/studio/${studioId}`} className="flex h-11 items-center gap-2 rounded-full border bg-card px-5 font-medium hover:bg-soft">
+    <Link href={`/dashboard/studio/${studioId}`} className="flex h-11 items-center gap-2 rounded-full border bg-card px-5 font-semibold hover:bg-soft">
       <PenLine className="size-4" aria-hidden /> Manage studio
     </Link>
   );

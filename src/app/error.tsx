@@ -19,7 +19,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
         <button type="button" onClick={reset} className="flex h-12 items-center rounded-full bg-primary px-7 font-semibold text-primary-foreground">
           Try again
         </button>
-        <Link href="/contact" className="flex h-12 items-center rounded-full border px-6 font-medium hover:bg-soft">
+        <Link href="/contact" className="flex h-12 items-center rounded-full border px-6 font-semibold hover:bg-soft">
           Contact us
         </Link>
       </div>

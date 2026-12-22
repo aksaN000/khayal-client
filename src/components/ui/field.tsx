@@ -160,14 +160,17 @@ function FieldSeparator({
       )}
       {...props}
     >
-      <Separator className="absolute inset-0 top-1/2" />
-      {children && (
-        <span
-          className="relative mx-auto block w-fit bg-background px-2 text-muted-foreground"
-          data-slot="field-separator-content"
-        >
-          {children}
+      {/* the line runs on either side of the words, so the label needs no background and sits on any surface */}
+      {children ? (
+        <span className="flex h-full items-center gap-3">
+          <Separator className="flex-1" />
+          <span className="text-muted-foreground" data-slot="field-separator-content">
+            {children}
+          </span>
+          <Separator className="flex-1" />
         </span>
+      ) : (
+        <Separator className="absolute inset-0 top-1/2" />
       )}
     </div>
   )

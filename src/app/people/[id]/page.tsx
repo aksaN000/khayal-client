@@ -65,11 +65,11 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
   const editHref = profile.hasShop ? "/dashboard/seller/profile" : "/dashboard/user/profile";
   const actions = profile.isYou ? (
     <div className="flex flex-wrap items-center gap-3">
-      <Link href={editHref} className="flex h-11 items-center gap-2 rounded-full border bg-card px-5 font-medium hover:bg-soft">
+      <Link href={editHref} className="flex h-11 items-center gap-2 rounded-full border bg-card px-5 font-semibold hover:bg-soft">
         <PenLine className="size-4" aria-hidden /> Edit profile
       </Link>
       {profile.hasShop && (
-        <Link href="/dashboard/seller/studio" className="flex h-11 items-center gap-2 rounded-full border bg-card px-5 font-medium hover:bg-soft">
+        <Link href="/dashboard/seller/studio" className="flex h-11 items-center gap-2 rounded-full border bg-card px-5 font-semibold hover:bg-soft">
           <Store className="size-4" aria-hidden /> Shop settings
         </Link>
       )}

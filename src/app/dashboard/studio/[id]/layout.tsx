@@ -19,7 +19,7 @@ export default async function StudioLayout({ children, params }: LayoutProps<"/d
           <Link href={`/artists/${id}`} className="flex h-11 items-center rounded-full bg-primary px-5 font-semibold text-primary-foreground">
             See the studio&apos;s page
           </Link>
-          <Link href="/dashboard/studios" className="flex h-11 items-center rounded-full border px-5 font-medium hover:bg-soft">
+          <Link href="/dashboard/studios" className="flex h-11 items-center rounded-full border px-5 font-semibold hover:bg-soft">
             Your studios
           </Link>
         </div>

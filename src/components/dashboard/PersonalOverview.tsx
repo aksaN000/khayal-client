@@ -4,7 +4,7 @@ import Image from "next/image";
 import { ChartCard, DonutChart, PIE_COLORS, TrendChart } from "@/components/dashboard/charts/charts";
 import { AttentionList, InfoTip, KpiCard, type Metric } from "@/components/dashboard/insights";
 import { PageTitle, Panel, StatCard } from "@/components/dashboard/ui";
-import { type Listing, taka, thumbOf } from "@/lib/listing";
+import { bylineOf, type Listing, taka, thumbOf } from "@/lib/listing";
 import { ORDER_STATUS, type OrderStatus } from "@/lib/order";
 import { serverFetch } from "@/lib/server-api";
 
@@ -142,7 +142,7 @@ export default async function PersonalOverview({ name, side, artist = false }: {
                         </span>
                         <span className="mt-2 block truncate font-display text-[17px] italic group-hover:text-primary">{work.title}</span>
                         <span className="flex justify-between gap-2 text-xs text-muted-foreground">
-                          <span className="truncate">{work.category.name}</span>
+                          <span className="truncate">{bylineOf(work)}</span>
                           <span className="shrink-0 text-foreground">{taka(work.price)}</span>
                         </span>
                       </Link>

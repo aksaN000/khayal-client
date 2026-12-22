@@ -90,7 +90,8 @@ function Images({ post, onOpen, eager }: { post: Post; onOpen: (index: number) =
 }
 
 // eager: the first post on the page, whose picture should load straight away
-export default function PostCard({ post: initial, onDeleted, onPinned, expanded = false, eager = false }: { post: Post; onDeleted?: () => void; onPinned?: () => void; expanded?: boolean; eager?: boolean }) {
+// onProfile: shown on the author's own page, which already has a big Follow button, so posts skip the inline one
+export default function PostCard({ post: initial, onDeleted, onPinned, expanded = false, eager = false, onProfile = false }: { post: Post; onDeleted?: () => void; onPinned?: () => void; expanded?: boolean; eager?: boolean; onProfile?: boolean }) {
   const { userId } = useLoginGate();
   const [post, setPost] = useState(initial);
   const [viewer, setViewer] = useState<number | null>(null);
@@ -136,7 +137,7 @@ export default function PostCard({ post: initial, onDeleted, onPinned, expanded 
               {author.businessName ?? author.name}
             </Link>
             {author.isArtist && <BadgeCheck className="size-4 shrink-0 text-primary" aria-label={author.type === "studio" ? "Verified studio" : "Verified artist"} />}
-            {!mine && post.followingAuthor === false && (
+            {!mine && !onProfile && post.followingAuthor === false && (
               <>
                 <span className="text-muted-foreground" aria-hidden>
                   ·
@@ -157,6 +158,8 @@ export default function PostCard({ post: initial, onDeleted, onPinned, expanded 
           </span>
         )}
         {kindLabel(post) && <span className="hidden max-w-40 truncate text-xs uppercase tracking-widest text-muted-foreground sm:inline">{kindLabel(post)}</span>}
+        {/* only the author has more to do here; everyone else shares with the Share button below */}
+        {mine && (
         <DropdownMenu>
           <DropdownMenuTrigger className="flex size-9 items-center justify-center rounded-full hover:bg-soft" aria-label="More">
             <MoreHorizontal className="size-5" />
@@ -182,6 +185,7 @@ export default function PostCard({ post: initial, onDeleted, onPinned, expanded 
             )}
           </DropdownMenuContent>
         </DropdownMenu>
+        )}
       </div>
 
       {post.isHidden && <p className="rounded-lg bg-destructive/10 px-4 py-2 text-sm text-destructive">Hidden by Khayal{post.hiddenReason ? `: ${post.hiddenReason}` : ""}. Only you can see it.</p>}

@@ -76,7 +76,7 @@ export default function AddToCollection({ listingId, title, className }: { listi
       <button
         type="button"
         onClick={show}
-        className={cn("flex h-12 items-center gap-2 rounded-full border px-5 transition-colors hover:bg-soft", className)}
+        className={cn("flex h-12 items-center gap-2 rounded-full border px-5 font-semibold transition-colors hover:bg-soft", className)}
         aria-label="Add to a collection"
         title="Add to a collection"
       >

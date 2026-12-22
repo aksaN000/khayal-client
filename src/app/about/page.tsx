@@ -98,7 +98,7 @@ export default async function AboutPage() {
             <Link href="/listings" className="flex h-12 items-center justify-center rounded-full bg-primary px-7 font-semibold max-sm:w-full text-primary-foreground">
               Explore the collection
             </Link>
-            <Link href="/contact" className="flex h-12 items-center justify-center rounded-full border px-6 font-medium max-sm:w-full hover:bg-soft">
+            <Link href="/contact" className="flex h-12 items-center justify-center rounded-full border px-6 font-semibold max-sm:w-full hover:bg-soft">
               Write to us
             </Link>
           </div>

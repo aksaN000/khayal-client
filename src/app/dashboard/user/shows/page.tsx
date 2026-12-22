@@ -32,7 +32,7 @@ export default async function Page() {
             </li>
             <li>Once verified, come back here to gather works, write a statement and send the show for review.</li>
           </ol>
-          <Link href="/shows" className="mt-5 inline-flex h-11 items-center rounded-full border px-5 font-medium hover:bg-soft">
+          <Link href="/shows" className="mt-5 inline-flex h-11 items-center rounded-full border px-5 font-semibold hover:bg-soft">
             See the shows on now
           </Link>
         </section>

@@ -220,7 +220,6 @@ export default async function ShowPage({ params }: { params: Promise<{ slug: str
           <VisitCard show={show} />
           {show.state === "on-view" && (
             <div className="flex flex-col gap-3">
-              <p className="eyebrow text-xs font-semibold text-muted-foreground">Walk through</p>
               <WalkThrough works={show.works} title={show.title} />
               <p className="text-sm text-muted-foreground">{show.works.length} works · <span className="sm:hidden">swipe to move between them.</span>
                 <span className="max-sm:hidden">use the arrow keys or swipe to move between them.</span></p>

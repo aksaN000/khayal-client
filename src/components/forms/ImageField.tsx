@@ -104,7 +104,7 @@ export default function ImageField<T extends FieldValues>({ control, name, label
                   </label>
                 )}
                 {field.value && (
-                  <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={() => field.onChange("")}>
+                  <Button type="button" variant="ghost" size="sm" onClick={() => field.onChange("")}>
                     <X className="size-3" /> Remove
                   </Button>
                 )}

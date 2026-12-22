@@ -25,7 +25,7 @@ export default function ProfilePosts({ authorId, as, emptyText }: { authorId: st
   if (data.items.length === 0) return <p className="bg-mat p-10 text-center text-muted-foreground">{emptyText}</p>;
   return (
     <div className="mx-auto flex max-w-[680px] flex-col gap-9">
-      {data.items.map((item) => (item.type === "post" ? <PostCard key={`${item.post._id}-${item.post.pinned ? 1 : 0}`} post={item.post} onDeleted={load} onPinned={load} /> : null))}
+      {data.items.map((item) => (item.type === "post" ? <PostCard key={`${item.post._id}-${item.post.pinned ? 1 : 0}`} post={item.post} onDeleted={load} onPinned={load} onProfile /> : null))}
       <Pagination page={data.meta.page} pages={data.meta.totalPages} onChange={setPage} />
     </div>
   );

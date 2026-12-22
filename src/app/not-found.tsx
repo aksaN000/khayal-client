@@ -21,7 +21,7 @@ export default function NotFound() {
           <Link href="/listings" className="flex h-12 items-center rounded-full bg-primary px-7 font-semibold text-primary-foreground">
             Explore the collection
           </Link>
-          <Link href="/" className="flex h-12 items-center rounded-full border px-6 font-medium hover:bg-soft">
+          <Link href="/" className="flex h-12 items-center rounded-full border px-6 font-semibold hover:bg-soft">
             Back to home
           </Link>
         </div>
