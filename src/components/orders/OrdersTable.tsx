@@ -269,7 +269,7 @@ export default function OrdersTable({ side, fullPageBase }: { side: OrderSide; f
         open={Boolean(openId)}
         onOpenChange={(next) => !next && go({ order: "", page: String(page) })}
         title={opened.data ? opened.data.listing.title : "Loading..."}
-        description={opened.data ? `Order ${orderCode(opened.data._id)}` : undefined}
+        description={undefined}
       >
         {opened.error ? (
           <p className="text-destructive">{opened.error}</p>

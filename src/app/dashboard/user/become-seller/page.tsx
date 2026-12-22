@@ -153,9 +153,9 @@ export default async function BecomeSellerPage({ searchParams }: { searchParams:
 
 function Card({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
-    <div className="flex max-w-2xl flex-col gap-4 border bg-card p-8">
+    <div className="flex max-w-2xl flex-col gap-4 border bg-card p-6 sm:p-8">
       {icon}
-      <h2 className="text-3xl">{title}</h2>
+      <h2 className="text-2xl">{title}</h2>
       {children}
     </div>
   );

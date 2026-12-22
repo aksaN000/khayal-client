@@ -163,8 +163,9 @@ export default function DashboardShell({
                     <span className="shrink-0">{current.group}</span>
                   </>
                 )}
-                <ChevronRight className="size-3.5 shrink-0" aria-hidden />
-                <span className="truncate text-foreground">{current.label}</span>
+                {/* the page's own title says where you are, so a phone keeps just the trail above it */}
+                <ChevronRight className="size-3.5 shrink-0 max-sm:hidden" aria-hidden />
+                <span className="truncate text-foreground max-sm:hidden">{current.label}</span>
               </>
             )}
           </nav>
